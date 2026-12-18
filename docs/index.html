@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>QR Dine · QR &amp; NFC table ordering for restaurants</title>
+<meta name="description" content="QR Dine: customers scan or tap at the table, order, pay first with bKash, Nagad, bank or cash, and the kitchen gets clean orders. Loyalty stamps, weekly emails and an AI menu assistant.">
+<link rel="icon" href="img/logo-icon.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--r:#e11d2e;--ink:#17171c;--mu:#6b6b76;--bg:#faf8f6;--ln:#ece8e4}
+*{box-sizing:border-box;margin:0}
+body{font-family:Manrope,system-ui,sans-serif;color:var(--ink);background:var(--bg);line-height:1.6}
+a{color:inherit}
+.w{max-width:1120px;margin:0 auto;padding:0 22px}
+header{padding:18px 0;border-bottom:1px solid var(--ln);background:#fff;position:sticky;top:0;z-index:5}
+header .w{display:flex;align-items:center;gap:12px}
+header img{width:38px;height:38px;border-radius:10px}
+header b{font-weight:700;letter-spacing:-.01em}
+header a.gh{margin-left:auto;font-size:14px;font-weight:600;text-decoration:none;border:1px solid var(--ln);padding:8px 14px;border-radius:999px}
+.hero{padding:70px 0 40px;text-align:center}
+.kick{display:inline-block;font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--r);background:#fdecee;padding:6px 14px;border-radius:999px}
+h1{font-size:clamp(32px,5vw,54px);font-weight:600;letter-spacing:-.03em;line-height:1.12;margin:18px auto 14px;max-width:820px}
+h1 em{font-style:normal;color:var(--r)}
+.hero p{color:var(--mu);max-width:640px;margin:0 auto;font-size:17px}
+.steps{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:26px}
+.steps span{background:#fff;border:1px solid var(--ln);border-radius:999px;padding:8px 16px;font-size:14px;font-weight:600}
+.shot{margin:34px auto 0;border-radius:22px;overflow:hidden;box-shadow:0 30px 70px -30px rgba(0,0,0,.35);border:1px solid var(--ln);background:#fff}
+.shot img{display:block;width:100%;height:auto}
+h2{font-size:clamp(24px,3vw,34px);font-weight:600;letter-spacing:-.02em;margin-bottom:8px}
+section{padding:60px 0}
+.sub{color:var(--mu);margin-bottom:28px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.card{background:#fff;border:1px solid var(--ln);border-radius:18px;padding:22px}
+.card i{font-style:normal;font-size:22px}
+.card h3{font-size:16px;font-weight:700;margin:8px 0 4px}
+.card p{font-size:14px;color:var(--mu)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.two figure{margin:0}
+.two figcaption{font-size:14px;color:var(--mu);margin-top:8px;text-align:center}
+.note{background:#fff;border:1px solid var(--ln);border-left:4px solid var(--r);border-radius:14px;padding:18px 20px;font-size:15px}
+code{background:#f1eeea;padding:2px 6px;border-radius:6px;font-size:13px}
+footer{border-top:1px solid var(--ln);padding:26px 0 34px;text-align:center;font-size:13px;color:var(--mu)}
+footer .by{margin-top:6px;font-size:12px}
+footer .by a{font-weight:700;color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+footer .li{width:15px;height:15px;border-radius:4px;background:#0a66c2;color:#fff;font-size:10px;font-weight:700;display:inline-grid;place-items:center}
+@media(max-width:760px){.two{grid-template-columns:1fr}.hero{padding-top:44px}}
+</style>
+</head>
+<body>
+<header><div class="w"><img src="img/logo-icon.webp" alt="QR Dine logo"><b>QR Dine</b><a class="gh" href="https://github.com/abid2929/qr-dine">View code on GitHub</a></div></header>
+
+<div class="hero w">
+  <span class="kick">QR &amp; NFC table ordering</span>
+  <h1>Scan, order, <em>pay first</em>. The kitchen gets clean orders.</h1>
+  <p>Customers scan the QR code or tap the NFC tag on their table. The menu opens on their phone, they pay by bKash, Nagad, bank or cash, and the order reaches the kitchen only after staff confirm the payment.</p>
+  <div class="steps"><span>1 · Scan or tap</span><span>2 · Order</span><span>3 · Pay</span><span>4 · Enjoy</span></div>
+  <div class="shot"><img src="img/phone-1.jpg" alt="Customer flow on a phone: sign-up, welcome, menu and payment" loading="eager"></div>
+</div>
+
+<section><div class="w">
+  <h2>What customers get</h2>
+  <p class="sub">A phone-first page in English. No app to install.</p>
+  <div class="grid">
+    <div class="card"><i>📸</i><h3>Photo menu</h3><p>Banners, categories, search, best sellers and an item detail view.</p></div>
+    <div class="card"><i>💳</i><h3>Pay first</h3><p>bKash and Nagad with QR, number with Copy and account type. Bank transfer or cash at the counter.</p></div>
+    <div class="card"><i>🧾</i><h3>Payment proof</h3><p>The customer gives a TrxID, a screenshot or the last 4 digits. Staff check it in one tap.</p></div>
+    <div class="card"><i>🍦</i><h3>7-day stamp card</h3><p>Come 7 days in a row and the next treat is free. Miss a day and a friendly email brings them back.</p></div>
+    <div class="card"><i>👋</i><h3>Sign up once</h3><p>Name, mobile and Gmail once per phone. After 30 days the number or Gmail alone is enough.</p></div>
+    <div class="card"><i>🙂</i><h3>Profile</h3><p>Photo, stamp card, details and full order history.</p></div>
+    <div class="card"><i>🤖</i><h3>AI menu assistant</h3><p>Suggests items by budget and taste (Google Gemini, optional).</p></div>
+    <div class="card"><i>🌳</i><h3>Outside seating</h3><p>Outside QR/NFC points have no number: the customer writes where they are sitting.</p></div>
+  </div>
+</div></section>
+
+<section style="padding-top:0"><div class="w">
+  <div class="shot" style="margin-top:0"><img src="img/phone-2.jpg" alt="Menu, checkout, payment proof and profile screens" loading="lazy"></div>
+</div></section>
+
+<section style="padding-top:0"><div class="w">
+  <h2>Admin panel and kitchen</h2>
+  <p class="sub">Payment check, orders, menu, tables with printable QR cards and NFC links, customers, loyalty emails and settings.</p>
+  <div class="two">
+    <figure><div class="shot" style="margin:0"><img src="img/admin-dashboard.jpg" alt="Admin dashboard with payment check" loading="lazy"></div><figcaption>Dashboard: approve payment, order goes to the kitchen</figcaption></figure>
+    <figure><div class="shot" style="margin:0"><img src="img/admin-customers.jpg" alt="Admin customers page" loading="lazy"></div><figcaption>Customers: photos, spend, favourites, CSV export</figcaption></figure>
+    <figure><div class="shot" style="margin:0"><img src="img/admin-tables-qr.jpg" alt="Tables with QR codes" loading="lazy"></div><figcaption>Tables: QR codes, NFC links, printable cards</figcaption></figure>
+    <figure><div class="shot" style="margin:0"><img src="img/kitchen.jpg" alt="Kitchen screen" loading="lazy"></div><figcaption>Kitchen screen: new, cooking, ready</figcaption></figure>
+  </div>
+</div></section>
+
+<section style="padding-top:0"><div class="w">
+  <div class="note"><b>How to run it.</b> QR Dine is PHP 8 + SQLite, so it runs on any normal cPanel hosting, not on GitHub Pages. Upload the files, open the site once and the database is created. This page is only a preview. The code in the repository runs in <b>demo mode</b> with sample customers and orders; set <code>DEMO</code> to <code>false</code> in <code>inc/core.php</code> for a real shop.</div>
+</div></section>
+
+<footer><div class="w">
+  © 2026 QR Dine. Demo brand and sample data. Food photos from Unsplash.
+  <div class="by">Designed &amp; developed by<br><a href="https://www.linkedin.com/in/abid-islam-a926ab2b5/" target="_blank" rel="noopener"><span class="li">in</span>Abid Islam</a></div>
+</div></footer>
+</body>
+</html>
