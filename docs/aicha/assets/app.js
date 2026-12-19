@@ -157,11 +157,11 @@ function openItem(id) {
 /* ---------- first visit ---------- */
 function openRegister() {
   sheet.open(`<div class="reg-h">${M.shop.logo ? `<img src="${esc(M.shop.logo)}" alt="">` : ''}
-    <h2 class="reg-big">${M.loyal.on ? `Your <em>${M.loyal.days}th visit</em> is on us! 🍦` : `Welcome to ${esc(M.shop.name)}! 👋`}</h2></div>
+    <h2 class="reg-big">${M.loyal.on ? `Your <em>${M.loyal.days}th visit</em> is on us! 🍦` : `Welcome to ${esc(M.shop.name)}! 👋`}</h2><p>Sign up once. We remember you on this phone.</p></div>
     <div class="field"><label>Your name</label><input id="gName" value="${esc(me.name)}" autocomplete="name" placeholder="e.g. Rahim"></div>
     <div class="field"><label>Mobile number</label><input id="gPhone" inputmode="numeric" maxlength="14" value="${esc(me.phone)}" autocomplete="tel" placeholder="01XXXXXXXXX"></div>
     <div class="field"><label>Gmail <small>(for offers and your rewards)</small></label><input id="gEmail" type="email" value="${esc(me.email)}" autocomplete="email" placeholder="yourname@gmail.com"></div>
-    <button class="btn ac full" id="gGo">See the menu →</button>`, true);
+    <button class="btn ac full" id="gGo">Continue →</button><p class="reg-safe">🔒 Your number and Gmail stay with ${esc(M.shop.name)} only.</p>`, true);
   $('#gGo').onclick = async () => {
     const name = $('#gName').value.trim(), phone = $('#gPhone').value.replace(/\D/g, ''), email = $('#gEmail').value.trim();
     if (!name) return toast('Please enter your name', 1);

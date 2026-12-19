@@ -586,3 +586,29 @@ body.gated .cartbar,body.gated #aiFab,body.gated .tabs{visibility:hidden}
 .grid>.pcard:last-child:nth-child(odd) .pfoot{margin-top:12px}
 .paysum .pfee{display:block;text-align:left;font-size:11px;font-weight:500;opacity:.75;margin-top:2px}.paysum .pfee em{opacity:.8}
 .wel-perks{text-align:left;margin:12px 0 14px;position:relative;z-index:2}
+/* ===== login gate: professional ===== */
+.sheet.gate{padding:0 0 calc(22px + env(safe-area-inset-bottom));background:#fff}
+.sheet.gate #sheetBody{margin:0!important}
+.sheet.gate .reg-h{position:relative;margin:0 0 22px;padding:calc(46px + env(safe-area-inset-top)) 24px 34px;border-radius:0 0 30px 30px;color:#fff;overflow:hidden;
+  background:radial-gradient(circle at 85% 10%,rgba(255,255,255,.16),transparent 40%),radial-gradient(circle at 10% 100%,rgba(0,0,0,.18),transparent 45%),linear-gradient(160deg,#ff2a36,#e30613 45%,#a8000f)}
+.sheet.gate .reg-h::before,.sheet.gate .reg-h::after{content:"";position:absolute;border-radius:50%;border:1px solid rgba(255,255,255,.14)}
+.sheet.gate .reg-h::before{width:260px;height:260px;right:-90px;top:-110px}
+.sheet.gate .reg-h::after{width:180px;height:180px;left:-70px;bottom:-90px}
+.sheet.gate .reg-h img{position:relative;z-index:1;width:96px;height:96px;border-radius:28px;margin:0 auto 16px;box-shadow:0 0 0 5px rgba(255,255,255,.22),0 18px 36px rgba(0,0,0,.28)}
+.sheet.gate .reg-h h2,.sheet.gate .reg-big{position:relative;z-index:1;color:#fff;font-size:26px!important;line-height:1.2;margin:0}
+.sheet.gate .reg-big em{color:#ffd54a;background:none}
+.sheet.gate .reg-h p{position:relative;z-index:1;color:rgba(255,255,255,.85)!important;font-size:13.5px;margin-top:6px}
+.sheet.gate .reg-h p b{color:#fff}
+.sheet.gate .reg-h::marker{content:none}
+.sheet.gate #sheetBody>:not(.reg-h){margin-left:22px;margin-right:22px}
+.sheet.gate .field{margin-bottom:14px}
+.sheet.gate .field label{font-size:11px;font-weight:600;letter-spacing:.9px;text-transform:uppercase;color:var(--mut);margin-bottom:6px}
+.sheet.gate .field label small{text-transform:none;letter-spacing:0}
+.sheet.gate .field input{height:52px;border:1.5px solid transparent;background:#f6f3f3;border-radius:14px;font-size:15.5px}
+.sheet.gate .field input:focus{background:#fff;border-color:var(--ac);box-shadow:0 0 0 4px rgba(227,6,19,.1)}
+.sheet.gate #gGo{height:54px;margin-top:6px;font-size:15.5px;border-radius:16px}
+.sheet.gate #gNew{border-radius:16px}
+.sheet.gate .reg-h+*{margin-top:0}
+@media (min-width:600px){.sheet.gate{overflow:hidden;overflow-y:auto}.sheet.gate .reg-h{padding-top:40px}}
+.reg-safe{text-align:center;font-size:11.5px;color:var(--mut);margin-top:12px!important}
+.sheet.gate .btn.full{width:calc(100% - 44px);display:flex}
