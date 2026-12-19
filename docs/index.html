@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>QR Dine · QR &amp; NFC table ordering for restaurants</title>
-<meta name="description" content="QR Dine: customers scan or tap at the table, order, pay first with bKash, Nagad, bank or cash, and the kitchen gets clean orders. Loyalty stamps, weekly emails and an AI menu assistant.">
-<link rel="icon" href="img/logo-icon.webp">
+<title>Ai-CHA · Order from your table</title>
+<meta name="description" content="Ai-CHA: customers scan or tap at the table, order, pay first with bKash, Nagad, bank or cash, and the kitchen gets clean orders. Loyalty stamps, weekly emails and an AI menu assistant.">
+<link rel="icon" href="img/aicha-logo.webp">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -88,18 +88,18 @@ section{padding:40px 0}
 </style>
 </head>
 <body>
-<header><div class="w"><img src="img/logo-icon.webp" alt="QR Dine logo"><b>QR Dine</b><a class="gh" href="https://github.com/abid2929/QR-DINE"><span class="gh-l">View code on </span>GitHub</a></div></header>
+<header><div class="w"><img src="img/aicha-logo.webp" alt="Ai-CHA logo"><b>Ai-CHA</b><a class="gh" href="https://github.com/abid2929/QR-DINE"><span class="gh-l">View code on </span>GitHub</a></div></header>
 
 <div class="hero w">
   <span class="kick">QR &amp; NFC table ordering</span>
   <h1>Scan, order, <em>pay first</em>. The kitchen gets clean orders.</h1>
   <p>Customers scan the QR code or tap the NFC tag on their table. The menu opens on their phone, they pay by bKash, Nagad, bank or cash, and the order reaches the kitchen only after staff confirm the payment.</p>
-  <div class="cta"><a class="go" href="live/">Try the live demo <span>→</span></a><a class="ghost" href="#features">See features</a></div>
+  <div class="cta"><a class="go" href="aicha/">Try the live demo <span>→</span></a><a class="ghost" href="#features">See features</a></div>
   <div class="steps"><span>1 · Scan or tap</span><span>2 · Order</span><span>3 · Pay</span><span>4 · Enjoy</span></div>
 </div>
 
 <section class="livebox"><div class="w lv">
-  <div class="phone"><div class="notch"></div><iframe src="live/" title="QR Dine live demo" loading="lazy"></iframe></div>
+  <div class="phone"><div class="notch"></div><iframe src="aicha/" title="Ai-CHA live demo" loading="lazy"></iframe></div>
   <div class="lv-t">
     <span class="kick">Live demo</span>
     <h2>Use it like a real customer</h2>
@@ -144,13 +144,13 @@ section{padding:40px 0}
 </div></section>
 
 <section style="padding-top:0"><div class="w">
-  <div class="note"><b>How to run it.</b> QR Dine is PHP 8 + SQLite, so it runs on any normal cPanel hosting, not on GitHub Pages. Upload the files, open the site once and the database is created. The live demo on this page runs in your browser with sample data. The code in the repository runs in <b>demo mode</b> with sample customers and orders; set <code>DEMO</code> to <code>false</code> in <code>inc/core.php</code> for a real shop.</div>
+  <div class="note"><b>How to run it.</b> The system is PHP 8 + SQLite, so it runs on any normal cPanel hosting, not on GitHub Pages. Upload the files, open the site once and the database is created. The live demo on this page runs in your browser with sample data. The code in the repository runs in <b>demo mode</b> with sample customers and orders; set <code>DEMO</code> to <code>false</code> in <code>inc/core.php</code> for a real shop.</div>
 </div></section>
 
 <footer><div class="w">
-  © 2026 QR Dine. Demo brand and sample data. Food photos from Unsplash.
+  © 2026 Ai-CHA. Ice cream &amp; tea. Live preview with sample orders.
   <div class="by">Designed &amp; developed by<br><a href="https://www.linkedin.com/in/abid-islam-a926ab2b5/" target="_blank" rel="noopener"><span class="li">in</span>Abid Islam</a></div>
 </div></footer>
-<script>document.getElementById('reset').onclick=e=>{e.preventDefault();Object.keys(localStorage).filter(k=>k.startsWith('qrdemo')||k.startsWith('tqr_')).forEach(k=>localStorage.removeItem(k));const f=document.querySelector('.phone iframe');if(f)f.src='live/';};</script>
+<script>document.getElementById('reset').onclick=e=>{e.preventDefault();Object.keys(localStorage).filter(k=>k.startsWith('aichademo')||k.startsWith('qrdemo')||k.startsWith('tqr_')).forEach(k=>localStorage.removeItem(k));const f=document.querySelector('.phone iframe');if(f)f.src='aicha/';};</script>
 </body>
 </html>
