@@ -108,6 +108,7 @@ const card = i => `<div class="pcard" data-name="${esc((i.name + ' ' + i.descr).
   <button class="pimg" data-open="${i.id}" aria-label="${esc(i.name)}"><img src="${esc(i.img)}" alt="" loading="lazy" width="300" height="300">${i.popular ? '<span class="badge">Best seller</span>' : ''}</button>
   <div class="pbody"><h3 data-open="${i.id}">${esc(i.name)}</h3><p>${esc(i.descr)}</p>
   <div class="pfoot"><span class="price">${tk(i.price)}</span><span class="ctl" data-ctl="${i.id}">${itemCtl(i)}</span></div></div></div>`;
+const CAT_TAG = {'ai-scream':'Soft serve cones', 'sund-ai':'Sundae cups with toppings', 'ai-frappe':'Icy blended frappes', 'milk tea & boba':'Milk tea with chewy pearls', 'fruit tea & lemonade':'Fresh, fruity and cool', 'ai-coffee':'Hot and iced coffee', 'toppings':'Make it extra', 'biryani & rice':'Rice favourites', 'curry':'Rich gravies', 'grill & fast food':'Burgers, wraps and kebabs', 'salads & bowls':'Light and fresh', 'desserts':'Something sweet', 'drinks':'Hot and cold drinks'};
 function renderMenu() {
   const first = c => M.items.find(i => i.cat_id === +c.id);
   $('#circles').innerHTML = M.cats.filter(first).map(c => `<button data-c="${c.id}"><span><img src="${esc(first(c).img)}" alt="" loading="lazy"></span>${esc(c.name.replace(/\s*[\u0980-\u09FF].*$/, '') || c.name)}</button>`).join('');
@@ -118,7 +119,8 @@ function renderMenu() {
   $('#menuList').innerHTML = M.cats.map(c => {
     const its = M.items.filter(i => i.cat_id === +c.id); if (!its.length) return '';
     const bn = (c.name.match(/[\u0980-\u09FF].*$/) || [''])[0];
-    return `<section class="catblock" id="c${c.id}"><div class="sec-h"><h2>${esc(c.name.replace(/\s*[\u0980-\u09FF].*$/, '') || c.name)}</h2>${bn ? `<span class="bn">${esc(bn)}</span>` : `<span>${its.length} items</span>`}</div><div class="grid">${its.map(card).join('')}</div></section>`;
+    const nm = c.name.replace(/\s*[\u0980-\u09FF].*$/, '') || c.name, tag = CAT_TAG[nm.toLowerCase()] || '';
+    return `<section class="catblock" id="c${c.id}"><div class="cat-h"><span class="cat-img"><img src="${esc(its[0].img)}" alt="" loading="lazy"></span><div class="cat-t"><h2>${esc(nm)}</h2>${tag ? `<p>${esc(tag)}</p>` : ''}</div><span class="cat-n">${its.length} item${its.length > 1 ? 's' : ''}</span></div><div class="grid">${its.map(card).join('')}</div></section>`;
   }).join('');
 }
 function refreshCtl(id) { $$(`[data-ctl="${id}"]`).forEach(el => el.innerHTML = itemCtl(byId(id))); }

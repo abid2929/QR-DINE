@@ -629,3 +629,15 @@ body.gated .cartbar,body.gated #aiFab,body.gated .tabs{visibility:hidden}
 @keyframes wcpulse{50%{box-shadow:0 0 0 7px rgba(227,6,19,.06)}}
 .wc-foot{font-size:12.5px;color:var(--mut);text-align:center;margin:0}
 .wc-foot b{display:inline!important;font-size:12.5px!important;color:var(--ac)!important}
+/* category headers: clear, with photo */
+.catblock{margin-top:22px}
+.cat-h{display:flex;align-items:center;gap:12px;margin:0 16px 12px;padding:10px 14px 10px 10px;border-radius:20px;background:linear-gradient(110deg,#fff1f2,#fff 70%);border:1px solid #f6dadd;box-shadow:0 8px 20px -16px rgba(227,6,19,.45);position:relative;overflow:hidden}
+.cat-h::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:4px;border-radius:0 4px 4px 0;background:var(--ac)}
+.cat-img{flex:none;width:52px;height:52px;border-radius:50%;overflow:hidden;background:#fbeff0;box-shadow:0 0 0 3px #fff,0 0 0 5px rgba(227,6,19,.18)}
+.cat-img img{width:100%;height:100%;object-fit:cover}
+.cat-t{flex:1;min-width:0}
+.cat-t h2{font-size:18px;font-weight:600;letter-spacing:-.3px;line-height:1.2;color:var(--ink)}
+.cat-t p{font-size:12px;color:var(--mut);margin-top:1px}
+.cat-n{flex:none;font-size:11px;font-weight:600;color:var(--ac);background:#fff;border:1px solid #f6d2d6;padding:4px 10px;border-radius:99px}
+.pbody h3{min-height:0}
+.pbody p{min-height:2.7em}
