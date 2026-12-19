@@ -22,8 +22,8 @@ const byId = id => M.items.find(i => i.id === +id);
 /* ---------- sheet ---------- */
 let sheetLocked = false;
 const sheet = {
-  open(html, lock) { sheetLocked = !!lock; $('#sheet').classList.toggle('gate', !!lock); $('#scrim').classList.toggle('gate', !!lock); document.body.classList.toggle('gated', !!lock); $('#sheetBody').innerHTML = html; $('#sheet').scrollTop = 0; $('#sheet').classList.add('on'); $('#scrim').classList.add('on'); document.body.classList.add('noscroll'); },
-  close() { sheetLocked = false; $('#sheet').classList.remove('gate'); $('#scrim').classList.remove('gate'); document.body.classList.remove('gated'); $('#sheet').classList.remove('on'); $('#scrim').classList.remove('on'); document.body.classList.remove('noscroll'); clearInterval(watch.h); }
+  open(html, lock) { sheetLocked = !!lock; $('#sheet').classList.remove('center'); $('#sheet').classList.toggle('gate', !!lock); $('#scrim').classList.toggle('gate', !!lock); document.body.classList.toggle('gated', !!lock); $('#sheetBody').innerHTML = html; $('#sheet').scrollTop = 0; $('#sheet').classList.add('on'); $('#scrim').classList.add('on'); document.body.classList.add('noscroll'); },
+  close() { sheetLocked = false; $('#sheet').classList.remove('center'); $('#sheet').classList.remove('gate'); $('#scrim').classList.remove('gate'); document.body.classList.remove('gated'); $('#sheet').classList.remove('on'); $('#scrim').classList.remove('on'); document.body.classList.remove('noscroll'); clearInterval(watch.h); }
 };
 $('#scrim').onclick = () => { if (!sheetLocked) sheet.close(); };
 
@@ -182,14 +182,18 @@ const needLogin = () => { const out = !me.phone || !me.email || Date.now() - (me
 function showWelcome(name, back) {
   const first = esc(String(name).split(' ')[0]);
   const conf = Array.from({length:26}, (_, n) => `<i style="--x:${(n * 37) % 100}%;--d:${(n % 7) * .12}s;--c:${['#e30613','#ffb800','#ff6b74','#1f9d61','#2a7de1','#ff8a3d'][n % 6]};--r:${n * 29}deg"></i>`).join('');
-  sheet.open(`<div class="wel"><div class="conf">${conf}</div>
+  sheet.open(`<div class="wel"><button class="wel-x" id="wX" aria-label="Close">✕</button><div class="conf">${conf}</div>
     ${M.shop.logo ? `<img class="wel-logo" src="${esc(M.shop.logo)}" alt="">` : ''}
     <p class="wel-k">${back ? 'Thanks for coming again' : 'You are in!'}</p>
     <h2 class="wel-h">${back ? 'Welcome back' : 'Welcome'}, <em>${first}</em>! ${back ? '🍦' : '🎉'}</h2>
     <p class="wel-bn">${back ? 'So happy to see you again 💛' : `Great to have you at ${esc(M.shop.name)}!`}</p>
-    ${M.loyal.on ? (back ? `<div class="wel-card" id="wStreak"><b>Keep your streak going 🔥</b><span>Order today to add a stamp. Day ${M.loyal.days} = ${esc(M.loyal.reward)}.</span></div>` : `<div class="wel-card"><b>Your ${M.loyal.days}-day stamp card is ready 🍦</b><span>Order today to collect stamp 1. Day ${M.loyal.days} = ${esc(M.loyal.reward)}.</span></div>`) : ''}
+    ${M.loyal.on ? (back ? `<div class="wel-card nice" id="wStreak"><b>Keep your streak going 🔥</b><span>Order today to add a stamp. Day ${M.loyal.days} = ${esc(M.loyal.reward)}.</span></div>` : `<div class="wel-card nice"><div class="wc-top"><span class="wc-ic">🎁</span><div><b>Your stamp card is ready</b><span>Order today for stamp 1</span></div></div>
+      <div class="wc-dots">${Array.from({length:M.loyal.days}, (_, n) => n === M.loyal.days - 1 ? '<i class="g">🍦</i>' : `<i class="${n ? '' : 'now'}">${n + 1}</i>`).join('')}</div>
+      <p class="wc-foot">Day ${M.loyal.days} = <b>${esc(M.loyal.reward)}</b></p></div>`) : ''}
     <button class="btn ac full" id="wGo">Start ordering →</button></div>`);
+  $('#sheet').classList.add('center');
   $('#wGo').onclick = () => { sheet.close(); setTimeout(showPopup, 350); };
+  $('#wX').onclick = () => $('#wGo').click();
   if (back && M.loyal.on && me.phone) api('loyalty', null, '&phone=' + me.phone).then(r => {
     const box = $('#wStreak'); if (!r || !r.ok || !box) return;
     if (r.rewards > 0) box.innerHTML = `<b>🎁 You have a free ${esc(r.reward)}!</b><span>Add it to your order at checkout.</span>`;
