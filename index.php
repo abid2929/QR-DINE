@@ -36,7 +36,7 @@ $logo = is_file(__DIR__ . '/assets/img/logo.webp') ? 'assets/img/logo.webp' : S(
 <div id="app" data-t="<?= h($t) ?>">
   <header class="top">
     <div class="brand"><span class="logo" id="logo"></span><div><b id="shopName"><?= h($name) ?></b><small id="tagline"><?= h(S('tagline')) ?></small></div></div>
-    <div class="tright"><span class="tchip" id="tableChip">…</span><button class="hav" id="hAv" aria-label="My profile" hidden></button></div>
+    <div class="tright"><span class="tchip" id="tableChip" hidden>…</span><button class="mchip" id="menuBtn" aria-label="Open full menu"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Menu</button><button class="hav" id="hAv" aria-label="My profile" hidden></button></div>
   </header>
 
   <!-- MENU -->

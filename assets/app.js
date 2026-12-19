@@ -104,7 +104,7 @@ function itemCtl(i) {
   return q ? `<div class="qty" data-id="${i.id}"><button data-d="-1" aria-label="Less">−</button><b>${q}</b><button data-d="1" aria-label="More">+</button></div>`
            : `<button class="add" data-add="${i.id}" aria-label="Add ${esc(i.name)}">+</button>`;
 }
-const card = i => `<div class="pcard" data-name="${esc((i.name + ' ' + i.descr).toLowerCase())}">
+const card = i => `<div class="pcard" data-i="${i.id}" data-name="${esc((i.name + ' ' + i.descr).toLowerCase())}">
   <button class="pimg" data-open="${i.id}" aria-label="${esc(i.name)}"><img src="${esc(i.img)}" alt="" loading="lazy" width="300" height="300">${i.popular ? '<span class="badge">Best seller</span>' : ''}</button>
   <div class="pbody"><h3 data-open="${i.id}">${esc(i.name)}</h3><p>${esc(i.descr)}</p>
   <div class="pfoot"><span class="price">${tk(i.price)}</span><span class="ctl" data-ctl="${i.id}">${itemCtl(i)}</span></div></div></div>`;
@@ -139,6 +139,26 @@ document.addEventListener('click', e => {
 // highlight category chip while scrolling
 const io = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) { const id = en.target.id.slice(1); $$('.cats button').forEach(b => b.classList.toggle('on', b.dataset.c === id)); $(`.cats button[data-c="${id}"]`)?.scrollIntoView({inline:'center', block:'nearest'}); } }), {rootMargin:'-45% 0px -50% 0px'});
 new MutationObserver(() => $$('.catblock').forEach(s => io.observe(s))).observe($('#menuList'), {childList:true});
+/* ---------- menu chart ---------- */
+function openChart() {
+  const first = c => M.items.find(i => i.cat_id === +c.id);
+  const cats = M.cats.filter(first), nm = c => c.name.replace(/\s*[\u0980-\u09FF].*$/, '') || c.name;
+  sheet.open(`<div class="mc">
+    <div class="mc-head"><div><small>${esc(M.shop.name)} · ${M.table.outside ? 'Outside' : esc(M.table.name)}</small><h2>Our Menu</h2><p>${M.items.length} items · tap any item to see it</p></div><button class="mc-x" id="mcX" aria-label="Close">✕</button></div>
+    <div class="mc-jump">${cats.map(c => `<button data-j="${c.id}">${esc(nm(c))}</button>`).join('')}</div>
+    ${cats.map(c => { const its = M.items.filter(i => i.cat_id === +c.id);
+      return `<section class="mc-cat" id="mc${c.id}"><button class="mc-ch" data-gc="${c.id}"><img src="${esc(its[0].img)}" alt="" loading="lazy"><b>${esc(nm(c))}</b><span>${its.length}</span><i>View all ›</i></button>
+      ${its.map(i => `<button class="mc-row" data-go="${i.id}"><img src="${esc(i.img)}" alt="" loading="lazy"><span class="mc-n"><b>${esc(i.name)}</b>${i.popular ? '<em>Best seller</em>' : ''}</span><span class="mc-dots"></span><span class="mc-p">${tk(i.price)}</span><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>`).join('')}</section>`; }).join('')}</div>`);
+  $('#mcX').onclick = () => sheet.close();
+  $$('.mc-jump button').forEach(b => b.onclick = () => { const t = $('#mc' + b.dataset.j); $('#sheet').scrollTo({top:t.offsetTop - 60, behavior:'smooth'}); });
+  const clearQ = () => { const q = $('#q'); if (q.value) { q.value = ''; q.dispatchEvent(new Event('input')); } go('menu'); sheet.close(); };
+  $$('.mc-ch').forEach(b => b.onclick = () => { clearQ(); setTimeout(() => document.getElementById('c' + b.dataset.gc)?.scrollIntoView({behavior:'smooth'}), 250); });
+  $$('.mc-row').forEach(b => b.onclick = () => { clearQ(); setTimeout(() => {
+    const el = $(`#menuList .pcard[data-i="${b.dataset.go}"]`); if (!el) return openItem(+b.dataset.go);
+    el.scrollIntoView({behavior:'smooth', block:'center'}); el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
+  }, 250); });
+}
+if ($('#menuBtn')) $('#menuBtn').onclick = () => { if (M && M.ok) openChart(); };
 // search
 $('#q').addEventListener('input', () => {
   const q = $('#q').value.trim().toLowerCase();
@@ -350,8 +370,8 @@ let proofMode = 'trx', proofImg = '';
 function proofBox(k) {
   proofImg = '';
   const last = k === 'bank' ? 'Last 4 digits of your account' : 'Last 4 digits of the number you paid from';
-  return `<div class="proof"><div class="pf-h"><b>Payment done? Confirm it 👇</b><span>Choose any one</span></div>
-    ${k === 'bank' ? '' : `<label class="pf-from"><span><small>Paid from</small><em>Your login number · edit if you paid from another</em></span><input id="pFrom" inputmode="tel" maxlength="14" value="${esc(me.phone || '')}"></label>`}
+  return `<div class="p3-sec"><i>3</i>Confirm your payment</div><div class="proof"><div class="pf-h"><b>How do you want to confirm?</b><span>Pick any one</span></div>
+    ${k === 'bank' ? '' : `<label class="pf-from"><span><small>Paid from number</small><em>Your login number · change it if you paid from another</em></span><input id="pFrom" inputmode="tel" maxlength="14" value="${esc(me.phone || '')}"></label>`}
     <div class="pf-tabs"><button data-pm="trx" class="${proofMode === 'trx' ? 'on' : ''}"><i>#</i>${k === 'bank' ? 'Reference' : 'TrxID'}</button><button data-pm="shot" class="${proofMode === 'shot' ? 'on' : ''}"><i>📷</i>Screenshot</button><button data-pm="last4" class="${proofMode === 'last4' ? 'on' : ''}"><i>🔢</i>Last 4 digits</button></div>
     <div class="pf-b" data-b="trx"><input id="pTrx" autocapitalize="characters" placeholder="${k === 'bank' ? 'e.g. FT2412XXXX' : 'e.g. BHK7XXXXXX (from your SMS)'}"></div>
     <div class="pf-b" data-b="shot"><label class="pf-up" id="pfUp"><input type="file" id="pShot" accept="image/*" hidden><span class="pf-ph"><i>📷</i><b>Upload payment screenshot</b><small>Tap to choose from your gallery</small></span></label></div>
@@ -392,13 +412,14 @@ function openPay(opt) {
     const p = pm.find(x => x.key === method);
     const fee = feeOf(p, sub); total = sub + fee;
     $('#payAmt').textContent = tk(total);
-    $('#payFee').innerHTML = fee ? `Food ${tk(sub)} + ${p.label} charge ${tk(fee)} <em>(${p.fee}%)</em>` : 'No extra charge';
+    $('#payFee').innerHTML = `<div><span>Food & drinks</span><span>${tk(sub)}</span></div>` + (fee ? `<div><span>${p.label} charge <em>${p.fee}%</em></span><span>${tk(fee)}</span></div>` : `<div><span>Extra charge</span><span>None</span></div>`);
+    $('#payTot').textContent = tk(total);
     let h = '';
     if (p.key === 'cash') {
-      h = `<div class="payinfo cash"><div class="pi-h"><b>💵 Pay cash at the counter</b></div>
+      h = `<div class="p3-sec"><i>2</i>Pay at the counter</div><div class="payinfo cash"><div class="pi-h"><b>💵 Pay cash at the counter</b></div>
         <ol><li>Tap <b>Place order</b> below.</li><li>Go to the counter and pay <b class="amount">${tk(total)}</b>.</li><li>Staff confirm your payment and your order starts.</li></ol></div>`;
     } else if (p.key === 'bank') {
-      h = `<div class="payinfo"><div class="pi-h"><b>🏦 Bank transfer</b><span class="ptype">Bank</span></div>
+      h = `<div class="p3-sec"><i>2</i>Send the money</div><div class="payinfo"><div class="pi-h"><b>🏦 Bank transfer</b><span class="ptype">Bank</span></div>
         ${p.qr ? `<img class="payqr" src="${esc(p.qr)}" alt="Bank QR">` : ''}
         <div class="bankbox">${esc(p.info).split('\n').map(l => `<div>${l}</div>`).join('')}</div>
         ${p.acc ? `<div class="payno"><span>${esc(p.acc)}</span><button data-copy="${esc(p.acc)}">Copy A/C</button></div>` : ''}
@@ -406,14 +427,16 @@ function openPay(opt) {
         ${proofBox('bank')}`;
     } else {
       const merchant = p.type === 'Merchant', act = merchant ? 'Payment' : p.type === 'Agent' ? 'Cash Out' : 'Send Money';
-      h = `<div class="payinfo pro" style="--pc:${PM[p.key].c}">
-        <div class="pi-h"><img class="pi-logo" src="assets/img/pay/${p.key}.svg" alt="${p.label}"><span class="ptype">${esc(p.type)}</span></div>
+      h = `<div class="p3-sec"><i>2</i>Send the money</div>
+      <div class="payinfo pro p3card" style="--pc:${PM[p.key].c}">
+        <div class="p3-top"><img class="pi-logo" src="assets/img/pay/${p.key}.svg" alt="${p.label}"><span class="ptype">${esc(p.type)} account</span></div>
         <div class="pi-main">
-          ${p.qr ? `<button class="pi-qr" type="button" aria-label="Enlarge QR"><img class="payqr" src="${esc(p.qr)}" alt="${p.label} QR"><small>Tap to enlarge</small></button>` : ''}
+          ${p.qr ? `<button class="pi-qr" type="button" aria-label="Enlarge QR"><img class="payqr" src="${esc(p.qr)}" alt="${p.label} QR"><small>⤢ Tap to enlarge</small></button>` : ''}
           <div class="pi-acc"><small>Account name</small><b>${esc(p.acname || p.label)}</b>
-            <small>${p.label} number</small><div class="pi-no"><span>${esc(p.no)}</span><a class="pi-call" href="tel:${esc(p.no)}" aria-label="Call">📞 Call</a><button data-copy="${esc(p.no)}">Copy</button></div></div>
+            <small>${p.label} number</small><div class="p3-no">${esc(p.no)}</div>
+            <div class="p3-btns"><a class="p3-call" href="tel:${esc(p.no)}"><svg viewBox="0 0 24 24"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg>Call</a><button class="p3-copy" data-copy="${esc(p.no)}"><svg viewBox="0 0 24 24"><path d="M16 1H4a2 2 0 0 0-2 2v14h2V3h12zm3 4H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2zm0 16H8V7h11z"/></svg>Copy</button></div></div>
         </div>
-        <div class="pi-steps"><div><i>1</i><span>Open ${p.label}<b>${act}</b></span></div><div><i>2</i><span>Send<b class="amount">${tk(total)}</b></span></div><div><i>3</i><span>Confirm<b>below</b></span></div></div>
+        <ol class="p3-how"><li><b>Open ${p.label}</b><span>${act}</span></li><li><b>Send ${tk(total)}</b><span>to this number</span></li><li><b>Confirm</b><span>below</span></li></ol>
       </div>
         ${proofBox(p.key)}`;
     }
@@ -424,13 +447,15 @@ function openPay(opt) {
     $('#place').textContent = p.key === 'cash' ? 'Place order · Pay at counter' : `✓ Done · I have paid ${tk(total)}`;
     $$('.pm button').forEach(b => b.classList.toggle('on', b.dataset.m === method));
   };
-  sheet.open(`<div class="payhead"><h2>Payment</h2><span>Step 2 of 3</span></div><div class="steps"><i class="on"></i><i class="on"></i><i></i></div>
-    <div class="paysum"><div><small>Amount to pay</small><b class="amount" id="payAmt">${tk(total)}</b><span class="pfee" id="payFee"></span></div><span>🔒 Pay first<br><em>Kitchen starts after payment</em></span></div>
-    <div class="pm-l">Choose payment method</div>
+  sheet.open(`<div class="pay3">
+    <div class="p3-head"><button class="p3-back" id="back" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Payment</h2><span class="p3-safe"><svg viewBox="0 0 24 24"><path d="M12 2 4 5v6c0 5 3.4 9.5 8 11 4.6-1.5 8-6 8-11V5z"/></svg>Secure</span></div>
+    <div class="p3-steps"><span class="done"><i>✓</i>Cart</span><b></b><span class="on"><i>2</i>Pay</span><b></b><span><i>3</i>Done</span></div>
+    <div class="paysum p3sum"><div class="p3-amt"><small>Total to pay</small><b class="amount" id="payAmt">${tk(total)}</b></div><span class="p3-pf">🔒 Pay first</span>
+      <div class="p3-rows" id="payFee"></div><div class="p3-tot"><span>Total</span><span id="payTot"></span></div></div>
+    <div class="p3-sec"><i>1</i>Choose how to pay</div>
     <div class="pm">${pm.map(p => `<button data-m="${p.key}" style="--pc:${PM[p.key].c}"><span class="pl pl-${p.key}"><img src="assets/img/pay/${p.key}.svg" alt="${p.label}"></span><b>${p.label}</b><small>${p.key === 'cash' ? 'Pay at counter' : p.key === 'bank' ? 'Bank transfer' : esc(p.type)}</small></button>`).join('')}</div>
     <div id="payBox"></div>
-    <button class="btn ac full" id="place">Confirm</button>
-    <button class="btn ghost full" style="margin-top:8px" id="back">Back</button>`);
+    <div class="p3-foot"><button class="btn ac full" id="place">Confirm</button><small>🔒 Your order goes to the kitchen after payment is checked</small></div></div>`);
   draw();
   $$('.pm button').forEach(b => b.onclick = () => { method = b.dataset.m; LS.set('method', method); draw(); });
   $('#back').onclick = openCart;
