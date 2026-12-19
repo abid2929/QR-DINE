@@ -62,14 +62,33 @@ footer .li{width:15px;height:15px;border-radius:4px;background:#0a66c2;color:#ff
 .scan{display:flex;gap:16px;align-items:center;margin:26px 0 18px;background:#fff;border:1px solid var(--ln);border-radius:18px;padding:14px;max-width:420px}
 .scan img{width:108px;height:108px;border-radius:10px}
 .scan b{display:block;font-size:16px}.scan span{font-size:14px;color:var(--mu)}
+@media(max-width:600px){.gh-l{display:none}}
 .fine{font-size:13px;color:var(--mu)}.fine a{color:var(--r);font-weight:600}
 @media(max-width:860px){.lv{grid-template-columns:1fr;gap:28px;justify-items:center;text-align:center}.lv-t>p,.scan{margin-left:auto;margin-right:auto}.scan{text-align:left}.phone{width:300px;height:620px}}
-@media(max-width:600px){.livebox .phone{display:none}.scan{display:none}}
+@media(max-width:600px){
+.w{padding:0 18px}
+header{padding:12px 0}header img{width:34px;height:34px}header a.gh{padding:7px 12px;font-size:13px}
+.hero{padding:34px 0 8px}
+h1{font-size:29px;line-height:1.15;margin:14px auto 10px}
+.hero p{font-size:14.5px;line-height:1.55}
+.cta{gap:8px;margin-top:20px}.cta a{height:48px;padding:0 20px;font-size:14.5px}
+.hero .steps{display:none}
+.hero .steps span{padding:7px 4px;font-size:11.5px;white-space:nowrap}
+.livebox{padding:18px 0 30px}
+.lv{gap:22px}
+.livebox .phone{width:min(100%,320px);height:620px;border-radius:42px;padding:10px}
+.livebox .phone iframe{border-radius:33px}
+.notch{top:16px;width:84px;height:20px}
+.lv-t h2{font-size:24px}.lv-t>p{font-size:14.5px}
+.scan{display:none}
+section{padding:40px 0}
+.two{gap:22px}
+}
 @media(max-width:760px){.two{grid-template-columns:1fr}.hero{padding-top:44px}}
 </style>
 </head>
 <body>
-<header><div class="w"><img src="img/logo-icon.webp" alt="QR Dine logo"><b>QR Dine</b><a class="gh" href="https://github.com/abid2929/QR-DINE">View code on GitHub</a></div></header>
+<header><div class="w"><img src="img/logo-icon.webp" alt="QR Dine logo"><b>QR Dine</b><a class="gh" href="https://github.com/abid2929/QR-DINE"><span class="gh-l">View code on </span>GitHub</a></div></header>
 
 <div class="hero w">
   <span class="kick">QR &amp; NFC table ordering</span>
