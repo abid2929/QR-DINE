@@ -56,7 +56,7 @@ function seed(PDO $d): void {
         'nagad_on' => '1', 'nagad_no' => '01XXXXXXXXX', 'nagad_type' => 'Personal',
         'bank_on' => '1', 'bank_info' => "Bank: ____ Bank PLC\nA/C Name: ____\nA/C No: ____\nBranch: ____",
         'kitchen_before_verify' => '0',
-        'popup_on' => '1', 'popup_kick' => 'Winter Offer', 'popup_title' => 'Warm up with 20% off ❄️',
+        'prep_base' => '5', 'prep_per' => '3', 'popup_on' => '1', 'popup_kick' => 'Winter Offer', 'popup_title' => 'Warm up with 20% off ❄️',
         'popup_text' => 'Cappuccino and all hot drinks are 20% off this winter. Order now from your table.',
         'popup_btn' => 'See hot drinks', 'popup_search' => 'cappuccino', 'popup_img' => 'assets/img/menu/cappuccino.webp', 'popup_banner' => '', 'popup_until' => '',
         'cash_on' => '1', 'bkash_name' => 'QR Dine (Demo)', 'nagad_name' => 'QR Dine (Demo)', 'bkash_qr' => '', 'nagad_qr' => '', 'bank_qr' => '', 'bank_acc' => '',

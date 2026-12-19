@@ -45,6 +45,26 @@ footer{border-top:1px solid var(--ln);padding:26px 0 34px;text-align:center;font
 footer .by{margin-top:6px;font-size:12px}
 footer .by a{font-weight:700;color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;gap:6px}
 footer .li{width:15px;height:15px;border-radius:4px;background:#0a66c2;color:#fff;font-size:10px;font-weight:700;display:inline-grid;place-items:center}
+
+.cta{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:26px}
+.cta a{display:inline-flex;align-items:center;gap:8px;height:52px;padding:0 26px;border-radius:999px;font-weight:600;text-decoration:none;font-size:15.5px}
+.cta .go{background:linear-gradient(135deg,#ff2a36,#e11d2e 55%,#b30d1c);color:#fff;box-shadow:0 14px 30px -10px rgba(225,29,46,.6)}
+.cta .go span{transition:transform .2s}.cta .go:hover span{transform:translateX(4px)}
+.cta .ghost{background:#fff;border:1px solid var(--ln)}
+.hero .steps{margin-top:18px}
+.livebox{padding:30px 0 40px}
+.lv{display:grid;grid-template-columns:auto 1fr;gap:56px;align-items:center}
+.phone{position:relative;width:340px;height:700px;border-radius:48px;background:#111;padding:12px;box-shadow:0 40px 80px -30px rgba(0,0,0,.5),inset 0 0 0 2px #333}
+.phone iframe{width:100%;height:100%;border:0;border-radius:37px;background:#fff}
+.notch{position:absolute;top:20px;left:50%;transform:translateX(-50%);width:96px;height:24px;border-radius:20px;background:#111;z-index:2}
+.lv-t h2{margin:14px 0 10px}
+.lv-t>p{color:var(--mu);font-size:16px;max-width:460px}
+.scan{display:flex;gap:16px;align-items:center;margin:26px 0 18px;background:#fff;border:1px solid var(--ln);border-radius:18px;padding:14px;max-width:420px}
+.scan img{width:108px;height:108px;border-radius:10px}
+.scan b{display:block;font-size:16px}.scan span{font-size:14px;color:var(--mu)}
+.fine{font-size:13px;color:var(--mu)}.fine a{color:var(--r);font-weight:600}
+@media(max-width:860px){.lv{grid-template-columns:1fr;gap:28px;justify-items:center;text-align:center}.lv-t>p,.scan{margin-left:auto;margin-right:auto}.scan{text-align:left}.phone{width:300px;height:620px}}
+@media(max-width:600px){.livebox .phone{display:none}.scan{display:none}}
 @media(max-width:760px){.two{grid-template-columns:1fr}.hero{padding-top:44px}}
 </style>
 </head>
@@ -55,11 +75,26 @@ footer .li{width:15px;height:15px;border-radius:4px;background:#0a66c2;color:#ff
   <span class="kick">QR &amp; NFC table ordering</span>
   <h1>Scan, order, <em>pay first</em>. The kitchen gets clean orders.</h1>
   <p>Customers scan the QR code or tap the NFC tag on their table. The menu opens on their phone, they pay by bKash, Nagad, bank or cash, and the order reaches the kitchen only after staff confirm the payment.</p>
+  <div class="cta"><a class="go" href="live/">Try the live demo <span>→</span></a><a class="ghost" href="#features">See features</a></div>
   <div class="steps"><span>1 · Scan or tap</span><span>2 · Order</span><span>3 · Pay</span><span>4 · Enjoy</span></div>
-  <div class="shot"><img src="img/phone-1.jpg" alt="Customer flow on a phone: sign-up, welcome, menu and payment" loading="eager"></div>
 </div>
 
-<section><div class="w">
+<section class="livebox"><div class="w lv">
+  <div class="phone"><div class="notch"></div><iframe src="live/" title="QR Dine live demo" loading="lazy"></iframe></div>
+  <div class="lv-t">
+    <span class="kick">Live demo</span>
+    <h2>Use it like a real customer</h2>
+    <p>Sign up, add food to the cart, pay with bKash, Nagad, bank or cash, and watch your order move from payment check to the kitchen with your serial and waiting time. Try the AI assistant and the games too.</p>
+    <div class="scan"><img src="img/live-qr.png" alt="QR code to open the live demo on your phone"><div><b>Open on your phone</b><span>Scan this code, just like a customer scans the table QR.</span></div></div>
+    <p class="fine">Demo only: everything stays in your browser. No real orders, payments or emails. <a href="#" id="reset">Reset demo</a></p>
+  </div>
+</div></section>
+
+<section style="padding-top:10px"><div class="w">
+  <div class="shot" style="margin-top:0"><img src="img/phone-1.jpg" alt="Sign-up, offer popup, menu and payment screens" loading="lazy"></div>
+</div></section>
+
+<section id="features"><div class="w">
   <h2>What customers get</h2>
   <p class="sub">A phone-first page in English. No app to install.</p>
   <div class="grid">
@@ -90,12 +125,13 @@ footer .li{width:15px;height:15px;border-radius:4px;background:#0a66c2;color:#ff
 </div></section>
 
 <section style="padding-top:0"><div class="w">
-  <div class="note"><b>How to run it.</b> QR Dine is PHP 8 + SQLite, so it runs on any normal cPanel hosting, not on GitHub Pages. Upload the files, open the site once and the database is created. This page is only a preview. The code in the repository runs in <b>demo mode</b> with sample customers and orders; set <code>DEMO</code> to <code>false</code> in <code>inc/core.php</code> for a real shop.</div>
+  <div class="note"><b>How to run it.</b> QR Dine is PHP 8 + SQLite, so it runs on any normal cPanel hosting, not on GitHub Pages. Upload the files, open the site once and the database is created. The live demo on this page runs in your browser with sample data. The code in the repository runs in <b>demo mode</b> with sample customers and orders; set <code>DEMO</code> to <code>false</code> in <code>inc/core.php</code> for a real shop.</div>
 </div></section>
 
 <footer><div class="w">
   © 2026 QR Dine. Demo brand and sample data. Food photos from Unsplash.
   <div class="by">Designed &amp; developed by<br><a href="https://www.linkedin.com/in/abid-islam-a926ab2b5/" target="_blank" rel="noopener"><span class="li">in</span>Abid Islam</a></div>
 </div></footer>
+<script>document.getElementById('reset').onclick=e=>{e.preventDefault();Object.keys(localStorage).filter(k=>k.startsWith('qrdemo')||k.startsWith('tqr_')).forEach(k=>localStorage.removeItem(k));const f=document.querySelector('.phone iframe');if(f)f.src='live/';};</script>
 </body>
 </html>

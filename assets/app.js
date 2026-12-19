@@ -22,8 +22,8 @@ const byId = id => M.items.find(i => i.id === +id);
 /* ---------- sheet ---------- */
 let sheetLocked = false;
 const sheet = {
-  open(html, lock) { sheetLocked = !!lock; $('#sheetBody').innerHTML = html; $('#sheet').scrollTop = 0; $('#sheet').classList.add('on'); $('#scrim').classList.add('on'); document.body.classList.add('noscroll'); },
-  close() { sheetLocked = false; $('#sheet').classList.remove('on'); $('#scrim').classList.remove('on'); document.body.classList.remove('noscroll'); clearInterval(watch.h); }
+  open(html, lock) { sheetLocked = !!lock; $('#sheet').classList.toggle('gate', !!lock); $('#scrim').classList.toggle('gate', !!lock); document.body.classList.toggle('gated', !!lock); $('#sheetBody').innerHTML = html; $('#sheet').scrollTop = 0; $('#sheet').classList.add('on'); $('#scrim').classList.add('on'); document.body.classList.add('noscroll'); },
+  close() { sheetLocked = false; $('#sheet').classList.remove('gate'); $('#scrim').classList.remove('gate'); document.body.classList.remove('gated'); $('#sheet').classList.remove('on'); $('#scrim').classList.remove('on'); document.body.classList.remove('noscroll'); clearInterval(watch.h); }
 };
 $('#scrim').onclick = () => { if (!sheetLocked) sheet.close(); };
 
@@ -270,17 +270,26 @@ function shrink(file) {
 function showPopup() {
   const p = M.popup; if (!p || $('#sheet').classList.contains('on')) return;
   const key = todayKey() + p.v; if (LS.get('popup', '') === key) return; LS.set('popup', key);
-  const flakes = Array.from({length:18}, (_, n) => `<i style="--x:${(n * 53) % 100}%;--d:${(n % 6) * .5}s;--t:${5 + n % 4}s;--s:${8 + (n * 7) % 10}px">❄</i>`).join('');
+  const flakes = Array.from({length:14}, (_, n) => `<i style="--x:${(n * 53) % 100}%;--d:${(n % 6) * .6}s;--t:${6 + n % 4}s;--s:${6 + (n * 7) % 8}px">❄</i>`).join('');
+  const title = esc(p.title || '').replace(/(\d+\s?%)(\s?off)?/i, '<em>$1$2</em>');
+  const pct = ((p.title || '').match(/\d+\s?%/) || [''])[0].replace(/\s/g, '');
+  let until = '';
+  if (p.until) { const d = new Date(p.until + 'T00:00:00'); if (!isNaN(d)) until = 'Valid till ' + d.toLocaleDateString('en-GB', {day:'numeric', month:'short'}); }
   const o = document.createElement('div'); o.className = 'offer';
   o.innerHTML = p.banner ? `<div class="of-card img"><button class="of-x" aria-label="Close">✕</button><img src="${esc(p.banner)}" alt=""><button class="btn ac full of-go">${esc(p.btn || 'Order now')}</button></div>`
-    : `<div class="of-card"><div class="snow">${flakes}</div><button class="of-x" aria-label="Close">✕</button>
-      <span class="of-kick">❄ ${esc(p.kick)}</span><h2>${esc(p.title)}</h2>
-      ${p.img ? `<div class="of-img"><img src="${esc(p.img)}" alt=""></div>` : ''}
-      <p>${esc(p.text)}</p><button class="btn of-go">${esc(p.btn || 'Order now')} →</button><small>Limited time offer</small></div>`;
+    : `<div class="of-card pro">
+      <div class="of-top">${p.img ? `<img src="${esc(p.img)}" alt="">` : ''}<div class="snow">${flakes}</div>
+        <span class="of-kick">❄ ${esc(p.kick || 'Special offer')}</span><button class="of-x" aria-label="Close">✕</button>
+        ${pct ? `<div class="of-seal"><b>${esc(pct)}</b><span>OFF</span></div>` : ''}</div>
+      <div class="of-body"><h2>${title}</h2><p>${esc(p.text || '')}</p>
+        <div class="of-meta"><span>${until || 'Limited time offer'}</span><span>Show at counter or order here</span></div>
+        <button class="btn ac full of-go">${esc(p.btn || 'Order now')} <span>→</span></button>
+        <button class="of-later">Maybe later</button></div></div>`;
   document.body.appendChild(o); requestAnimationFrame(() => o.classList.add('on'));
   const close = () => { o.classList.remove('on'); setTimeout(() => o.remove(), 300); };
   o.onclick = e => { if (e.target === o) close(); };
   o.querySelector('.of-x').onclick = close;
+  const later = o.querySelector('.of-later'); if (later) later.onclick = close;
   o.querySelector('.of-go').onclick = () => { close(); if (p.search) { go('menu'); const q = $('#q'); q.value = p.search; q.dispatchEvent(new Event('input')); q.scrollIntoView({behavior:'smooth', block:'center'}); } };
 }
 
@@ -340,6 +349,7 @@ function proofBox(k) {
   proofImg = '';
   const last = k === 'bank' ? 'Last 4 digits of your account' : 'Last 4 digits of the number you paid from';
   return `<div class="proof"><div class="pf-h"><b>Payment done? Confirm it 👇</b><span>Choose any one</span></div>
+    ${k === 'bank' ? '' : `<label class="pf-from"><span><small>Paid from</small><em>Your login number · edit if you paid from another</em></span><input id="pFrom" inputmode="tel" maxlength="14" value="${esc(me.phone || '')}"></label>`}
     <div class="pf-tabs"><button data-pm="trx" class="${proofMode === 'trx' ? 'on' : ''}"><i>#</i>${k === 'bank' ? 'Reference' : 'TrxID'}</button><button data-pm="shot" class="${proofMode === 'shot' ? 'on' : ''}"><i>📷</i>Screenshot</button><button data-pm="last4" class="${proofMode === 'last4' ? 'on' : ''}"><i>🔢</i>Last 4 digits</button></div>
     <div class="pf-b" data-b="trx"><input id="pTrx" autocapitalize="characters" placeholder="${k === 'bank' ? 'e.g. FT2412XXXX' : 'e.g. BHK7XXXXXX (from your SMS)'}"></div>
     <div class="pf-b" data-b="shot"><label class="pf-up" id="pfUp"><input type="file" id="pShot" accept="image/*" hidden><span class="pf-ph"><i>📷</i><b>Upload payment screenshot</b><small>Tap to choose from your gallery</small></span></label></div>
@@ -389,21 +399,28 @@ function openPay(opt) {
         <ol><li>Transfer <b class="amount">${tk(total)}</b> to this account.</li><li>Then confirm below with the reference, a screenshot or the last 4 digits.</li></ol></div>
         ${proofBox('bank')}`;
     } else {
-      const merchant = p.type === 'Merchant';
-      h = `<div class="payinfo"><div class="pi-h"><img class="pi-logo" src="assets/img/pay/${p.key}.svg" alt="${p.label}"><span class="ptype">${esc(p.type)} number</span></div>
-        ${p.qr ? `<div class="qrrow"><img class="payqr" src="${esc(p.qr)}" alt="${p.label} QR" title="Tap to enlarge"><div class="qrside"><small>Account name</small><b>${esc(p.acname || '')}</b><span>Scan with the ${p.label} app, or copy the number below.</span><em>Tap QR to enlarge</em></div></div>` : `<div class="qrname"><small>Account name</small><b>${esc(p.acname || '')}</b></div>`}
-        <div class="payno"><span>${esc(p.no)}</span><button data-copy="${esc(p.no)}">Copy</button></div>
-        <ol><li>Open ${p.label} → <b>${merchant ? 'Payment' : p.type === 'Agent' ? 'Cash Out' : 'Send Money'}</b></li><li>Send <b class="amount">${tk(total)}</b> to the number above.</li><li>Then confirm below: <b>TrxID</b>, a <b>screenshot</b> or the <b>last 4 digits</b>.</li></ol></div>
+      const merchant = p.type === 'Merchant', act = merchant ? 'Payment' : p.type === 'Agent' ? 'Cash Out' : 'Send Money';
+      h = `<div class="payinfo pro" style="--pc:${PM[p.key].c}">
+        <div class="pi-h"><img class="pi-logo" src="assets/img/pay/${p.key}.svg" alt="${p.label}"><span class="ptype">${esc(p.type)}</span></div>
+        <div class="pi-main">
+          ${p.qr ? `<button class="pi-qr" type="button" aria-label="Enlarge QR"><img class="payqr" src="${esc(p.qr)}" alt="${p.label} QR"><small>Tap to enlarge</small></button>` : ''}
+          <div class="pi-acc"><small>Account name</small><b>${esc(p.acname || p.label)}</b>
+            <small>${p.label} number</small><div class="pi-no"><span>${esc(p.no)}</span><a class="pi-call" href="tel:${esc(p.no)}" aria-label="Call">📞 Call</a><button data-copy="${esc(p.no)}">Copy</button></div></div>
+        </div>
+        <div class="pi-steps"><div><i>1</i><span>Open ${p.label}<b>${act}</b></span></div><div><i>2</i><span>Send<b class="amount">${tk(total)}</b></span></div><div><i>3</i><span>Confirm<b>below</b></span></div></div>
+      </div>
         ${proofBox(p.key)}`;
     }
     $('#payBox').innerHTML = h;
     $$('.payqr').forEach(q => q.onclick = () => q.classList.toggle('big'));
+    $$('.pi-qr').forEach(q => q.onclick = () => q.closest('.payinfo').classList.toggle('qrbig'));
     if (p.key !== 'cash') wireProof();
-    $('#place').textContent = p.key === 'cash' ? 'Place order · Pay at counter' : `I have paid ${tk(total)} · Confirm`;
+    $('#place').textContent = p.key === 'cash' ? 'Place order · Pay at counter' : `✓ Done · I have paid ${tk(total)}`;
     $$('.pm button').forEach(b => b.classList.toggle('on', b.dataset.m === method));
   };
-  sheet.open(`<h2>Pay first</h2><div class="steps"><i class="on"></i><i class="on"></i><i></i></div>
-    <p class="muted" style="margin-bottom:12px">Your order is confirmed after payment. Total <b class="amount">${tk(total)}</b></p>
+  sheet.open(`<div class="payhead"><h2>Payment</h2><span>Step 2 of 3</span></div><div class="steps"><i class="on"></i><i class="on"></i><i></i></div>
+    <div class="paysum"><div><small>Amount to pay</small><b class="amount">${tk(total)}</b></div><span>🔒 Pay first<br><em>Kitchen starts after payment</em></span></div>
+    <div class="pm-l">Choose payment method</div>
     <div class="pm">${pm.map(p => `<button data-m="${p.key}" style="--pc:${PM[p.key].c}"><span class="pl pl-${p.key}"><img src="assets/img/pay/${p.key}.svg" alt="${p.label}"></span><b>${p.label}</b><small>${p.key === 'cash' ? 'Pay at counter' : p.key === 'bank' ? 'Bank transfer' : esc(p.type)}</small></button>`).join('')}</div>
     <div id="payBox"></div>
     <button class="btn ac full" id="place">Confirm</button>
@@ -418,8 +435,9 @@ function openPay(opt) {
       if (proofMode === 'trx' && trx.replace(/[^A-Za-z0-9]/g, '').length < 6) return toast('Enter the TrxID from your SMS', 1);
       if (proofMode === 'shot' && !proof) return toast('Add a screenshot of your payment', 1);
       if (proofMode === 'last4' && last4.length !== 4) return toast('Enter the last 4 digits', 1);
+      if ((method === 'bkash' || method === 'nagad') && (($('#pFrom')?.value || '').replace(/\D/g, '').length < 11)) return toast('Enter the number you paid from', 1);
     }
-    const sender = '';
+    const sender = method === 'bkash' || method === 'nagad' ? ($('#pFrom')?.value.replace(/\D/g, '') || '') : '';
     const btn = $('#place'); btn.disabled = true; btn.textContent = 'Sending…';
     const r = await api('order', {name:me.name, phone:me.phone, email:me.email, note:opt.note, use_reward:opt.useReward, place:opt.place,
       method, sender, trxid:trx, last4, proof, items:cartLines().map(l => ({id:l.id, qty:l.qty}))});
@@ -458,12 +476,20 @@ function watch(id, status, cash) {
 }
 
 /* ---------- my order ---------- */
+function queueBox(o) {
+  if (o.serial == null) return '';
+  const at = new Date(Date.now() + o.eta * 60000).toLocaleTimeString('en-US', {hour:'numeric', minute:'2-digit'});
+  const lo = Math.max(1, o.eta - 2), hi = o.eta + 3;
+  if (o.status === 'pay_check') return `<div class="queue wait"><div class="q-n"><small>Ahead</small><b>${o.ahead}</b></div><div class="q-t"><b>Starts after payment check</b><span>Then about ${lo}–${hi} min</span></div></div>`;
+  return `<div class="queue"><div class="q-n"><small>Serial</small><b>${o.serial}</b></div><div class="q-t"><b>${o.status === 'cooking' ? 'Being prepared' : o.ahead ? `${o.ahead} order${o.ahead > 1 ? 's' : ''} before you` : "You're next!"}</b><span>Ready in about ${lo}–${hi} min · around ${at}</span></div></div>`;
+}
 async function loadTable() {
   const r = await api('table'); if (!r.ok) return;
   const mine = LS.get('mine', []);
   const box = $('#tableOrders');
   if (!r.orders.length) { box.innerHTML = '<div class="empty"><i>🧋</i>No orders yet</div>'; $('#tSum').hidden = true; }
   else box.innerHTML = r.orders.map(o => `<div class="ord"><div class="ord-h"><div><b>#${o.id} · ${esc(o.name)}${mine.includes(o.id) ? ' (you)' : ''}</b><small>${o.created_at.slice(11, 16)} · ${o.pay_method.toUpperCase()}${o.place ? ' · 📍 ' + esc(o.place) : ''}</small></div><span class="pill st-${o.status}">${ST[o.status]}</span></div>
+     ${queueBox(o)}
      <ul>${o.items.map(i => `<li><span>${esc(i.name)} × ${i.qty}</span><span>${i.price ? tk(i.price * i.qty) : 'Free'}</span></li>`).join('')}</ul>
      ${o.status !== 'rejected' ? `<div class="track">${[1,2,3,4,5].map(n => `<i class="${(STEP[o.status] || 0) >= n ? 'on' : ''}"></i>`).join('')}</div>` : `<p class="muted">${esc(o.reject_reason || '')}</p>`}</div>`).join('');
   const paid = r.orders.filter(o => o.status !== 'pay_check' && o.status !== 'rejected').reduce((s, o) => s + o.total, 0);

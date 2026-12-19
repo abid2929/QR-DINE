@@ -192,3 +192,11 @@ code{background:#f3eee6;padding:1px 6px;border-radius:5px;font-size:13px;word-br
 .cstats b{display:block;font-size:20px}.cstats span{font-size:12.5px;color:var(--mut)}
 .pc-who{display:flex;gap:12px;align-items:flex-start}.cav.sm{width:46px;height:46px;font-size:18px;text-decoration:none}
 .proof-img{display:inline-flex;align-items:center;gap:10px;margin:8px 0;padding:6px;border:1px solid var(--line);border-radius:12px;text-decoration:none;color:inherit;background:#fafafa}.proof-img img{width:90px;height:120px;object-fit:cover;border-radius:8px}.proof-img span{font-size:13px;font-weight:600}
+
+/* new items: yellow highlight */
+.newtag{display:inline-block;vertical-align:middle;font-size:10px;font-weight:800;letter-spacing:.8px;line-height:1;padding:3px 6px;border-radius:6px;background:#facc15;color:#422006}
+.tbl tr.is-new td{background:#fef9c3}
+.tbl tr.is-new td:first-child{box-shadow:inset 4px 0 0 #eab308}
+.pay-card.is-new{position:relative;background:#fefce8;border-color:#fde047;box-shadow:0 0 0 3px #fef08a}
+.pay-card .newtag{position:absolute;top:-8px;left:14px}
+.ccard.is-new{background:#fefce8;border-color:#fde047;box-shadow:0 0 0 3px #fef08a}

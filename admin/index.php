@@ -98,7 +98,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     case 'settings':
         $keys = ['name','tagline','phone','address','wifi_name','wifi_pass','kitchen_pin','theme',
-                 'bkash_no','bkash_type','bkash_name','nagad_name','nagad_no','nagad_type','bank_info','bank_acc','loyal_days','loyal_reward','loyal_item','email_from','ai_key','ai_model','friday_subject','friday_body','friday_hour','popup_kick','popup_title','popup_text','popup_btn','popup_search','popup_until'];
+                 'bkash_no','bkash_type','bkash_name','nagad_name','nagad_no','nagad_type','bank_info','bank_acc','loyal_days','loyal_reward','loyal_item','email_from','ai_key','ai_model','friday_subject','friday_body','friday_hour','popup_kick','popup_title','popup_text','popup_btn','popup_search','popup_until','prep_base','prep_per'];
         foreach ($keys as $k) if (isset($_POST[$k])) S_set($k, trim((string)$_POST[$k]));
         foreach (($_POST['checks'] ?? '') ? explode(',', $_POST['checks']) : [] as $k) S_set($k, isset($_POST[$k]) ? '1' : '0');
         if ($l = save_upload('logo', 'logo')) S_set('logo', $l);
@@ -160,11 +160,11 @@ function pending_list(): void {
     $rows = db()->query("SELECT o.*, t.name tbl, t.zone, c.photo cphoto FROM orders o LEFT JOIN tables t ON t.id=o.table_id LEFT JOIN customers c ON c.phone=o.phone WHERE o.status='pay_check' ORDER BY o.id")->fetchAll();
     if (!$rows) { echo '<div class="empty">✅ এখন কোনো পেমেন্ট যাচাই বাকি নেই</div>'; return; }
     foreach ($rows as $o) {
-        echo '<div class="pay-card"><div class="pc-top"><div class="pc-who"><a href="./?p=customers&phone=' . h($o['phone']) . '" class="cav sm">' . ($o['cphoto'] ? '<img src="../' . h($o['cphoto']) . '" alt="">' : h(mb_strtoupper(mb_substr(trim((string)$o['name']) ?: '?', 0, 1)))) . '</a><div><b class="tblname">' . ($o['zone'] === 'outside' ? '🌳 বাইরে' : h($o['tbl'])) . '</b> <span class="muted">#' . $o['id'] . ' · ' . substr($o['created_at'], 11, 5) . '</span>'
+        echo '<div class="pay-card is-new"><span class="newtag">NEW</span><div class="pc-top"><div class="pc-who"><a href="./?p=customers&phone=' . h($o['phone']) . '" class="cav sm">' . ($o['cphoto'] ? '<img src="../' . h($o['cphoto']) . '" alt="">' : h(mb_strtoupper(mb_substr(trim((string)$o['name']) ?: '?', 0, 1)))) . '</a><div><b class="tblname">' . ($o['zone'] === 'outside' ? '🌳 বাইরে' : h($o['tbl'])) . '</b> <span class="muted">#' . $o['id'] . ' · ' . substr($o['created_at'], 11, 5) . '</span>'
             . '<div>' . h($o['name']) . ' · <a href="tel:' . h($o['phone']) . '">' . h($o['phone']) . '</a></div>' . ($o['place'] ? '<span class="place">📍 ' . h($o['place']) . '</span>' : '') . '</div></div>'
             . '<div class="amt">' . money((int)$o['total']) . '</div></div>'
             . '<div class="pc-pay"><span class="pm-' . h($o['pay_method']) . '">' . PMB[$o['pay_method']] . '</span>'
-            . ($o['pay_method'] === 'cash' ? ' কাউন্টারে ক্যাশ দেবেন: <b>' . money((int)$o['total']) . '</b> নিন' : ($o['trxid'] ? ' TrxID: <b class="trx">' . h($o['trxid']) . '</b>' : '') . ($o['pay_sender'] ? ' · শেষ ৪ ডিজিট: <b class="trx">' . h($o['pay_sender']) . '</b>' : '') . ($o['proof'] ? ' · 📷 স্ক্রিনশট দিয়েছে' : '')) . '</div>'
+            . ($o['pay_method'] === 'cash' ? ' কাউন্টারে ক্যাশ দেবেন: <b>' . money((int)$o['total']) . '</b> নিন' : ($o['trxid'] ? ' TrxID: <b class="trx">' . h($o['trxid']) . '</b>' : '') . ($o['pay_sender'] ? ' · যে নম্বর থেকে: <b class="trx">' . h($o['pay_sender']) . '</b>' : '') . ($o['proof'] ? ' · 📷 স্ক্রিনশট দিয়েছে' : '')) . '</div>'
             . ($o['proof'] ? '<a class="proof-img" href="../' . h($o['proof']) . '" target="_blank"><img src="../' . h($o['proof']) . '" alt=""><span>বড় করে দেখুন</span></a>' : '')
             . '<div class="pc-items">' . implode(', ', array_map(fn($i) => h($i['name']) . ' ×' . $i['qty'], order_items($o))) . '</div>'
             . '<div class="pc-act"><form method="post" action="./?p=' . h($_GET['p'] ?? 'home') . '">' . tok() . '<input type="hidden" name="do" value="approve"><input type="hidden" name="id" value="' . $o['id'] . '"><button class="btn ok">' . ($o['pay_method'] === 'cash' ? '💵 ক্যাশ পেয়েছি, কিচেনে পাঠান' : '✓ টাকা পেয়েছি, কিচেনে পাঠান') . '</button></form>'
@@ -239,8 +239,8 @@ case 'orders':
       <select name="s"><option value="">সব অবস্থা</option><?php foreach (STB as $k => $v): ?><option value="<?= $k ?>" <?= $fs === $k ? 'selected' : '' ?>><?= $v ?></option><?php endforeach; ?></select>
       <button class="btn sm">দেখুন</button></form>
     <div class="tbl-wrap"><table class="tbl"><thead><tr><th>#</th><th>টেবিল</th><th>কাস্টমার</th><th>খাবার</th><th>টাকা</th><th>পেমেন্ট</th><th>অবস্থা</th><th></th></tr></thead><tbody>
-    <?php foreach ($rows as $o): ?><tr>
-      <td>#<?= $o['id'] ?><br><small class="muted"><?= substr($o['created_at'], 11, 5) ?></small></td><td><?= $o['zone'] === 'outside' ? '🌳 বাইরে' : h($o['tbl']) ?><?= $o['place'] ? '<br><span class="place">📍 ' . h($o['place']) . '</span>' : '' ?></td>
+    <?php foreach ($rows as $o): $isNew = in_array($o['status'], ['pay_check', 'new'], true); ?><tr<?= $isNew ? ' class="is-new"' : '' ?>>
+      <td>#<?= $o['id'] ?><?= $isNew ? ' <span class="newtag">NEW</span>' : '' ?><br><small class="muted"><?= substr($o['created_at'], 11, 5) ?></small></td><td><?= $o['zone'] === 'outside' ? '🌳 বাইরে' : h($o['tbl']) ?><?= $o['place'] ? '<br><span class="place">📍 ' . h($o['place']) . '</span>' : '' ?></td>
       <td><?= h($o['name']) ?><br><a href="tel:<?= h($o['phone']) ?>"><?= h($o['phone']) ?></a></td>
       <td class="its"><?= implode('<br>', array_map(fn($i) => h($i['name']) . ' ×' . $i['qty'], order_items($o))) ?><?= $o['note'] ? '<br><small>📝 ' . h($o['note']) . '</small>' : '' ?></td>
       <td><b><?= money((int)$o['total']) ?></b></td>
@@ -390,9 +390,9 @@ case 'customers':
       <a class="btn sm ghost" href="./?p=customers&csv=1">⬇️ Excel (CSV) ডাউনলোড</a></h1>
     <form class="csearch"><input type="hidden" name="p" value="customers"><input name="q" value="<?= h($q) ?>" placeholder="নাম, নম্বর বা Gmail দিয়ে খুঁজুন"><button class="btn sm">খুঁজুন</button></form>
     <div class="cgrid">
-    <?php foreach ($cs as $c): $ls = live_streak($c); ?>
-      <a class="ccard" href="./?p=customers&phone=<?= h($c['phone']) ?>"><?= $avatar($c) ?>
-        <div class="cc-b"><b><?= h($c['name']) ?></b><span><?= h($c['phone']) ?></span><span class="muted"><?= h($c['email']) ?: '—' ?></span>
+    <?php foreach ($cs as $c): $ls = live_streak($c); $cNew = !empty($c['created_at']) && strtotime($c['created_at']) > time() - 86400; ?>
+      <a class="ccard<?= $cNew ? ' is-new' : '' ?>" href="./?p=customers&phone=<?= h($c['phone']) ?>"><?= $avatar($c) ?>
+        <div class="cc-b"><b><?= h($c['name']) ?><?= $cNew ? ' <span class="newtag">NEW</span>' : '' ?></b><span><?= h($c['phone']) ?></span><span class="muted"><?= h($c['email']) ?: '—' ?></span>
         <div class="cc-t"><i>🧾 <?= bn((int)$c['n_orders']) ?></i><i>💰 <?= money((int)$c['spent']) ?></i><i>🔥 <?= bn($ls) ?></i><?php if (rewards_left($c) > 0): ?><i class="gift">🎁 <?= bn(rewards_left($c)) ?></i><?php endif; ?></div></div></a>
     <?php endforeach; ?>
     <?php if (!$cs): ?><div class="empty">কোনো কাস্টমার পাওয়া যায়নি</div><?php endif; ?></div>
@@ -453,6 +453,9 @@ case 'settings': ?>
       <label>Wi-Fi পাসওয়ার্ড<input name="wifi_pass" value="<?= h(S('wifi_pass')) ?>"></label>
       <label>ব্র্যান্ড রং<input name="theme" type="color" value="<?= h(S('theme')) ?>"></label>
       <label>কিচেন স্ক্রিনের পিন<input name="kitchen_pin" value="<?= h(S('kitchen_pin')) ?>"></label></div>
+      <div class="row2"><label>একটা অর্ডার বানাতে কত মিনিট (প্রথম অর্ডার)<input type="number" min="1" name="prep_base" value="<?= h(S('prep_base') ?: '5') ?>"></label>
+      <label>লাইনে আগের প্রতিটা অর্ডারের জন্য আরো কত মিনিট<input type="number" min="1" name="prep_per" value="<?= h(S('prep_per') ?: '3') ?>"></label></div>
+      <p class="muted" style="margin:-4px 0 12px;font-size:12.5px">কাস্টমার "My order"-এ তার সিরিয়াল আর আনুমানিক সময় দেখবে। যেমন আগে ১০টা অর্ডার থাকলে: ৫ + ১০×৩ = প্রায় ৩৫ মিনিট।</p>
       <div class="photo-row"><?php if (S('logo')): ?><img src="../<?= h(S('logo')) ?>" alt=""><label class="ck"><input type="checkbox" name="logo_remove" value="1"> লোগো সরান</label><?php endif; ?><label>লোগো<input type="file" name="logo" accept="image/*"></label></div>
       <input type="hidden" name="checks" value="ai_on,popup_on">
       <div class="paybox ca"><label class="ck big"><input type="checkbox" name="popup_on" <?= S('popup_on') === '1' ? 'checked' : '' ?>> 🎉 ঢোকার সময় অফার পপআপ (যেমন Winter Offer) চালু</label>

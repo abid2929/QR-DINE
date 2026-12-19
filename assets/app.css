@@ -480,3 +480,107 @@ background:radial-gradient(circle at 50% 0,#3b7bd6 0,transparent 60%),linear-gra
   .sheet h2{font-size:19px}
   .wel-h{font-size:24px!important}.wel-card{margin:10px 0}
 }
+/* ===== pro v1.6 ===== */
+/* offer popup */
+.of-card.pro{background:#fff;color:var(--ink);padding:0;text-align:left;max-width:340px;border-radius:26px;box-shadow:0 40px 80px -20px rgba(0,0,0,.55)}
+.of-top{position:relative;height:200px;background:linear-gradient(160deg,#16243f,#0d1626);overflow:hidden}
+.of-top>img{width:100%;height:100%;object-fit:cover;display:block;transform:scale(1.04)}
+.of-top::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,14,28,.55) 0,rgba(8,14,28,0) 38%,rgba(8,14,28,0) 62%,rgba(8,14,28,.35))}
+.of-top .snow{z-index:2}.of-top .snow i{color:rgba(255,255,255,.8)}
+.of-card.pro .of-kick{position:absolute;z-index:3;top:14px;left:14px;font-size:10.5px;letter-spacing:1.8px;color:#fff;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.38);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);padding:6px 12px}
+.of-card.pro .of-x{top:12px;right:12px;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.25)}
+.of-seal{position:absolute;z-index:3;right:16px;bottom:-30px;width:78px;height:78px;border-radius:50%;background:var(--ac);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 0 0 5px #fff,0 14px 26px rgba(227,6,19,.35);transform:rotate(-8deg)}
+.of-seal b{font-size:24px;font-weight:700;line-height:1;letter-spacing:-.5px}.of-seal span{font-size:10px;font-weight:700;letter-spacing:2.5px;margin-top:2px}
+.of-top:has(.of-seal){overflow:visible}.of-top:has(.of-seal)>img{border-radius:26px 26px 0 0}
+.of-body{padding:20px 20px 14px}
+.of-card.pro h2{margin:0 0 6px;font-size:24px;line-height:1.18;font-weight:600;letter-spacing:-.6px;color:var(--ink);padding-right:70px}
+.of-card.pro h2 em{font-style:normal;color:var(--ac)}
+.of-card.pro p{margin:0 0 14px;font-size:13.5px;line-height:1.55;color:var(--mut);opacity:1}
+.of-meta{display:flex;justify-content:space-between;gap:8px;padding:10px 0;margin-bottom:14px;border-top:1.5px dashed var(--line);border-bottom:1.5px dashed var(--line);font-size:11.5px;color:var(--mut)}
+.of-meta span:first-child{color:var(--ink);font-weight:600}
+.of-card.pro .of-go{background:linear-gradient(135deg,#ff2a36,var(--ac) 55%,var(--ac2));color:#fff;box-shadow:0 12px 24px -8px rgba(227,6,19,.55);display:flex;justify-content:center;gap:8px}
+.of-later{display:block;width:100%;margin-top:6px;padding:8px;font-size:12.5px;color:var(--mut);background:none}
+/* payment sheet */
+.payhead{display:flex;align-items:baseline;justify-content:space-between}
+.payhead span{font-size:11.5px;color:var(--mut);font-weight:600;letter-spacing:.3px}
+.paysum{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-radius:18px;margin-bottom:14px;color:#fff;background:radial-gradient(circle at 100% 0,rgba(255,255,255,.12),transparent 55%),linear-gradient(135deg,#1d1d24,#2b2b34)}
+.paysum small{display:block;font-size:11px;letter-spacing:1px;text-transform:uppercase;opacity:.65}
+.paysum b{font-size:26px;font-weight:600;letter-spacing:-.5px;line-height:1.15}
+.paysum span{text-align:right;font-size:12px;font-weight:600;line-height:1.35}
+.paysum em{font-style:normal;font-weight:400;font-size:11px;opacity:.65}
+.pm-l{font-size:11px;font-weight:600;color:var(--mut);letter-spacing:1px;text-transform:uppercase;margin:0 2px 8px}
+.pm{grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.pm button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:10px 4px 9px;border-radius:15px;text-align:center;box-shadow:none;border:1.5px solid var(--line);background:#fff;min-width:0}
+.pm .pl,.pm .pl-bank,.pm .pl-cash{width:auto;height:26px;border:0;border-radius:0;background:none}
+.pm .pl img{max-width:54px;max-height:24px}
+.pm .pl-bank img,.pm .pl-cash img{max-width:26px;max-height:26px}
+.pm button b{font-size:12px;font-weight:600;align-self:auto}
+.pm button small{display:none}
+.pm button.on{background:#fff;border-color:var(--pc);box-shadow:0 0 0 3px color-mix(in srgb,var(--pc) 14%,transparent)}
+.pm button.on b{color:var(--ink)}
+.pm button.on::after{top:-6px;right:-6px;width:18px;height:18px;font-size:10px}
+.payinfo.pro{padding:14px;border-radius:18px;background:#fff;border:1px solid var(--line);box-shadow:0 6px 20px -12px rgba(0,0,0,.18);border-top:3px solid var(--pc)}
+.payinfo.pro .pi-h{margin-bottom:12px}
+.payinfo.pro .pi-logo{height:26px}
+.payinfo.pro .ptype{background:color-mix(in srgb,var(--pc) 10%,#fff);color:var(--pc);border:1px solid color-mix(in srgb,var(--pc) 25%,#fff);font-size:10.5px;letter-spacing:1px}
+.pi-main{display:flex;gap:14px;align-items:center}
+.pi-qr{flex:none;display:flex;flex-direction:column;align-items:center;gap:4px;background:none;padding:0}
+.pi-qr .payqr{width:108px;max-width:none;margin:0;padding:6px;border-radius:14px;border:1px solid var(--line);box-shadow:none;cursor:zoom-in}
+.pi-qr small{font-size:10px;color:var(--mut)}
+.payinfo.qrbig .pi-main{flex-direction:column;align-items:stretch}
+.payinfo.qrbig .pi-qr .payqr{width:100%;max-width:280px;margin:0 auto;cursor:zoom-out}
+.pi-acc{flex:1;min-width:0;display:flex;flex-direction:column}
+.pi-acc small{font-size:10px;color:var(--mut);text-transform:uppercase;letter-spacing:1px}
+.pi-acc>b{font-size:15px;font-weight:600;margin-bottom:8px;line-height:1.25}
+.pi-no{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:3px;background:var(--bg);border-radius:12px;padding:5px 5px 5px 10px}
+.pi-no span{font-size:16px;font-weight:600;letter-spacing:.5px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pi-no button{flex:none;height:32px;padding:0 12px;border-radius:9px;background:var(--ink);color:#fff;font-size:12px;font-weight:600}
+.pi-no button:active{background:var(--ok)}
+.pi-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.pi-steps div{display:flex;gap:6px;align-items:flex-start;min-width:0}
+.pi-steps i{flex:none;width:20px;height:20px;border-radius:50%;background:color-mix(in srgb,var(--pc) 12%,#fff);color:var(--pc);font-style:normal;font-size:11px;font-weight:700;display:grid;place-items:center}
+.pi-steps span{font-size:11px;color:var(--mut);line-height:1.3;min-width:0}
+.pi-steps b{display:block;font-size:12px;color:var(--ink);font-weight:600}
+@media (max-width:360px){.pi-qr .payqr{width:92px}.pi-no span{font-size:14.5px}.pm button b{font-size:11px}.paysum b{font-size:22px}}
+.pf-from{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--bg);border-radius:13px;padding:8px 8px 8px 12px;margin-bottom:10px}
+.pf-from span{min-width:0;display:flex;flex-direction:column}
+.pf-from small{font-size:10px;color:var(--mut);text-transform:uppercase;letter-spacing:1px;font-weight:600}
+.pf-from em{font-style:normal;font-size:10.5px;color:var(--mut);line-height:1.3}
+.pf-from input{flex:none;width:138px;height:38px;border:1.5px solid var(--line);border-radius:10px;background:#fff;text-align:center;font-size:15px;font-weight:600;letter-spacing:.4px;outline:0}
+.pf-from input:focus{border-color:var(--ac)}
+.pi-no .pi-call{flex:none;height:32px;padding:0 10px;border-radius:9px;background:#fff;border:1px solid var(--line);color:var(--ink);font-size:12px;font-weight:600;display:inline-flex;align-items:center;text-decoration:none}
+.pi-no span{flex:1;min-width:0}
+.pi-main:has(.pi-qr) .pi-no{flex-wrap:wrap}.pi-main:has(.pi-qr) .pi-no span{flex-basis:100%;padding:2px 0 2px}
+.pi-main:has(.pi-qr) .pi-no .pi-call,.pi-main:has(.pi-qr) .pi-no button{flex:1;justify-content:center}
+.queue{display:flex;align-items:center;gap:12px;margin:4px 0 10px;padding:10px 12px;border-radius:14px;background:linear-gradient(135deg,#fff5f5,#fff);border:1px solid #f6d6d9}
+.queue.wait{background:linear-gradient(135deg,#fffbeb,#fff);border-color:#fde68a}
+.q-n{flex:none;width:54px;height:54px;border-radius:14px;background:var(--ac);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.queue.wait .q-n{background:#f59e0b}
+.q-n small{font-size:9px;letter-spacing:.8px;text-transform:uppercase;opacity:.85;margin-bottom:3px}
+.q-n b{font-size:22px;font-weight:700}
+.q-t{min-width:0;display:flex;flex-direction:column}
+.q-t b{font-size:14px;font-weight:600}
+.q-t span{font-size:12px;color:var(--mut)}
+.pm .pl,.pm .pl-bank,.pm .pl-cash{width:56px;height:26px;display:grid;place-items:center}
+.of-seal{bottom:14px;right:14px;width:72px;height:72px;box-shadow:0 0 0 4px rgba(255,255,255,.9),0 14px 26px rgba(0,0,0,.3)}
+.of-top:has(.of-seal){overflow:hidden}
+.of-card.pro h2{padding-right:0;font-size:23px}
+/* login gate: full screen, nothing behind it */
+.scrim.gate{background:radial-gradient(circle at 50% 0,#ff3b47,var(--ac) 45%,var(--ac2));backdrop-filter:none}
+.sheet.gate{top:0;max-height:none;height:100%;height:100dvh;border-radius:0;padding-top:calc(18px + env(safe-area-inset-top));display:flex;flex-direction:column}
+.sheet.gate #sheetBody{margin:auto 0}
+.sheet.gate .grab,.sheet.gate .handle{display:none}
+#sheetBody{width:100%}
+@media (min-width:600px){.sheet.gate{top:50%;bottom:auto;height:auto;max-height:94vh;max-width:440px;border-radius:26px;transform:translate(-50%,-50%) scale(.96);opacity:0;transition:transform .3s,opacity .3s}.sheet.gate.on{transform:translate(-50%,-50%);opacity:1}}
+body.gated .cartbar,body.gated #aiFab,body.gated .tabs{visibility:hidden}
+/* menu cards: tidy, aligned, no empty gaps */
+.grid{align-items:stretch}
+.pbody h3{min-height:2.5em}
+.pbody p{min-height:2.7em}
+.pfoot{margin-top:auto;padding-top:8px}
+.grid>.pcard:last-child:nth-child(odd){grid-column:1/-1;flex-direction:row;align-items:stretch}
+.grid>.pcard:last-child:nth-child(odd) .pimg{width:42%;flex:none;aspect-ratio:auto;min-height:150px}
+.grid>.pcard:last-child:nth-child(odd) .pbody{padding:14px 14px 12px;justify-content:center}
+.grid>.pcard:last-child:nth-child(odd) .pbody h3{font-size:15.5px;min-height:0}
+.grid>.pcard:last-child:nth-child(odd) .pbody p{font-size:12.5px;-webkit-line-clamp:3;min-height:0}
+.grid>.pcard:last-child:nth-child(odd) .pfoot{margin-top:12px}

@@ -28,7 +28,7 @@ case 'menu':
     if (S('bank_on') === '1') $pay[] = ['key' => 'bank', 'label' => 'Bank', 'info' => S('bank_info'), 'acc' => S('bank_acc'), 'qr' => S('bank_qr')];
     if (S('cash_on', '1') === '1') $pay[] = ['key' => 'cash', 'label' => 'Cash'];
     json_out(['ok' => true, 'table' => ['id' => (int)$t['id'], 'name' => $t['zone'] === 'outside' ? 'Outside' : $t['name'], 'outside' => $t['zone'] === 'outside'], 'cats' => $cats, 'items' => $items, 'pay' => $pay,
-        'popup' => (S('popup_on') === '1' && (S('popup_until') === '' || S('popup_until') >= today())) ? ['kick' => S('popup_kick'), 'title' => S('popup_title'), 'text' => S('popup_text'), 'btn' => S('popup_btn'), 'search' => S('popup_search'), 'img' => S('popup_img'), 'banner' => S('popup_banner'), 'v' => substr(md5(S('popup_title') . S('popup_text') . S('popup_banner')), 0, 8)] : null,
+        'popup' => (S('popup_on') === '1' && (S('popup_until') === '' || S('popup_until') >= today())) ? ['kick' => S('popup_kick'), 'title' => S('popup_title'), 'text' => S('popup_text'), 'btn' => S('popup_btn'), 'search' => S('popup_search'), 'img' => S('popup_img'), 'banner' => S('popup_banner'), 'until' => S('popup_until'), 'v' => substr(md5(S('popup_title') . S('popup_text') . S('popup_banner')), 0, 8)] : null,
         'shop' => ['name' => S('name'), 'tagline' => S('tagline'), 'logo' => S('logo'), 'wifi_name' => S('wifi_name'), 'wifi_pass' => S('wifi_pass'), 'phone' => S('phone')],
         'ai' => S('ai_on') === '1',
         'loyal' => ['on' => S('loyal_on') === '1', 'days' => (int)S('loyal_days', '7'), 'reward' => S('loyal_reward')]]);
@@ -160,11 +160,19 @@ case 'table':
     $t = table_by_token($token);
     $own = $t['zone'] === 'outside';
     $st = db()->prepare("SELECT id,device,name,items,total,status,pay_method,reject_reason,created_at,place FROM orders
-        WHERE table_id=? AND created_at>=?" . ($own ? ' AND device=?' : '') . " ORDER BY id DESC");
+        WHERE table_id=? AND created_at>=?" . ($own ? ' AND device=?' : '') . " ORDER BY id ASC");
     $st->execute(array_merge([$t['id'], date('Y-m-d H:i:s', strtotime('-4 hours'))], $own ? [substr((string)($_GET['device'] ?? ''), 0, 40)] : []));
     $rows = [];
     foreach ($st->fetchAll() as $o) {
         $o['items'] = order_items($o); $o['id'] = (int)$o['id']; $o['total'] = (int)$o['total'];
+        if (in_array($o['status'], ['new', 'cooking', 'pay_check'], true)) {
+            $q = db()->prepare("SELECT COUNT(*) FROM orders WHERE status IN ('new','cooking') AND created_at>=?" . ($o['status'] === 'pay_check' ? '' : ' AND id<?'));
+            $q->execute($o['status'] === 'pay_check' ? [date('Y-m-d H:i:s', strtotime('-6 hours'))] : [date('Y-m-d H:i:s', strtotime('-6 hours')), $o['id']]);
+            $ahead = (int)$q->fetchColumn();
+            $base = max(1, (int)(S('prep_base') ?: 5)); $per = max(1, (int)(S('prep_per') ?: 3));
+            $o['ahead'] = $ahead; $o['serial'] = $ahead + 1;
+            $o['eta'] = $base + $ahead * $per - ($o['status'] === 'cooking' ? (int)floor($base / 2) : 0);
+        }
         $rows[] = $o;
     }
     $calls = db()->prepare('SELECT kind FROM calls WHERE table_id=? AND done=0'); $calls->execute([$t['id']]);
