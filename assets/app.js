@@ -472,10 +472,10 @@ function openPay(opt) {
     } else {
       const merchant = p.type === 'Merchant', act = merchant ? 'Payment' : p.type === 'Agent' ? 'Cash Out' : 'Send Money';
       h = `<div class="p3-sec"><i>2</i>Send the money</div>
-      <div class="payinfo pro p3card" style="--pc:${PM[p.key].c}">
+      <div class="payinfo pro p3card qrbig" style="--pc:${PM[p.key].c}">
         <div class="p3-top"><img class="pi-logo" src="assets/img/pay/${p.key}.svg" alt="${p.label}"><span class="ptype">${esc(p.type)} account</span></div>
         <div class="pi-main">
-          ${p.qr ? `<button class="pi-qr" type="button" aria-label="Enlarge QR"><img class="payqr" src="${esc(p.qr)}" alt="${p.label} QR"><small>⤢ Tap to enlarge</small></button>` : ''}
+          ${p.qr ? `<button class="pi-qr" type="button" aria-label="Enlarge QR"><img class="payqr" src="${esc(p.qr)}" alt="${p.label} QR"><small>Scan this QR with your ${p.label} app</small></button>` : ''}
           <div class="pi-acc"><small>Account name</small><b>${esc(p.acname || p.label)}</b>
             <small>${p.label} number</small><div class="p3-no">${esc(p.no)}</div>
             <div class="p3-btns"><a class="p3-call" href="tel:${esc(p.no)}"><svg viewBox="0 0 24 24"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg>Call</a><button class="p3-copy" data-copy="${esc(p.no)}"><svg viewBox="0 0 24 24"><path d="M16 1H4a2 2 0 0 0-2 2v14h2V3h12zm3 4H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2zm0 16H8V7h11z"/></svg>Copy</button></div></div>
@@ -486,7 +486,7 @@ function openPay(opt) {
     }
     $('#payBox').innerHTML = h;
     $$('.payqr').forEach(q => q.onclick = () => q.classList.toggle('big'));
-    $$('.pi-qr').forEach(q => q.onclick = () => q.closest('.payinfo').classList.toggle('qrbig'));
+    
     if (p.key !== 'cash') wireProof();
     $('#place').textContent = p.key === 'cash' ? 'Place order · Pay at counter' : `✓ Done · I have paid ${tk(total)}`;
     $$('.pm button').forEach(b => b.classList.toggle('on', b.dataset.m === method));

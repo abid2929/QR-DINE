@@ -805,3 +805,23 @@ body.gated .cartbar,body.gated #aiFab,body.gated .tabs{visibility:hidden}
 .cl-opt{display:block;margin-top:3px;font-size:11.5px;color:#9a5b10;background:#fff7e8;border:1px solid #fde3b5;border-radius:8px;padding:2px 7px;text-align:left;font-weight:600}
 .cl-opt u{color:var(--ac);text-decoration:none}
 .d-foot .add{display:none}.d-foot .ctl:has(.add){display:none}
+.pay3 .pm button{outline:none;-webkit-tap-highlight-color:transparent}
+.pay3 .pm button.on{border:2px solid var(--pc);outline:none}
+.p3-foot{bottom:calc(-20px - env(safe-area-inset-bottom));background:#fff;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:0 -12px 24px -12px rgba(60,10,15,.18);border-top:0;padding-bottom:calc(14px + env(safe-area-inset-bottom))}
+
+/* QR always big (owner: "emoni rakho") */
+.p3card .pi-qr{outline:none!important;border:0!important;-webkit-tap-highlight-color:transparent;cursor:default;width:100%}
+.p3card .pi-qr:focus,.p3card .pi-qr:focus-visible{outline:none}
+.p3card.qrbig .pi-main{flex-direction:column;align-items:stretch;gap:12px}
+.p3card.qrbig .pi-qr .payqr{width:100%;max-width:250px;margin:0 auto;padding:8px;border-radius:18px;border:1px solid var(--line);cursor:default}
+.p3card.qrbig .pi-qr small{font-size:11px;margin-top:6px;color:var(--mut)}
+.p3card.qrbig .pi-acc{padding-top:12px;border-top:1px dashed var(--line)}
+.p3card.qrbig .pi-acc{display:grid;grid-template-columns:1fr;text-align:center}
+.p3card.qrbig .p3-no{font-size:24px}
+.p3card.qrbig .pi-main{padding:16px 16px 14px;background:radial-gradient(circle at 50% 0,color-mix(in srgb,var(--pc) 9%,#fff),#fff 60%)}
+.p3card.qrbig .pi-qr .payqr{border:0;padding:0;background:none;max-width:230px;border-radius:20px;box-shadow:0 18px 36px -18px color-mix(in srgb,var(--pc) 75%,transparent)}
+.p3card.qrbig .pi-acc{border-top:0;padding-top:4px}
+.p3card.qrbig .p3-no{margin:4px auto 12px;padding:8px 16px;border-radius:14px;background:color-mix(in srgb,var(--pc) 8%,#fff);border:1px dashed color-mix(in srgb,var(--pc) 40%,#fff);color:var(--ink);display:inline-block;justify-self:center}
+.p3card.qrbig .pi-acc>b{font-size:17px}
+.pay3 .p3-sec i{background:var(--ac)}
+.p3card.qrbig .pi-qr{background:none!important;box-shadow:none!important;padding:0!important;border-radius:0}
