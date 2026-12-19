@@ -413,10 +413,11 @@ async function checkLoyal(phone) {
 let proofMode = 'trx', proofImg = '';
 function proofBox(k) {
   proofImg = '';
+  if (k !== 'bank' && proofMode === 'last4') proofMode = 'trx';
   const last = k === 'bank' ? 'Last 4 digits of your account' : 'Last 4 digits of the number you paid from';
   return `<div class="p3-sec"><i>3</i>Confirm your payment</div><div class="proof"><div class="pf-h"><b>How do you want to confirm?</b><span>Pick any one</span></div>
     ${k === 'bank' ? '' : `<label class="pf-from"><span><small>Paid from number</small><em>Your login number · change it if you paid from another</em></span><input id="pFrom" inputmode="tel" maxlength="14" value="${esc(me.phone || '')}"></label>`}
-    <div class="pf-tabs"><button data-pm="trx" class="${proofMode === 'trx' ? 'on' : ''}"><i>#</i>${k === 'bank' ? 'Reference' : 'TrxID'}</button><button data-pm="shot" class="${proofMode === 'shot' ? 'on' : ''}"><i>📷</i>Screenshot</button><button data-pm="last4" class="${proofMode === 'last4' ? 'on' : ''}"><i>🔢</i>Last 4 digits</button></div>
+    <div class="pf-tabs ${k === 'bank' ? '' : 'two'}"><button data-pm="trx" class="${proofMode === 'trx' ? 'on' : ''}"><i>#</i>${k === 'bank' ? 'Reference' : 'TrxID'}</button><button data-pm="shot" class="${proofMode === 'shot' ? 'on' : ''}"><i>📷</i>Screenshot</button>${k === 'bank' ? `<button data-pm="last4" class="${proofMode === 'last4' ? 'on' : ''}"><i>🔢</i>Last 4 digits</button>` : ''}</div>
     <div class="pf-b" data-b="trx"><input id="pTrx" autocapitalize="characters" placeholder="${k === 'bank' ? 'e.g. FT2412XXXX' : 'e.g. BHK7XXXXXX (from your SMS)'}"></div>
     <div class="pf-b" data-b="shot"><label class="pf-up" id="pfUp"><input type="file" id="pShot" accept="image/*" hidden><span class="pf-ph"><i>📷</i><b>Upload payment screenshot</b><small>Tap to choose from your gallery</small></span></label></div>
     <div class="pf-b" data-b="last4"><input id="pLast4" inputmode="numeric" maxlength="4" placeholder="${last}" class="l4"></div></div>`;

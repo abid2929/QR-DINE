@@ -825,3 +825,4 @@ body.gated .cartbar,body.gated #aiFab,body.gated .tabs{visibility:hidden}
 .p3card.qrbig .pi-acc>b{font-size:17px}
 .pay3 .p3-sec i{background:var(--ac)}
 .p3card.qrbig .pi-qr{background:none!important;box-shadow:none!important;padding:0!important;border-radius:0}
+.pf-tabs.two{grid-template-columns:1fr 1fr}
