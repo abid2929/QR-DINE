@@ -105,6 +105,7 @@ function itemCtl(i) {
            : `<button class="add" data-add="${i.id}" aria-label="Add ${esc(i.name)}">+</button>`;
 }
 const card = i => `<div class="pcard" data-i="${i.id}" data-name="${esc((i.name + ' ' + i.descr).toLowerCase())}">
+  <button class="fav" data-fav="${i.id}" aria-label="Save to favourites"><svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.8 4.5c2.1 0 3.6 1.2 5.2 3 1.6-1.8 3.1-3 5.2-3 3.8 0 5.9 3.9 4.4 7.3C19.5 16.4 12 21 12 21z"/></svg></button>
   <button class="pimg" data-open="${i.id}" aria-label="${esc(i.name)}"><img src="${esc(i.img)}" alt="" loading="lazy" width="300" height="300">${i.popular ? '<span class="badge">Best seller</span>' : ''}</button>
   <div class="pbody"><h3 data-open="${i.id}">${esc(i.name)}</h3><p>${esc(i.descr)}</p>
   <div class="pfoot"><span class="price">${tk(i.price)}</span><span class="ctl" data-ctl="${i.id}">${itemCtl(i)}</span></div></div></div>`;
@@ -122,6 +123,7 @@ function renderMenu() {
     const nm = c.name.replace(/\s*[\u0980-\u09FF].*$/, '') || c.name, tag = CAT_TAG[nm.toLowerCase()] || '';
     return `<section class="catblock" id="c${c.id}"><div class="cat-h"><span class="cat-img"><img src="${esc(its[0].img)}" alt="" loading="lazy"></span><div class="cat-t"><h2>${esc(nm)}</h2>${tag ? `<p>${esc(tag)}</p>` : ''}</div><span class="cat-n">${its.length} item${its.length > 1 ? 's' : ''}</span></div><div class="grid">${its.map(card).join('')}</div></section>`;
   }).join('');
+  renderFav(); renderAgain();
 }
 function refreshCtl(id) { $$(`[data-ctl="${id}"]`).forEach(el => el.innerHTML = itemCtl(byId(id))); }
 function setQty(id, q) {
@@ -139,6 +141,43 @@ document.addEventListener('click', e => {
 // highlight category chip while scrolling
 const io = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) { const id = en.target.id.slice(1); $$('.cats button').forEach(b => b.classList.toggle('on', b.dataset.c === id)); $(`.cats button[data-c="${id}"]`)?.scrollIntoView({inline:'center', block:'nearest'}); } }), {rootMargin:'-45% 0px -50% 0px'});
 new MutationObserver(() => $$('.catblock').forEach(s => io.observe(s))).observe($('#menuList'), {childList:true});
+/* ---------- v1.9: drink options, favourites, order again ---------- */
+const DRINK_RE = /tea|coffee|frappe|lemon|boba|drink|juice|lassi|shake|float|latte|squash/i;
+const isDrink = i => { const c = M.cats.find(c => +c.id === i.cat_id); return DRINK_RE.test((c ? c.name : '') + ' ' + i.name) && !/ice ?cream|scream|sund/i.test(c ? c.name : ''); };
+const isHot = i => /\bhot\b/i.test(i.name);
+const SUGAR = ['0%', '25%', '50%', '75%', '100%'], ICE = ['No ice', 'Less ice', 'Normal ice'];
+let OPTS = LS.get('opts_' + T, {});
+const optOf = i => Object.assign({sugar:'100%', ice:'Normal ice'}, OPTS[i.id] || {});
+const optText = i => { if (!isDrink(i)) return ''; const o = optOf(i); return 'Sugar ' + o.sugar + (isHot(i) ? ' · Hot' : ' · ' + o.ice); };
+const optsNote = () => cartLines().filter(isDrink).map(l => `${l.name} x${l.qty}: ${optText(l)}`).join('; ');
+let FAV = LS.get('fav', []);
+function renderFav() {
+  const its = FAV.map(byId).filter(Boolean);
+  $('#favWrap').hidden = !its.length;
+  $('#favRow').innerHTML = its.map(card).join('');
+  $$('[data-fav]').forEach(b => b.classList.toggle('on', FAV.includes(+b.dataset.fav)));
+}
+document.addEventListener('click', e => {
+  const f = e.target.closest('[data-fav]'); if (!f) return;
+  e.stopPropagation(); const id = +f.dataset.fav;
+  FAV = FAV.includes(id) ? FAV.filter(x => x !== id) : [id, ...FAV]; LS.set('fav', FAV.slice(0, 30));
+  renderFav(); toast(FAV.includes(id) ? '♥ Saved to favourites' : 'Removed from favourites');
+}, true);
+function saveLast(id) {
+  const last = LS.get('last_orders', []);
+  last.unshift({id, at:Date.now(), items:Object.entries(cart).map(([k, q]) => [+k, q])});
+  LS.set('last_orders', last.slice(0, 10));
+}
+function renderAgain() {
+  const o = LS.get('last_orders', [])[0], box = $('#againWrap');
+  const its = o ? o.items.map(([id, q]) => ({...byId(id), qty:q})).filter(x => x.id) : [];
+  if (!its.length) { box.hidden = true; return; }
+  box.hidden = false;
+  box.innerHTML = `<div class="again"><div class="ag-t"><small>Order again</small><b>Your last order</b><span>${its.map(i => esc(i.name) + (i.qty > 1 ? ' ×' + i.qty : '')).join(', ')}</span></div>
+    <div class="ag-imgs">${its.slice(0, 3).map(i => `<img src="${esc(i.img)}" alt="">`).join('')}</div><button class="ag-go" id="agGo">Add all · ${tk(its.reduce((s, i) => s + i.price * i.qty, 0))}</button></div>`;
+  $('#agGo').onclick = () => { if (needLogin()) return; its.forEach(i => { cart[i.id] = Math.min(20, (cart[i.id] || 0) + i.qty); }); LS.set('cart_' + T, cart); renderMenu(); renderCartBar(); toast('Added to your cart'); openCart(); };
+}
+
 /* ---------- menu chart ---------- */
 function openChart() {
   const first = c => M.items.find(i => i.cat_id === +c.id);
@@ -169,11 +208,16 @@ $('#q').addEventListener('input', () => {
   $('#noRes').hidden = !q || hits > 0;
 });
 function openItem(id) {
-  const i = byId(id);
-  sheet.open(`<div class="detail"><img src="${esc(i.img)}" alt=""><h2>${esc(i.name)}</h2><p class="muted">${esc(i.descr)}</p>
-   <div class="tot"><span class="price big">${tk(i.price)}</span><span class="ctl" data-ctl="${i.id}">${itemCtl(i)}</span></div>
-   <button class="btn full" id="dBack">Back to menu</button></div>`);
-  $('#dBack').onclick = sheet.close;
+  const i = byId(id), dr = isDrink(i);
+  const grp = (k, title, list, hint) => `<div class="opt"><div class="opt-h"><b>${title}</b><small>${hint}</small></div><div class="chips2" data-o="${k}">${list.map(v => `<button data-v="${v}">${v}</button>`).join('')}</div></div>`;
+  sheet.open(`<div class="detail2"><div class="d-img"><img src="${esc(i.img)}" alt="">${i.popular ? '<span class="badge">Best seller</span>' : ''}<button class="fav ${FAV.includes(i.id) ? 'on' : ''}" data-fav="${i.id}" aria-label="Save to favourites"><svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.8 4.5c2.1 0 3.6 1.2 5.2 3 1.6-1.8 3.1-3 5.2-3 3.8 0 5.9 3.9 4.4 7.3C19.5 16.4 12 21 12 21z"/></svg></button></div>
+   <div class="d-b"><div class="d-tr"><h2>${esc(i.name)}</h2><span class="price big">${tk(i.price)}</span></div><p class="muted">${esc(i.descr)}</p>
+   ${dr ? grp('sugar', 'Sugar level', SUGAR, 'Pick one') + (isHot(i) ? '' : grp('ice', 'Ice', ICE, 'Pick one')) : ''}
+   <div class="d-foot"><span class="ctl" data-ctl="${i.id}">${itemCtl(i)}</span><button class="btn ac" id="dBack">${cart[i.id] ? 'Done' : 'Add to order'}</button></div></div></div>`);
+  const mark = () => { const o = optOf(i); $$('.chips2').forEach(g => g.querySelectorAll('button').forEach(b => b.classList.toggle('on', o[g.dataset.o] === b.dataset.v))); };
+  $$('.chips2 button').forEach(b => b.onclick = () => { OPTS[i.id] = {...optOf(i), [b.parentNode.dataset.o]:b.dataset.v}; LS.set('opts_' + T, OPTS); mark(); if ($('#cartList')) renderCart(); });
+  mark();
+  $('#dBack').onclick = () => { if (!cart[i.id]) { if (needLogin()) return; setQty(i.id, 1); toast('Added · ' + i.name); } sheet.close(); };
 }
 
 /* ---------- first visit ---------- */
@@ -351,7 +395,7 @@ function openCart() {
 }
 function renderCart() {
   const ls = cartLines();
-  $('#cartList').innerHTML = ls.length ? ls.map(l => `<div class="cl"><img src="${esc(l.img)}" alt=""><div class="n">${esc(l.name)}<small>${tk(l.price)} × ${l.qty}</small></div><span class="ctl" data-ctl="${l.id}">${itemCtl(l)}</span></div>`).join('')
+  $('#cartList').innerHTML = ls.length ? ls.map(l => `<div class="cl"><img src="${esc(l.img)}" alt=""><div class="n">${esc(l.name)}<small>${tk(l.price)} × ${l.qty}</small>${isDrink(l) ? `<button class="cl-opt" data-open="${l.id}">${optText(l)} · <u>Change</u></button>` : ''}</div><span class="ctl" data-ctl="${l.id}">${itemCtl(l)}</span></div>`).join('')
     + `<div class="tot"><span>Total</span><span>${tk(cartTotal())}</span></div>` : '<div class="empty"><i>🛒</i>Your cart is empty</div>';
 }
 async function checkLoyal(phone) {
@@ -470,10 +514,10 @@ function openPay(opt) {
     }
     const sender = method === 'bkash' || method === 'nagad' ? ($('#pFrom')?.value.replace(/\D/g, '') || '') : '';
     const btn = $('#place'); btn.disabled = true; btn.textContent = 'Sending…';
-    const r = await api('order', {name:me.name, phone:me.phone, email:me.email, note:opt.note, use_reward:opt.useReward, place:opt.place,
+    const r = await api('order', {name:me.name, phone:me.phone, email:me.email, note:[opt.note, optsNote()].filter(Boolean).join(' | '), use_reward:opt.useReward, place:opt.place,
       method, sender, trxid:trx, last4, proof, items:cartLines().map(l => ({id:l.id, qty:l.qty}))});
     if (!r.ok) { btn.disabled = false; draw(); return toast(r.msg || 'Something went wrong', 1); }
-    cart = {}; LS.set('cart_' + T, cart); renderMenu(); renderCartBar();
+    saveLast(r.id); cart = {}; LS.set('cart_' + T, cart); renderMenu(); renderCartBar();
     const mine = LS.get('mine', []); mine.push(r.id); LS.set('mine', mine.slice(-30));
     watch(r.id, r.status, method === 'cash');
   };

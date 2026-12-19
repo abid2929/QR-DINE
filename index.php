@@ -57,6 +57,7 @@ $logo = is_file(__DIR__ . '/assets/img/logo.webp') ? 'assets/img/logo.webp' : S(
     <div class="circles" id="circles"></div>
     <nav class="cats" id="cats"></nav>
 
+    <div id="againWrap" hidden></div><div id="favWrap" hidden><div class="sec-h"><h2>Your favourites</h2><span>Saved with ♥</span></div><div class="pop" id="favRow"></div></div>
     <div id="popWrap"><div class="sec-h"><h2>Best sellers</h2><span>Everyone's favourites</span></div><div class="pop" id="pop"></div></div>
     <div id="menuList"></div>
     <div class="empty" id="noRes" hidden><i>🔍</i>Nothing found. Try another word.</div>

@@ -101,7 +101,7 @@ case 'order':
     $last4 = substr(preg_replace('/\D/', '', (string)($in['last4'] ?? '')), -4);
     $proofData = (string)($in['proof'] ?? '');
     $trx = strtoupper(preg_replace('/[^A-Za-z0-9]/', '', (string)($in['trxid'] ?? '')));
-    $note = trim(mb_substr((string)($in['note'] ?? ''), 0, 200));
+    $note = trim(mb_substr((string)($in['note'] ?? ''), 0, 600));
     $place = trim(mb_substr((string)($in['place'] ?? ''), 0, 120));
     if ($t['zone'] === 'outside' && $place === '') json_out(['ok' => false, 'msg' => 'Tell us where you are sitting outside (e.g. left of the gate)'], 422);
     if ($name === '') json_out(['ok' => false, 'msg' => 'Please enter your name'], 422);
