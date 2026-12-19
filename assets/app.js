@@ -177,7 +177,7 @@ function openRegister() {
 }
 
 /* ---------- beautiful welcome after login ---------- */
-const GATE_SEC = 4; let gateT = 0;
+const GATE_SEC = 3; let gateT = 0;
 const needLogin = () => { const out = !me.phone || !me.email || Date.now() - (me.at || 0) > LOGIN_DAYS * 864e5; if (out) { clearTimeout(gateT); (me.phone && me.email ? openLogin : openRegister)(); } return out; };
 function showWelcome(name, back) {
   const first = esc(String(name).split(' ')[0]);
