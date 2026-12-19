@@ -1,0 +1,631 @@
+(() => {
+'use strict';
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const T = $('#app').dataset.t;
+const tk = n => '৳' + Number(n).toLocaleString('en-IN');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LS = {get:(k,d)=>{try{return JSON.parse(localStorage.getItem('tqr_'+k))??d}catch(e){return d}},set:(k,v)=>localStorage.setItem('tqr_'+k,JSON.stringify(v))};
+let device = LS.get('device'); if (!device) { device = Math.random().toString(36).slice(2, 12); LS.set('device', device); }
+
+const api = async (a, body, q = '') => {
+  const r = await fetch('api.php?a=' + a + '&t=' + T + '&device=' + device + q, body ? {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...body, t:T, device})} : {cache:'no-store'});
+  return r.json().catch(() => ({ok:false,msg:'Network problem, please try again'}));
+};
+const toast = (m, err) => { const t = $('#toast'); t.textContent = m; t.className = 'toast on' + (err ? ' err' : ''); clearTimeout(toast.h); toast.h = setTimeout(() => t.className = 'toast', 2600); };
+const copy = (txt, msg) => { (navigator.clipboard?.writeText(txt) || Promise.reject()).catch(() => { const i = document.createElement('textarea'); i.value = txt; document.body.appendChild(i); i.select(); document.execCommand('copy'); i.remove(); }); toast(msg || 'Copied'); };
+
+let M = null;
+let cart = LS.get('cart_' + T, {});
+const me = LS.get('me', {name:'', phone:'', email:''});
+const byId = id => M.items.find(i => i.id === +id);
+
+/* ---------- sheet ---------- */
+let sheetLocked = false;
+const sheet = {
+  open(html, lock) { sheetLocked = !!lock; $('#sheet').classList.toggle('gate', !!lock); $('#scrim').classList.toggle('gate', !!lock); document.body.classList.toggle('gated', !!lock); $('#sheetBody').innerHTML = html; $('#sheet').scrollTop = 0; $('#sheet').classList.add('on'); $('#scrim').classList.add('on'); document.body.classList.add('noscroll'); },
+  close() { sheetLocked = false; $('#sheet').classList.remove('gate'); $('#scrim').classList.remove('gate'); document.body.classList.remove('gated'); $('#sheet').classList.remove('on'); $('#scrim').classList.remove('on'); document.body.classList.remove('noscroll'); clearInterval(watch.h); }
+};
+$('#scrim').onclick = () => { if (!sheetLocked) sheet.close(); };
+
+/* ---------- tabs ---------- */
+function go(v) {
+  $$('.view').forEach(x => x.classList.toggle('on', x.id === 'v-' + v));
+  $$('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+  window.scrollTo(0, 0);
+  if (v === 'table') loadTable();
+  if (v === 'games') { renderGame(); loadBoard(); }
+  if (v === 'profile') loadProfile();
+  renderCartBar();
+}
+$$('.tabs button').forEach(b => b.onclick = () => go(b.dataset.v));
+
+/* ---------- banner slider ---------- */
+(() => {
+  const sl = $('#slides'), dots = $$('#sdots i'); let n = 0;
+  const show = i => { n = (i + dots.length) % dots.length; sl.scrollTo({left: sl.clientWidth * n, behavior: 'smooth'}); dots.forEach((d, k) => d.classList.toggle('on', k === n)); };
+  sl.addEventListener('scroll', () => { const i = Math.round(sl.scrollLeft / sl.clientWidth); dots.forEach((d, k) => d.classList.toggle('on', k === i)); n = i; }, {passive:true});
+  setInterval(() => { if (document.visibilityState === 'visible' && $('#v-menu').classList.contains('on')) show(n + 1); }, 4500);
+  $$('.slide').forEach(s => s.onclick = () => document.getElementById('c' + s.dataset.c)?.scrollIntoView({behavior:'smooth'}));
+})();
+
+/* ---------- menu ---------- */
+async function init() {
+  M = await api('menu');
+  if (!M.ok) { $('#menuList').innerHTML = `<div class="empty"><i>📷</i>${esc(M.msg)}</div>`; $('#tableChip').textContent = '—'; return; }
+  const s = M.shop;
+  $('#shopName').textContent = s.name; $('#tagline').textContent = s.tagline;
+  $('#logo').innerHTML = s.logo ? `<img src="${esc(s.logo)}" alt="">` : esc(s.name.slice(0, 1));
+  $('#tableChip').innerHTML = M.table.outside ? '🌳 Outside' : '🪑 ' + esc(M.table.name);
+  $('#tName').textContent = M.table.outside ? '· Outside' : '· ' + M.table.name;
+  $('#wifiName').textContent = s.wifi_name; $('#wifiPass').textContent = s.wifi_pass;
+  $('#cInfo').innerHTML = `${esc(s.name)}<br>📞 <a href="tel:${esc(s.phone)}">${esc(s.phone)}</a>`;
+  document.title = s.name + ' · ' + (M.table.outside ? 'Outside' : M.table.name);
+  if (M.table.outside) $('#tDesc').textContent = 'You are sitting outside. Your orders show here. When you call staff, tell us where you are.';
+  Object.keys(cart).forEach(id => { if (!byId(id)) delete cart[id]; });
+  renderMenu(); renderLoyalBanner(); renderCartBar();
+  $('#loyalCard').hidden = !M.loyal.on;
+  $('#loyalText').innerHTML = `Order ${M.loyal.days} days in a row and get a <b>${esc(M.loyal.reward)}</b>. Miss a day and it starts again.`;
+  if (me.phone) $('#lPhone').value = me.phone;
+  pollTable(); renderAv();
+  if (me.phone && !me.at) { me.at = Date.now(); LS.set('me', me); }
+  if (!me.phone || !me.email) openRegister();
+  else if (Date.now() - me.at > LOGIN_DAYS * 864e5) openLogin();
+  else if (LS.get('seen', '') !== todayKey()) setTimeout(() => showWelcome(me.name, true), 500);
+  else setTimeout(showPopup, 700);
+  LS.set('seen', todayKey());
+}
+const todayKey = () => new Date().toLocaleDateString('en-CA');
+/* login once per device; after 30 days only number OR Gmail is asked again */
+const LOGIN_DAYS = 30;
+function openLogin() {
+  sheet.open(`<div class="reg-h">${M.shop.logo ? `<img src="${esc(M.shop.logo)}" alt="">` : ''}
+    <h2>Welcome back${me.name ? ', ' + esc(me.name) : ''}! 👋</h2><p class="muted">Just type your mobile number <b>or</b> Gmail to continue.</p></div>
+    <div class="field"><label>Mobile number or Gmail</label><input id="gId" autocomplete="username" placeholder="01XXXXXXXXX or you@gmail.com"></div>
+    <button class="btn ac full" id="gGo">Continue →</button>
+    <button class="btn ghost full" style="margin-top:8px" id="gNew">I'm new here</button>`, true);
+  $('#gNew').onclick = () => { Object.assign(me, {name:'', phone:'', email:''}); openRegister(); };
+  $('#gGo').onclick = async () => {
+    let id = $('#gId').value.trim();
+    if (!id.includes('@')) { id = id.replace(/\D/g, '').replace(/^88/, ''); if (!/^01[3-9]\d{8}$/.test(id)) return toast('Enter your number or Gmail', 1); }
+    else if (!/^\S+@\S+\.\S+$/.test(id)) return toast('Enter a valid Gmail', 1);
+    const b = $('#gGo'); b.disabled = true;
+    const r = await api('login', {id});
+    b.disabled = false;
+    if (!r.ok) { toast(r.msg || 'Not found', 1); if (r.new) { Object.assign(me, id.includes('@') ? {email:id, phone:''} : {phone:id, email:''}); openRegister(); } return; }
+    Object.assign(me, {name:r.name, phone:r.phone, email:r.email || me.email, at:Date.now(), key:r.key || '', photo:r.photo || ''}); LS.set('me', me); renderAv();
+    if (!me.email) return openRegister();
+    renderLoyalBanner(); showWelcome(r.name, true);
+  };
+}
+
+function itemCtl(i) {
+  const q = cart[i.id] || 0;
+  return q ? `<div class="qty" data-id="${i.id}"><button data-d="-1" aria-label="Less">−</button><b>${q}</b><button data-d="1" aria-label="More">+</button></div>`
+           : `<button class="add" data-add="${i.id}" aria-label="Add ${esc(i.name)}">+</button>`;
+}
+const card = i => `<div class="pcard" data-name="${esc((i.name + ' ' + i.descr).toLowerCase())}">
+  <button class="pimg" data-open="${i.id}" aria-label="${esc(i.name)}"><img src="${esc(i.img)}" alt="" loading="lazy" width="300" height="300">${i.popular ? '<span class="badge">Best seller</span>' : ''}</button>
+  <div class="pbody"><h3 data-open="${i.id}">${esc(i.name)}</h3><p>${esc(i.descr)}</p>
+  <div class="pfoot"><span class="price">${tk(i.price)}</span><span class="ctl" data-ctl="${i.id}">${itemCtl(i)}</span></div></div></div>`;
+function renderMenu() {
+  const first = c => M.items.find(i => i.cat_id === +c.id);
+  $('#circles').innerHTML = M.cats.filter(first).map(c => `<button data-c="${c.id}"><span><img src="${esc(first(c).img)}" alt="" loading="lazy"></span>${esc(c.name.replace(/\s*[\u0980-\u09FF].*$/, '') || c.name)}</button>`).join('');
+  $('#cats').innerHTML = M.cats.filter(first).map((c, n) => `<button data-c="${c.id}" class="${n ? '' : 'on'}">${esc(c.name.replace(/\s*[\u0980-\u09FF].*$/, '') || c.name)}</button>`).join('');
+  const pop = M.items.filter(i => i.popular);
+  $('#popWrap').hidden = !pop.length;
+  $('#pop').innerHTML = pop.map(card).join('');
+  $('#menuList').innerHTML = M.cats.map(c => {
+    const its = M.items.filter(i => i.cat_id === +c.id); if (!its.length) return '';
+    const bn = (c.name.match(/[\u0980-\u09FF].*$/) || [''])[0];
+    return `<section class="catblock" id="c${c.id}"><div class="sec-h"><h2>${esc(c.name.replace(/\s*[\u0980-\u09FF].*$/, '') || c.name)}</h2>${bn ? `<span class="bn">${esc(bn)}</span>` : `<span>${its.length} items</span>`}</div><div class="grid">${its.map(card).join('')}</div></section>`;
+  }).join('');
+}
+function refreshCtl(id) { $$(`[data-ctl="${id}"]`).forEach(el => el.innerHTML = itemCtl(byId(id))); }
+function setQty(id, q) {
+  q = Math.max(0, Math.min(20, q));
+  if (q) cart[id] = q; else delete cart[id];
+  LS.set('cart_' + T, cart); refreshCtl(id); renderCartBar();
+  const cb = $('#cartBar'); cb.classList.remove('pop'); void cb.offsetWidth; cb.classList.add('pop');
+}
+document.addEventListener('click', e => {
+  const a = e.target.closest('[data-add]'); if (a) { setQty(+a.dataset.add, 1); return; }
+  const d = e.target.closest('.qty [data-d]'); if (d) { const id = +d.closest('.qty').dataset.id; setQty(id, (cart[id] || 0) + +d.dataset.d); if ($('#cartList')) renderCart(); return; }
+  const o = e.target.closest('[data-open]'); if (o) { openItem(+o.dataset.open); return; }
+  const c = e.target.closest('.cats button, .circles button'); if (c) { $$('.cats button').forEach(b => b.classList.toggle('on', b.dataset.c === c.dataset.c)); document.getElementById('c' + c.dataset.c)?.scrollIntoView({behavior:'smooth'}); }
+});
+// highlight category chip while scrolling
+const io = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) { const id = en.target.id.slice(1); $$('.cats button').forEach(b => b.classList.toggle('on', b.dataset.c === id)); $(`.cats button[data-c="${id}"]`)?.scrollIntoView({inline:'center', block:'nearest'}); } }), {rootMargin:'-45% 0px -50% 0px'});
+new MutationObserver(() => $$('.catblock').forEach(s => io.observe(s))).observe($('#menuList'), {childList:true});
+// search
+$('#q').addEventListener('input', () => {
+  const q = $('#q').value.trim().toLowerCase();
+  let hits = 0;
+  $$('#menuList .pcard').forEach(c => { const ok = !q || c.dataset.name.includes(q); c.hidden = !ok; if (ok) hits++; });
+  $$('#menuList .catblock').forEach(b => b.hidden = ![...b.querySelectorAll('.pcard')].some(c => !c.hidden));
+  ['#slider', '#circles', '#popWrap', '#loyalBanner'].forEach(s => $(s).classList.toggle('hide', !!q));
+  $('#noRes').hidden = !q || hits > 0;
+});
+function openItem(id) {
+  const i = byId(id);
+  sheet.open(`<div class="detail"><img src="${esc(i.img)}" alt=""><h2>${esc(i.name)}</h2><p class="muted">${esc(i.descr)}</p>
+   <div class="tot"><span class="price big">${tk(i.price)}</span><span class="ctl" data-ctl="${i.id}">${itemCtl(i)}</span></div>
+   <button class="btn full" id="dBack">Back to menu</button></div>`);
+  $('#dBack').onclick = sheet.close;
+}
+
+/* ---------- first visit ---------- */
+function openRegister() {
+  sheet.open(`<div class="reg-h">${M.shop.logo ? `<img src="${esc(M.shop.logo)}" alt="">` : ''}
+    <span class="reg-kick">✨ Join free · takes 10 seconds</span>
+    <h2 class="reg-big">${M.loyal.on ? `Your <em>${M.loyal.days}th visit</em> is on us! 🍦` : `Welcome to ${esc(M.shop.name)}! 👋`}</h2>
+    <p class="reg-bn">${M.loyal.on ? `Order ${M.loyal.days} days in a row and the next ice cream is free!` : 'Sign up once, then order in seconds.'}</p></div>
+    <ul class="reg-list">
+      ${M.loyal.on ? `<li><i>🎁</i><span><b>Free ${esc(M.loyal.reward.replace(/^Free\s+/i, ''))}</b> after ${M.loyal.days} days in a row</span></li>` : ''}
+      <li><i>💌</i><span><b>Friday surprise offers</b> straight to your Gmail</span></li>
+      <li><i>⚡</i><span><b>Order &amp; pay from your table</b>, no waiting in line</span></li>
+    </ul>
+    <div class="field"><label>Your name</label><input id="gName" value="${esc(me.name)}" autocomplete="name" placeholder="e.g. Rahim"></div>
+    <div class="field"><label>Mobile number</label><input id="gPhone" inputmode="numeric" maxlength="14" value="${esc(me.phone)}" autocomplete="tel" placeholder="01XXXXXXXXX"></div>
+    <div class="field"><label>Gmail <small>(for offers and your rewards)</small></label><input id="gEmail" type="email" value="${esc(me.email)}" autocomplete="email" placeholder="yourname@gmail.com"></div>
+    <button class="btn ac full" id="gGo">See the menu →</button>`, true);
+  $('#gGo').onclick = async () => {
+    const name = $('#gName').value.trim(), phone = $('#gPhone').value.replace(/\D/g, ''), email = $('#gEmail').value.trim();
+    if (!name) return toast('Please enter your name', 1);
+    if (!/^01[3-9]\d{8}$/.test(phone)) return toast('Enter a valid 11-digit mobile number', 1);
+    if (!/^\S+@\S+\.\S+$/.test(email)) return toast('Enter a valid Gmail', 1);
+    const b = $('#gGo'); b.disabled = true;
+    const r = await api('register', {name, phone, email});
+    b.disabled = false;
+    if (!r.ok) return toast(r.msg || 'Something went wrong', 1);
+    Object.assign(me, {name, phone, email, at:Date.now(), key:r.key || '', photo:r.photo || ''}); LS.set('me', me); renderAv();
+    renderLoyalBanner(); showWelcome(name, false);
+  };
+}
+
+/* ---------- beautiful welcome after login ---------- */
+function showWelcome(name, back) {
+  const first = esc(String(name).split(' ')[0]);
+  const conf = Array.from({length:26}, (_, n) => `<i style="--x:${(n * 37) % 100}%;--d:${(n % 7) * .12}s;--c:${['#e30613','#ffb800','#ff6b74','#1f9d61','#2a7de1','#ff8a3d'][n % 6]};--r:${n * 29}deg"></i>`).join('');
+  sheet.open(`<div class="wel"><div class="conf">${conf}</div>
+    ${M.shop.logo ? `<img class="wel-logo" src="${esc(M.shop.logo)}" alt="">` : ''}
+    <p class="wel-k">${back ? 'Thanks for coming again' : 'You are in!'}</p>
+    <h2 class="wel-h">${back ? 'Welcome back' : 'Welcome'}, <em>${first}</em>! ${back ? '🍦' : '🎉'}</h2>
+    <p class="wel-bn">${back ? 'So happy to see you again 💛' : `Great to have you at ${esc(M.shop.name)}!`}</p>
+    ${M.loyal.on ? (back ? `<div class="wel-card" id="wStreak"><b>Keep your streak going 🔥</b><span>Order today to add a stamp. Day ${M.loyal.days} = ${esc(M.loyal.reward)}.</span></div>` : `<div class="wel-card"><b>Your ${M.loyal.days}-day stamp card is ready 🍦</b><span>Order today to collect stamp 1. Day ${M.loyal.days} = ${esc(M.loyal.reward)}.</span></div>`) : ''}
+    <button class="btn ac full" id="wGo">Start ordering →</button></div>`);
+  $('#wGo').onclick = () => { sheet.close(); setTimeout(showPopup, 350); };
+  if (back && M.loyal.on && me.phone) api('loyalty', null, '&phone=' + me.phone).then(r => {
+    const box = $('#wStreak'); if (!r || !r.ok || !box) return;
+    if (r.rewards > 0) box.innerHTML = `<b>🎁 You have a free ${esc(r.reward)}!</b><span>Add it to your order at checkout.</span>`;
+    else if (r.streak > 0) box.innerHTML = `<b>You're on day ${r.streak} of ${r.days} 🔥</b><span>Order today to make it day ${r.streak + 1}. Day ${r.days} = ${esc(r.reward)}.</span>` + stamps(r.streak, r.days);
+  });
+}
+
+/* ---------- profile (with photo) ---------- */
+const avHtml = (photo, name) => photo ? `<img src="${esc(photo)}" alt="">` : `<span>${esc((name || '?').trim().charAt(0).toUpperCase())}</span>`;
+function renderAv() { const b = $('#hAv'); if (!b) return; b.hidden = !me.phone; b.innerHTML = avHtml(me.photo, me.name); }
+$('#hAv').onclick = () => go('profile');
+async function ensureKey() {
+  if (me.key || !me.phone) return;
+  const r = await api('login', {id:me.phone});
+  if (r.ok) { me.key = r.key; me.photo = r.photo; LS.set('me', me); }
+}
+async function loadProfile() {
+  const box = $('#profBox');
+  if (!me.phone) { box.innerHTML = `<div class="pad"><div class="empty"><i>👤</i>Log in to see your profile.</div><button class="btn ac full" id="pIn">Log in</button></div>`; $('#pIn').onclick = openRegister; return; }
+  await ensureKey();
+  const r = await api('profile', null, `&phone=${me.phone}&key=${encodeURIComponent(me.key || '')}`);
+  if (!r.ok) { if (r.relogin) { me.key = ''; LS.set('me', me); openLogin(); } box.innerHTML = `<div class="empty"><i>👤</i>${esc(r.msg || 'Could not load')}</div>`; return; }
+  me.photo = r.photo; me.name = r.name; me.email = r.email; LS.set('me', me); renderAv();
+  const pct = Math.round(Math.min(r.streak, r.days) / r.days * 100);
+  box.innerHTML = `<div class="prof-hero">
+      <div class="prof-av"><div class="av-img" id="pAv">${avHtml(r.photo, r.name)}</div>
+        <label class="av-cam" aria-label="Change photo"><input type="file" id="pFile" accept="image/*" hidden><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></label></div>
+      <h2>${esc(r.name)}</h2><p>${esc(r.phone)} · ${esc(r.email)}</p>
+      <span class="prof-since">Member since ${new Date(r.since + 'T00:00').toLocaleDateString('en-GB', {month:'short', year:'numeric'})}</span>
+    </div>
+    <div class="pad">
+      <div class="prof-stats"><div><b>${r.visits}</b><span>Visits</span></div><div><b>${r.streak}🔥</b><span>Day streak</span></div><div><b>${r.earned}</b><span>Free treats</span></div></div>
+      ${M.loyal.on ? `<div class="card prof-stamp"><div class="ps-h"><h3>🍦 Stamp card</h3><span>${Math.min(r.streak, r.days)}/${r.days}</span></div>
+        <div class="ps-bar"><i style="width:${pct}%"></i></div>${stamps(r.streak, r.days)}
+        <p class="muted" style="margin-top:8px">${r.rewards ? `<b style="color:var(--ac)">🎁 ${r.rewards} free ${esc(r.reward.replace(/^Free\s+/i, ''))} waiting!</b> Add it at checkout.` : `Order ${r.days} days in a row = <b>${esc(r.reward)}</b>.`}</p></div>` : ''}
+      <div class="card"><h3>✏️ My details</h3>
+        <div class="field"><label>Name</label><input id="pName" value="${esc(r.name)}"></div>
+        <div class="field"><label>Gmail</label><input id="pEmail" type="email" value="${esc(r.email)}"></div>
+        <div class="field"><label>Mobile</label><input value="${esc(r.phone)}" disabled></div>
+        <button class="btn full" id="pSave">Save</button>
+        ${r.photo ? `<button class="linkbtn" id="pRm">Remove photo</button>` : ''}</div>
+      <div class="card"><h3>🧾 My orders</h3>${r.orders.length ? r.orders.map(o => `<div class="ph-o"><div><b>#${o.id}</b> <small>${o.at.slice(0, 10)} · ${o.at.slice(11, 16)}</small><p>${esc(o.items.join(', '))}</p></div><div class="ph-r"><b>${tk(o.total)}</b><span class="pill ${o.status}">${ST[o.status] || o.status}</span></div></div>`).join('') : '<p class="muted">No orders yet. Your first one is a tap away! 🍦</p>'}</div>
+      <button class="btn ghost full" id="pOut">Log out from this phone</button>
+    </div>`;
+  const save = async extra => {
+    const res = await api('profile', {phone:me.phone, key:me.key, name:$('#pName').value.trim(), email:$('#pEmail').value.trim(), ...extra});
+    if (!res.ok) return toast(res.msg || 'Could not save', 1);
+    toast('Saved ✓'); loadProfile();
+  };
+  $('#pSave').onclick = () => save({});
+  if ($('#pRm')) $('#pRm').onclick = () => save({photo_remove:1});
+  $('#pFile').onchange = async e => {
+    const f = e.target.files[0]; if (!f) return;
+    try { $('#pAv').innerHTML = '<span class="spin"></span>'; await save({photo: await shrink(f)}); } catch (x) { toast('Could not read this photo', 1); loadProfile(); }
+  };
+  $('#pOut').onclick = () => { if (!confirm('Log out from this phone?')) return; localStorage.removeItem('tqr_me'); location.reload(); };
+}
+/* resize photo on the phone to 320px square before upload */
+function shrink(file) {
+  return new Promise((ok, bad) => {
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => {
+      const s = Math.min(img.width, img.height), c = document.createElement('canvas'); c.width = c.height = 320;
+      c.getContext('2d').drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, 320, 320);
+      URL.revokeObjectURL(url);
+      let d = c.toDataURL('image/webp', .85); if (!d.startsWith('data:image/webp')) d = c.toDataURL('image/jpeg', .85);
+      ok(d);
+    };
+    img.onerror = bad; img.src = url;
+  });
+}
+
+/* ---------- offer popup (e.g. Winter Offer), once a day ---------- */
+function showPopup() {
+  const p = M.popup; if (!p || $('#sheet').classList.contains('on')) return;
+  const key = todayKey() + p.v; if (LS.get('popup', '') === key) return; LS.set('popup', key);
+  const flakes = Array.from({length:14}, (_, n) => `<i style="--x:${(n * 53) % 100}%;--d:${(n % 6) * .6}s;--t:${6 + n % 4}s;--s:${6 + (n * 7) % 8}px">❄</i>`).join('');
+  const title = esc(p.title || '').replace(/(\d+\s?%)(\s?off)?/i, '<em>$1$2</em>');
+  const pct = ((p.title || '').match(/\d+\s?%/) || [''])[0].replace(/\s/g, '');
+  let until = '';
+  if (p.until) { const d = new Date(p.until + 'T00:00:00'); if (!isNaN(d)) until = 'Valid till ' + d.toLocaleDateString('en-GB', {day:'numeric', month:'short'}); }
+  const o = document.createElement('div'); o.className = 'offer';
+  o.innerHTML = p.banner ? `<div class="of-card img"><button class="of-x" aria-label="Close">✕</button><img src="${esc(p.banner)}" alt=""><button class="btn ac full of-go">${esc(p.btn || 'Order now')}</button></div>`
+    : `<div class="of-card pro">
+      <div class="of-top">${p.img ? `<img src="${esc(p.img)}" alt="">` : ''}<div class="snow">${flakes}</div>
+        <span class="of-kick">❄ ${esc(p.kick || 'Special offer')}</span><button class="of-x" aria-label="Close">✕</button>
+        ${pct ? `<div class="of-seal"><b>${esc(pct)}</b><span>OFF</span></div>` : ''}</div>
+      <div class="of-body"><h2>${title}</h2><p>${esc(p.text || '')}</p>
+        <div class="of-meta"><span>${until || 'Limited time offer'}</span><span>Show at counter or order here</span></div>
+        <button class="btn ac full of-go">${esc(p.btn || 'Order now')} <span>→</span></button>
+        <button class="of-later">Maybe later</button></div></div>`;
+  document.body.appendChild(o); requestAnimationFrame(() => o.classList.add('on'));
+  const close = () => { o.classList.remove('on'); setTimeout(() => o.remove(), 300); };
+  o.onclick = e => { if (e.target === o) close(); };
+  o.querySelector('.of-x').onclick = close;
+  const later = o.querySelector('.of-later'); if (later) later.onclick = close;
+  o.querySelector('.of-go').onclick = () => { close(); if (p.search) { go('menu'); const q = $('#q'); q.value = p.search; q.dispatchEvent(new Event('input')); q.scrollIntoView({behavior:'smooth', block:'center'}); } };
+}
+
+/* ---------- cart ---------- */
+const cartLines = () => Object.entries(cart).map(([id, q]) => ({...byId(id), qty:q})).filter(x => x.id);
+const cartTotal = () => cartLines().reduce((s, l) => s + l.qty * l.price, 0);
+function renderCartBar() {
+  const n = Object.values(cart).reduce((a, b) => a + b, 0);
+  const show = n > 0 && $('#v-menu').classList.contains('on');
+  $('#cartBar').hidden = !show;
+  $('#cbCount').textContent = n; $('#cbTotal').textContent = tk(cartTotal());
+  $('#aiFab').hidden = !$('#v-menu').classList.contains('on') || !(M && M.ai);
+  $('#aiFab').classList.toggle('up', show);
+}
+$('#cartBar').onclick = () => openCart();
+
+let L = null;
+function openCart() {
+  sheet.open(`<h2>Your order</h2><div class="steps"><i class="on"></i><i></i><i></i></div>
+    <div id="cartList"></div>
+    <div class="who"><span>👤 ${esc(me.name || '')} · ${esc(me.phone || '')}</span><button id="editMe">Edit</button></div>
+    <div id="cLoyal"></div>
+    ${M.table.outside ? `<div class="field"><label>📍 Where are you sitting outside?</label><input id="cPlace" value="${esc(LS.get('place', ''))}" placeholder="e.g. left of the gate, under the red umbrella"></div>` : ''}
+    <div class="field"><label>Note <small>(optional: less sugar, no ice…)</small></label><input id="cNote"></div>
+    <button class="btn ac full" id="toPay">Checkout · Pay first</button>`);
+  renderCart();
+  $('#editMe').onclick = openRegister;
+  if (me.phone) checkLoyal(me.phone);
+  $('#toPay').onclick = () => {
+    if (!cartLines().length) return toast('Your cart is empty', 1);
+    if (!me.phone) return openRegister();
+    const place = $('#cPlace') ? $('#cPlace').value.trim() : '';
+    if (M.table.outside && !place) return toast('Tell us where you are sitting', 1);
+    if (place) LS.set('place', place);
+    openPay({note: $('#cNote').value.trim(), useReward: !!$('#useGift')?.checked, place});
+  };
+}
+function renderCart() {
+  const ls = cartLines();
+  $('#cartList').innerHTML = ls.length ? ls.map(l => `<div class="cl"><img src="${esc(l.img)}" alt=""><div class="n">${esc(l.name)}<small>${tk(l.price)} × ${l.qty}</small></div><span class="ctl" data-ctl="${l.id}">${itemCtl(l)}</span></div>`).join('')
+    + `<div class="tot"><span>Total</span><span>${tk(cartTotal())}</span></div>` : '<div class="empty"><i>🛒</i>Your cart is empty</div>';
+}
+async function checkLoyal(phone) {
+  if (!M.loyal.on) return;
+  L = await api('loyalty', null, '&phone=' + phone);
+  if (!L.ok || !$('#cLoyal')) return;
+  let h = '';
+  if (L.rewards > 0) h += `<label class="gift"><input type="checkbox" id="useGift" checked><span>🎁 You have a reward: <b>${esc(L.reward)}</b>. Add it free to this order.</span></label>`;
+  const next = L.visited_today ? L.streak : L.streak + 1;
+  h += `<div class="lstat">${L.visited_today ? `Today is already counted.` : `This order makes <b>day ${next}</b> in a row.`} ${L.days} days = ${esc(L.reward)} 🍦</div>`;
+  $('#cLoyal').innerHTML = h;
+}
+
+/* ---------- payment proof: TrxID, screenshot or last 4 digits ---------- */
+let proofMode = 'trx', proofImg = '';
+function proofBox(k) {
+  proofImg = '';
+  const last = k === 'bank' ? 'Last 4 digits of your account' : 'Last 4 digits of the number you paid from';
+  return `<div class="proof"><div class="pf-h"><b>Payment done? Confirm it 👇</b><span>Choose any one</span></div>
+    ${k === 'bank' ? '' : `<label class="pf-from"><span><small>Paid from</small><em>Your login number · edit if you paid from another</em></span><input id="pFrom" inputmode="tel" maxlength="14" value="${esc(me.phone || '')}"></label>`}
+    <div class="pf-tabs"><button data-pm="trx" class="${proofMode === 'trx' ? 'on' : ''}"><i>#</i>${k === 'bank' ? 'Reference' : 'TrxID'}</button><button data-pm="shot" class="${proofMode === 'shot' ? 'on' : ''}"><i>📷</i>Screenshot</button><button data-pm="last4" class="${proofMode === 'last4' ? 'on' : ''}"><i>🔢</i>Last 4 digits</button></div>
+    <div class="pf-b" data-b="trx"><input id="pTrx" autocapitalize="characters" placeholder="${k === 'bank' ? 'e.g. FT2412XXXX' : 'e.g. BHK7XXXXXX (from your SMS)'}"></div>
+    <div class="pf-b" data-b="shot"><label class="pf-up" id="pfUp"><input type="file" id="pShot" accept="image/*" hidden><span class="pf-ph"><i>📷</i><b>Upload payment screenshot</b><small>Tap to choose from your gallery</small></span></label></div>
+    <div class="pf-b" data-b="last4"><input id="pLast4" inputmode="numeric" maxlength="4" placeholder="${last}" class="l4"></div></div>`;
+}
+function wireProof() {
+  const show = () => { $$('.pf-tabs button').forEach(b => b.classList.toggle('on', b.dataset.pm === proofMode)); $$('.pf-b').forEach(b => b.hidden = b.dataset.b !== proofMode); };
+  $$('.pf-tabs button').forEach(b => b.onclick = () => { proofMode = b.dataset.pm; show(); });
+  show();
+  $('#pShot').onchange = async e => {
+    const f = e.target.files[0]; if (!f) return;
+    try { proofImg = await shrinkShot(f); $('#pfUp').innerHTML = `<img src="${proofImg}" alt=""><span class="pf-ok">✓ Screenshot added · tap to change</span>`; $('#pfUp').prepend(e.target); }
+    catch (x) { toast('Could not read this image', 1); }
+  };
+}
+function shrinkShot(file) {
+  return new Promise((ok, bad) => {
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => {
+      const sc = Math.min(1, 1100 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+      c.width = Math.round(img.width * sc); c.height = Math.round(img.height * sc);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+      let d = c.toDataURL('image/webp', .8); if (!d.startsWith('data:image/webp')) d = c.toDataURL('image/jpeg', .8);
+      ok(d);
+    };
+    img.onerror = bad; img.src = url;
+  });
+}
+
+/* ---------- payment: pay first ---------- */
+const PM = {bkash:{c:'#e2136e', i:'b'}, nagad:{c:'#f6921e', i:'N'}, bank:{c:'#2a4b8d', i:'🏦'}, cash:{c:'#1f9d61', i:'৳'}};
+const feeOf = (p, amt) => p && p.fee > 0 ? Math.ceil(amt * p.fee / 100) : 0;
+function openPay(opt) {
+  const sub = cartTotal(), pm = M.pay; let total = sub;
+  if (!pm.length) return toast('No payment method is on. Please call staff.', 1);
+  let method = LS.get('method', pm[0].key); if (!pm.find(p => p.key === method)) method = pm[0].key;
+  const draw = () => {
+    const p = pm.find(x => x.key === method);
+    const fee = feeOf(p, sub); total = sub + fee;
+    $('#payAmt').textContent = tk(total);
+    $('#payFee').innerHTML = fee ? `Food ${tk(sub)} + ${p.label} charge ${tk(fee)} <em>(${p.fee}%)</em>` : 'No extra charge';
+    let h = '';
+    if (p.key === 'cash') {
+      h = `<div class="payinfo cash"><div class="pi-h"><b>💵 Pay cash at the counter</b></div>
+        <ol><li>Tap <b>Place order</b> below.</li><li>Go to the counter and pay <b class="amount">${tk(total)}</b>.</li><li>Staff confirm your payment and your order starts.</li></ol></div>`;
+    } else if (p.key === 'bank') {
+      h = `<div class="payinfo"><div class="pi-h"><b>🏦 Bank transfer</b><span class="ptype">Bank</span></div>
+        ${p.qr ? `<img class="payqr" src="${esc(p.qr)}" alt="Bank QR">` : ''}
+        <div class="bankbox">${esc(p.info).split('\n').map(l => `<div>${l}</div>`).join('')}</div>
+        ${p.acc ? `<div class="payno"><span>${esc(p.acc)}</span><button data-copy="${esc(p.acc)}">Copy A/C</button></div>` : ''}
+        <ol><li>Transfer <b class="amount">${tk(total)}</b> to this account.</li><li>Then confirm below with the reference, a screenshot or the last 4 digits.</li></ol></div>
+        ${proofBox('bank')}`;
+    } else {
+      const merchant = p.type === 'Merchant', act = merchant ? 'Payment' : p.type === 'Agent' ? 'Cash Out' : 'Send Money';
+      h = `<div class="payinfo pro" style="--pc:${PM[p.key].c}">
+        <div class="pi-h"><img class="pi-logo" src="assets/img/pay/${p.key}.svg" alt="${p.label}"><span class="ptype">${esc(p.type)}</span></div>
+        <div class="pi-main">
+          ${p.qr ? `<button class="pi-qr" type="button" aria-label="Enlarge QR"><img class="payqr" src="${esc(p.qr)}" alt="${p.label} QR"><small>Tap to enlarge</small></button>` : ''}
+          <div class="pi-acc"><small>Account name</small><b>${esc(p.acname || p.label)}</b>
+            <small>${p.label} number</small><div class="pi-no"><span>${esc(p.no)}</span><a class="pi-call" href="tel:${esc(p.no)}" aria-label="Call">📞 Call</a><button data-copy="${esc(p.no)}">Copy</button></div></div>
+        </div>
+        <div class="pi-steps"><div><i>1</i><span>Open ${p.label}<b>${act}</b></span></div><div><i>2</i><span>Send<b class="amount">${tk(total)}</b></span></div><div><i>3</i><span>Confirm<b>below</b></span></div></div>
+      </div>
+        ${proofBox(p.key)}`;
+    }
+    $('#payBox').innerHTML = h;
+    $$('.payqr').forEach(q => q.onclick = () => q.classList.toggle('big'));
+    $$('.pi-qr').forEach(q => q.onclick = () => q.closest('.payinfo').classList.toggle('qrbig'));
+    if (p.key !== 'cash') wireProof();
+    $('#place').textContent = p.key === 'cash' ? 'Place order · Pay at counter' : `✓ Done · I have paid ${tk(total)}`;
+    $$('.pm button').forEach(b => b.classList.toggle('on', b.dataset.m === method));
+  };
+  sheet.open(`<div class="payhead"><h2>Payment</h2><span>Step 2 of 3</span></div><div class="steps"><i class="on"></i><i class="on"></i><i></i></div>
+    <div class="paysum"><div><small>Amount to pay</small><b class="amount" id="payAmt">${tk(total)}</b><span class="pfee" id="payFee"></span></div><span>🔒 Pay first<br><em>Kitchen starts after payment</em></span></div>
+    <div class="pm-l">Choose payment method</div>
+    <div class="pm">${pm.map(p => `<button data-m="${p.key}" style="--pc:${PM[p.key].c}"><span class="pl pl-${p.key}"><img src="assets/img/pay/${p.key}.svg" alt="${p.label}"></span><b>${p.label}</b><small>${p.key === 'cash' ? 'Pay at counter' : p.key === 'bank' ? 'Bank transfer' : esc(p.type)}</small></button>`).join('')}</div>
+    <div id="payBox"></div>
+    <button class="btn ac full" id="place">Confirm</button>
+    <button class="btn ghost full" style="margin-top:8px" id="back">Back</button>`);
+  draw();
+  $$('.pm button').forEach(b => b.onclick = () => { method = b.dataset.m; LS.set('method', method); draw(); });
+  $('#back').onclick = openCart;
+  $('#place').onclick = async () => {
+    const trx = proofMode === 'trx' ? ($('#pTrx')?.value.trim() || '') : '', last4 = proofMode === 'last4' ? ($('#pLast4')?.value.replace(/\D/g, '') || '') : '';
+    const proof = proofMode === 'shot' ? proofImg : '';
+    if (method !== 'cash') {
+      if (proofMode === 'trx' && trx.replace(/[^A-Za-z0-9]/g, '').length < 6) return toast('Enter the TrxID from your SMS', 1);
+      if (proofMode === 'shot' && !proof) return toast('Add a screenshot of your payment', 1);
+      if (proofMode === 'last4' && last4.length !== 4) return toast('Enter the last 4 digits', 1);
+      if ((method === 'bkash' || method === 'nagad') && (($('#pFrom')?.value || '').replace(/\D/g, '').length < 11)) return toast('Enter the number you paid from', 1);
+    }
+    const sender = method === 'bkash' || method === 'nagad' ? ($('#pFrom')?.value.replace(/\D/g, '') || '') : '';
+    const btn = $('#place'); btn.disabled = true; btn.textContent = 'Sending…';
+    const r = await api('order', {name:me.name, phone:me.phone, email:me.email, note:opt.note, use_reward:opt.useReward, place:opt.place,
+      method, sender, trxid:trx, last4, proof, items:cartLines().map(l => ({id:l.id, qty:l.qty}))});
+    if (!r.ok) { btn.disabled = false; draw(); return toast(r.msg || 'Something went wrong', 1); }
+    cart = {}; LS.set('cart_' + T, cart); renderMenu(); renderCartBar();
+    const mine = LS.get('mine', []); mine.push(r.id); LS.set('mine', mine.slice(-30));
+    watch(r.id, r.status, method === 'cash');
+  };
+}
+document.addEventListener('click', e => { const c = e.target.closest('[data-copy]'); if (c) copy(c.dataset.copy, 'Number copied'); });
+
+const ST = {pay_check:'Checking payment', new:'Order confirmed', cooking:'Preparing', ready:'Ready! Coming to you', served:'Served', rejected:'Cancelled'};
+const STEP = {pay_check:1, new:2, cooking:3, ready:4, served:5};
+function watch(id, status, cash) {
+  const draw = o => {
+    const s = o?.status || status;
+    const icon = s === 'pay_check' ? '<span class="spin"></span>' : s === 'rejected' ? '⚠️' : s === 'ready' || s === 'served' ? '✅' : '🍦';
+    sheet.open(`<div class="big-ok ${s !== 'pay_check' ? 'done' : ''}"><div class="ic">${icon}</div><h2>Order #${id}</h2>
+      <p>${s === 'pay_check' ? (cash ? 'Please pay at the counter. Your order starts as soon as staff confirm.' : 'We are checking your payment. This usually takes 1–2 minutes. Keep this page open.')
+        : s === 'rejected' ? 'Payment not found: ' + esc(o?.reject_reason || 'please talk to our staff')
+        : 'Payment received! ' + ST[s] + '.'}</p></div>
+      <div class="track">${[1,2,3,4].map(n => `<i class="${(STEP[s] || 0) >= n + (s === 'pay_check' ? 1 : 0) ? 'on' : ''}"></i>`).join('')}</div>
+      <p class="muted" style="text-align:center;margin:10px 0 16px">${ST[s] || ''}</p>
+      <button class="btn full" id="wDone">OK</button>
+      <button class="btn ghost full" style="margin-top:8px" id="wGame">Play a game while you wait 🎮</button>`);
+    $('#wDone').onclick = () => { sheet.close(); go('table'); };
+    $('#wGame').onclick = () => { sheet.close(); go('games'); };
+  };
+  draw();
+  clearInterval(watch.h);
+  watch.h = setInterval(async () => {
+    const r = await api('table'); if (!r.ok) return;
+    const o = r.orders.find(x => x.id === id); if (!o) return;
+    if (o.status !== status) { status = o.status; draw(o); if (status !== 'pay_check') { clearInterval(watch.h); toast(status === 'rejected' ? 'Payment not found' : 'Payment confirmed! Order is on its way'); } }
+  }, 4000);
+}
+
+/* ---------- my order ---------- */
+function queueBox(o) {
+  if (o.serial == null) return '';
+  const at = new Date(Date.now() + o.eta * 60000).toLocaleTimeString('en-US', {hour:'numeric', minute:'2-digit'});
+  const lo = Math.max(1, o.eta - 2), hi = o.eta + 3;
+  if (o.status === 'pay_check') return `<div class="queue wait"><div class="q-n"><small>Ahead</small><b>${o.ahead}</b></div><div class="q-t"><b>Starts after payment check</b><span>Then about ${lo}–${hi} min</span></div></div>`;
+  return `<div class="queue"><div class="q-n"><small>Serial</small><b>${o.serial}</b></div><div class="q-t"><b>${o.status === 'cooking' ? 'Being prepared' : o.ahead ? `${o.ahead} order${o.ahead > 1 ? 's' : ''} before you` : "You're next!"}</b><span>Ready in about ${lo}–${hi} min · around ${at}</span></div></div>`;
+}
+async function loadTable() {
+  const r = await api('table'); if (!r.ok) return;
+  const mine = LS.get('mine', []);
+  const box = $('#tableOrders');
+  if (!r.orders.length) { box.innerHTML = '<div class="empty"><i>🧋</i>No orders yet</div>'; $('#tSum').hidden = true; }
+  else box.innerHTML = r.orders.map(o => `<div class="ord"><div class="ord-h"><div><b>#${o.id} · ${esc(o.name)}${mine.includes(o.id) ? ' (you)' : ''}</b><small>${o.created_at.slice(11, 16)} · ${o.pay_method.toUpperCase()}${o.place ? ' · 📍 ' + esc(o.place) : ''}</small></div><span class="pill st-${o.status}">${ST[o.status]}</span></div>
+     ${queueBox(o)}
+     <ul>${o.items.map(i => `<li><span>${esc(i.name)} × ${i.qty}</span><span>${i.price ? tk(i.price * i.qty) : 'Free'}</span></li>`).join('')}</ul>
+     ${o.status !== 'rejected' ? `<div class="track">${[1,2,3,4,5].map(n => `<i class="${(STEP[o.status] || 0) >= n ? 'on' : ''}"></i>`).join('')}</div>` : `<p class="muted">${esc(o.reject_reason || '')}</p>`}</div>`).join('');
+  const paid = r.orders.filter(o => o.status !== 'pay_check' && o.status !== 'rejected').reduce((s, o) => s + o.total, 0);
+  if (r.orders.length) { $('#tSum').hidden = false; $('#tSum').innerHTML = `<span>Total paid</span><span>${tk(paid)}</span>`; }
+  $$('[data-call]').forEach(b => b.classList.toggle('sent', r.open_calls.includes(b.dataset.call)));
+  $('#tDot').hidden = !r.orders.some(o => o.status === 'ready');
+}
+function pollTable() { setInterval(() => { if (document.visibilityState === 'visible') loadTable(); }, 10000); loadTable(); }
+$$('[data-call]').forEach(b => b.onclick = async () => {
+  let place = '';
+  if (M.table.outside) { place = prompt('Where are you? (e.g. left of the gate)', LS.get('place', '')) || ''; if (!place.trim()) return; LS.set('place', place.trim()); }
+  const r = await api('call', {kind:b.dataset.call, place});
+  if (!r.ok) return toast(r.msg || 'Something went wrong', 1);
+  b.classList.add('sent'); toast({waiter:'Staff are on the way', water:'Water is coming', bill:'Receipt is coming'}[b.dataset.call]);
+});
+
+/* ---------- loyalty ---------- */
+const stamps = (streak, days) => `<div class="ldots">${Array.from({length:days}, (_, n) => n === days - 1 ? `<i class="g ${n < streak ? 'f' : ''}">🍦</i>` : `<i class="${n < streak ? 'f' : ''}">${n + 1}</i>`).join('')}</div>`;
+async function renderLoyalBanner() {
+  const b = $('#loyalBanner'); if (!M.loyal.on) return;
+  let streak = 0, rewards = 0;
+  if (me.phone) { const r = await api('loyalty', null, '&phone=' + me.phone); if (r.ok) { streak = r.streak; rewards = r.rewards; } }
+  b.hidden = false;
+  b.innerHTML = rewards
+    ? `<div class="st-t"><b>🎁 You have a free ${esc(M.loyal.reward)}!</b><span>Add it at checkout.</span></div>`
+    : `<div class="st-t"><b>${M.loyal.days}-day stamp card</b><span>${streak ? `You're on day ${streak}. Keep going!` : `Order ${M.loyal.days} days in a row = ${esc(M.loyal.reward)}`}</span></div>${stamps(streak, M.loyal.days)}`;
+  b.onclick = () => go('more');
+}
+$('#lCheck').onclick = async () => {
+  const p = $('#lPhone').value.replace(/\D/g, '');
+  if (!/^01[3-9]\d{8}$/.test(p)) return toast('Enter a valid mobile number', 1);
+  const r = await api('loyalty', null, '&phone=' + p);
+  if (!r.known) { $('#lResult').innerHTML = `<p class="muted" style="margin-top:10px">No visits on this number yet. Order today to start day 1!</p>`; return; }
+  $('#lResult').innerHTML = stamps(r.streak, r.days) + `<p class="muted">${r.streak} day${r.streak === 1 ? '' : 's'} in a row${r.visited_today ? ' (today counted)' : ''}. ${r.rewards ? `<b>${r.rewards} reward${r.rewards > 1 ? 's' : ''} waiting 🎁</b>` : `${Math.max(0, r.days - r.streak)} more to go.`}</p>`;
+};
+$('#copyWifi').onclick = () => copy(M.shop.wifi_pass, 'Password copied');
+
+/* ---------- review ---------- */
+let rating = 5;
+const paintStars = () => $$('#stars button').forEach(b => b.classList.toggle('on', +b.dataset.r <= rating));
+$$('#stars button').forEach(b => b.onclick = () => { rating = +b.dataset.r; paintStars(); }); paintStars();
+$('#rSend').onclick = async () => {
+  const r = await api('review', {rating, name:$('#rName').value || me.name, text:$('#rText').value});
+  if (r.ok) { $('#rText').value = ''; toast('Thank you for your review!'); }
+};
+
+/* ---------- AI chat ---------- */
+let chatLog = LS.get('chat_' + T, []);
+const bubble = m => `<div class="bub ${m.role === 'ai' ? 'a' : 'u'}">${esc(m.text)}${m.items && m.items.length ? `<div class="sug">${m.items.map(id => byId(id)).filter(Boolean).map(i => `<div class="s"><img src="${esc(i.img)}" alt=""><div>${esc(i.name)}<small>${tk(i.price)}</small></div><span class="ctl" data-ctl="${i.id}">${itemCtl(i)}</span></div>`).join('')}</div>` : ''}</div>`;
+function openChat() {
+  const hello = {role:'ai', text:`Hi${me.name ? ' ' + me.name : ''}! I'm the ${M.shop.name} assistant. Tell me your budget or what you like (ice cream, boba, fruit tea, coffee) and I'll pick something for you.`};
+  sheet.open(`<h2>✨ Ask AI</h2><div class="chat" id="chat"></div>
+    <div class="chips">${['Something under ৳250', 'What is most popular?', 'Something with boba', 'Suggest for 2 people', 'Something hot'].map(c => `<button>${c}</button>`).join('')}</div>
+    <form class="ask" id="askF"><input id="askI" placeholder="Ask me anything…" autocomplete="off"><button aria-label="Send">➤</button></form>`);
+  const box = $('#chat');
+  const draw = () => { box.innerHTML = [hello, ...chatLog].map(bubble).join(''); box.scrollTop = box.scrollHeight; };
+  draw();
+  const send = async q => {
+    q = q.trim(); if (!q) return;
+    chatLog.push({role:'me', text:q}); draw();
+    box.insertAdjacentHTML('beforeend', '<div class="bub a typing">typing…</div>'); box.scrollTop = box.scrollHeight;
+    const r = await api('chat', {msg:q, history:chatLog.slice(-7, -1).map(m => ({role:m.role, text:m.text}))});
+    chatLog.push({role:'ai', text:r.ok ? r.reply : (r.msg || 'Sorry, I cannot answer right now'), items:r.items || []});
+    chatLog = chatLog.slice(-20); LS.set('chat_' + T, chatLog); if ($('#chat')) draw();
+  };
+  $$('.chips button').forEach(b => b.onclick = () => send(b.textContent));
+  $('#askF').onsubmit = e => { e.preventDefault(); const i = $('#askI'); send(i.value); i.value = ''; };
+}
+$('#aiFab').onclick = openChat;
+
+/* ---------- games ---------- */
+let G = 'memory';
+$$('.gtabs button').forEach(b => b.onclick = () => { G = b.dataset.g; $$('.gtabs button').forEach(x => x.classList.toggle('on', x === b)); renderGame(); loadBoard(); });
+async function loadBoard() {
+  const r = await api('board', null, '&game=' + G);
+  $('#board').innerHTML = r.rows?.length ? r.rows.map(x => `<li><span>${esc(x.name)} <small class="muted">· ${esc(x.tbl || '')}</small></span><b>${x.score}</b></li>`).join('') : '<li class="none"><span>Nobody has played today. Be the first!</span></li>';
+}
+async function saveScore(score) { await api('score', {game:G, score, name:me.name || M.table.name}); loadBoard(); }
+function renderGame() { G === 'memory' ? memory() : quiz(); }
+function memory() {
+  const em = ['🍦','🧋','🍓','🥭','🍫','🍋','☕','🍨'];
+  const deck = [...em, ...em].sort(() => Math.random() - .5);
+  let open = [], done = 0, moves = 0, t0 = Date.now(), lock = false;
+  $('#game').innerHTML = `<div class="ginfo"><span id="gMoves">Moves: 0</span><span>Find the pairs</span></div><div class="mem">${deck.map((e, i) => `<button data-i="${i}">${e}</button>`).join('')}</div>`;
+  $$('.mem button').forEach(b => b.onclick = () => {
+    if (lock || b.classList.contains('open') || b.classList.contains('done')) return;
+    b.classList.add('open'); open.push(b);
+    if (open.length === 2) {
+      moves++; $('#gMoves').textContent = 'Moves: ' + moves; lock = true;
+      const [a, c] = open;
+      setTimeout(() => {
+        if (deck[a.dataset.i] === deck[c.dataset.i]) { a.classList.add('done'); c.classList.add('done'); done++; }
+        a.classList.remove('open'); c.classList.remove('open'); open = []; lock = false;
+        if (done === em.length) {
+          const secs = Math.round((Date.now() - t0) / 1000), score = Math.max(10, 1000 - moves * 20 - secs * 3);
+          $('#game').insertAdjacentHTML('beforeend', `<div class="card" style="margin-top:12px;text-align:center"><h3>Great job! 🎉</h3><p>${moves} moves in ${secs}s. Score <b>${score}</b></p><button class="btn sm" id="again">Play again</button></div>`);
+          $('#again').onclick = memory; saveScore(score);
+        }
+      }, 650);
+    }
+  });
+}
+const QZ = [
+  ['What are boba pearls made from?', ['Tapioca', 'Chocolate', 'Jelly'], 0],
+  ['Where did bubble tea become famous first?', ['Japan', 'Taiwan', 'Thailand'], 1],
+  ['Where does soft-serve ice cream come from?', ['A machine', 'A box', 'A freezer tray'], 0],
+  ['A latte has more of…', ['Milk', 'Water', 'Sugar'], 0],
+  ['Which fruit is called the "king of fruits" in Bangladesh?', ['Mango', 'Jackfruit', 'Banana'], 0],
+  ['What gives brown sugar milk tea its stripes?', ['Brown sugar syrup', 'Coffee', 'Chocolate'], 0],
+  ['A "sundae" is ice cream with…', ['Toppings and sauce', 'Hot tea', 'Bread'], 0],
+  ['Which drink is made with espresso and hot water?', ['Americano', 'Latte', 'Frappe'], 0],
+  ['What is Bangladesh\'s national fish?', ['Rui', 'Hilsa', 'Pangas'], 1],
+  ['Ice cream is stored at…', ['Below 0°C', '20°C', '50°C'], 0],
+];
+function quiz() {
+  const qs = [...QZ].sort(() => Math.random() - .5).slice(0, 6); let n = 0, right = 0, t0 = Date.now();
+  const show = () => {
+    if (n === qs.length) {
+      const score = right * 100 + Math.max(0, 60 - Math.round((Date.now() - t0) / 1000)) * 2;
+      $('#game').innerHTML = `<div class="card" style="text-align:center"><h3>${right}/${qs.length} correct! 🎉</h3><p>Score <b>${score}</b></p><button class="btn sm" id="again">Play again</button></div>`;
+      $('#again').onclick = quiz; saveScore(score); return;
+    }
+    const [q, o, a] = qs[n];
+    $('#game').innerHTML = `<div class="quiz"><div class="ginfo"><span>Question ${n + 1}/${qs.length}</span><span>Correct: ${right}</span></div><p class="q">${q}</p><div class="opts">${o.map((x, i) => `<button data-i="${i}">${x}</button>`).join('')}</div></div>`;
+    $$('.opts button').forEach(b => b.onclick = () => {
+      $$('.opts button').forEach(x => x.disabled = true);
+      if (+b.dataset.i === a) { b.classList.add('r'); right++; } else { b.classList.add('w'); $$('.opts button')[a].classList.add('r'); }
+      setTimeout(() => { n++; show(); }, 800);
+    });
+  };
+  show();
+}
+
+init();
+})();
