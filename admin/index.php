@@ -98,7 +98,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     case 'settings':
         $keys = ['name','tagline','phone','address','wifi_name','wifi_pass','kitchen_pin','theme',
-                 'bkash_no','bkash_type','bkash_name','nagad_name','nagad_no','nagad_type','bank_info','bank_acc','loyal_days','loyal_reward','loyal_item','email_from','ai_key','ai_model','friday_subject','friday_body','friday_hour','popup_kick','popup_title','popup_text','popup_btn','popup_search','popup_until','prep_base','prep_per'];
+                 'bkash_no','bkash_type','bkash_name','nagad_name','nagad_no','nagad_type','bank_info','bank_acc','loyal_days','loyal_reward','loyal_item','email_from','ai_key','ai_model','friday_subject','friday_body','friday_hour','popup_kick','popup_title','popup_text','popup_btn','popup_search','popup_until','prep_base','prep_per','bkash_fee','nagad_fee'];
         foreach ($keys as $k) if (isset($_POST[$k])) S_set($k, trim((string)$_POST[$k]));
         foreach (($_POST['checks'] ?? '') ? explode(',', $_POST['checks']) : [] as $k) S_set($k, isset($_POST[$k]) ? '1' : '0');
         if ($l = save_upload('logo', 'logo')) S_set('logo', $l);
@@ -162,7 +162,7 @@ function pending_list(): void {
     foreach ($rows as $o) {
         echo '<div class="pay-card is-new"><span class="newtag">NEW</span><div class="pc-top"><div class="pc-who"><a href="./?p=customers&phone=' . h($o['phone']) . '" class="cav sm">' . ($o['cphoto'] ? '<img src="../' . h($o['cphoto']) . '" alt="">' : h(mb_strtoupper(mb_substr(trim((string)$o['name']) ?: '?', 0, 1)))) . '</a><div><b class="tblname">' . ($o['zone'] === 'outside' ? '🌳 বাইরে' : h($o['tbl'])) . '</b> <span class="muted">#' . $o['id'] . ' · ' . substr($o['created_at'], 11, 5) . '</span>'
             . '<div>' . h($o['name']) . ' · <a href="tel:' . h($o['phone']) . '">' . h($o['phone']) . '</a></div>' . ($o['place'] ? '<span class="place">📍 ' . h($o['place']) . '</span>' : '') . '</div></div>'
-            . '<div class="amt">' . money((int)$o['total']) . '</div></div>'
+            . '<div class="amt">' . money((int)$o['total']) . (!empty($o['fee']) ? '<small class="fee">চার্জ ' . money((int)$o['fee']) . ' সহ</small>' : '') . '</div></div>'
             . '<div class="pc-pay"><span class="pm-' . h($o['pay_method']) . '">' . PMB[$o['pay_method']] . '</span>'
             . ($o['pay_method'] === 'cash' ? ' কাউন্টারে ক্যাশ দেবেন: <b>' . money((int)$o['total']) . '</b> নিন' : ($o['trxid'] ? ' TrxID: <b class="trx">' . h($o['trxid']) . '</b>' : '') . ($o['pay_sender'] ? ' · যে নম্বর থেকে: <b class="trx">' . h($o['pay_sender']) . '</b>' : '') . ($o['proof'] ? ' · 📷 স্ক্রিনশট দিয়েছে' : '')) . '</div>'
             . ($o['proof'] ? '<a class="proof-img" href="../' . h($o['proof']) . '" target="_blank"><img src="../' . h($o['proof']) . '" alt=""><span>বড় করে দেখুন</span></a>' : '')
@@ -330,14 +330,16 @@ case 'payment': ?>
       <div class="paybox bk"><label class="ck big"><input type="checkbox" name="bkash_on" <?= S('bkash_on') === '1' ? 'checked' : '' ?>> bKash চালু</label>
         <div class="g2"><label>অ্যাকাউন্টের নাম (QR-এর নিচে দেখাবে)<input name="bkash_name" value="<?= h(S('bkash_name', 'QR Dine (Demo)')) ?>"></label>
         <label>bKash নম্বর<input name="bkash_no" value="<?= h(S('bkash_no')) ?>" inputmode="numeric"></label>
-        <label>নম্বরের ধরন (কাস্টমার দেখবে)<select name="bkash_type"><?php foreach (['Personal' => 'Personal (Send Money)', 'Agent' => 'Agent (Cash Out)', 'Merchant' => 'Merchant (Payment)'] as $k => $v): ?><option value="<?= $k ?>" <?= S('bkash_type') === $k ? 'selected' : '' ?>><?= $v ?></option><?php endforeach; ?></select></label></div>
+        <label>নম্বরের ধরন (কাস্টমার দেখবে)<select name="bkash_type"><?php foreach (['Personal' => 'Personal (Send Money)', 'Agent' => 'Agent (Cash Out)', 'Merchant' => 'Merchant (Payment)'] as $k => $v): ?><option value="<?= $k ?>" <?= S('bkash_type') === $k ? 'selected' : '' ?>><?= $v ?></option><?php endforeach; ?></select></label>
+        <label>bKash চার্জ % (কাস্টমারের বিলে যোগ হবে, ০ = চার্জ নেই)<input name="bkash_fee" inputmode="decimal" value="<?= h(S('bkash_fee')) ?>"></label></div>
         <div class="qrup"><?php if (S('bkash_qr')): ?><img src="../<?= h(S('bkash_qr')) ?>" alt=""><?php else: ?><span class="noqr">ডেমো QR</span><?php endif; ?>
           <div><label>bKash QR কোডের ছবি <small class="muted">(মার্চেন্ট/অ্যাপ থেকে QR এর স্ক্রিনশট)</small><input type="file" name="bkash_qr" accept="image/*"></label>
           <?php if (S('bkash_qr')): ?><label class="ck"><input type="checkbox" name="bkash_qr_remove" value="1"> QR সরিয়ে দিন</label><?php endif; ?></div></div></div>
       <div class="paybox na"><label class="ck big"><input type="checkbox" name="nagad_on" <?= S('nagad_on') === '1' ? 'checked' : '' ?>> Nagad চালু</label>
         <div class="g2"><label>অ্যাকাউন্টের নাম (QR-এর নিচে দেখাবে)<input name="nagad_name" value="<?= h(S('nagad_name', 'QR Dine (Demo)')) ?>"></label>
         <label>Nagad নম্বর<input name="nagad_no" value="<?= h(S('nagad_no')) ?>" inputmode="numeric"></label>
-        <label>নম্বরের ধরন (কাস্টমার দেখবে)<select name="nagad_type"><?php foreach (['Personal' => 'Personal (Send Money)', 'Agent' => 'Agent (Cash Out)', 'Merchant' => 'Merchant (Payment)'] as $k => $v): ?><option value="<?= $k ?>" <?= S('nagad_type') === $k ? 'selected' : '' ?>><?= $v ?></option><?php endforeach; ?></select></label></div>
+        <label>নম্বরের ধরন (কাস্টমার দেখবে)<select name="nagad_type"><?php foreach (['Personal' => 'Personal (Send Money)', 'Agent' => 'Agent (Cash Out)', 'Merchant' => 'Merchant (Payment)'] as $k => $v): ?><option value="<?= $k ?>" <?= S('nagad_type') === $k ? 'selected' : '' ?>><?= $v ?></option><?php endforeach; ?></select></label>
+        <label>Nagad চার্জ % (কাস্টমারের বিলে যোগ হবে, ০ = চার্জ নেই)<input name="nagad_fee" inputmode="decimal" value="<?= h(S('nagad_fee')) ?>"></label></div>
         <div class="qrup"><?php if (S('nagad_qr')): ?><img src="../<?= h(S('nagad_qr')) ?>" alt=""><?php else: ?><span class="noqr">ডেমো QR</span><?php endif; ?>
           <div><label>Nagad QR কোডের ছবি <small class="muted">(মার্চেন্ট/অ্যাপ থেকে QR এর স্ক্রিনশট)</small><input type="file" name="nagad_qr" accept="image/*"></label>
           <?php if (S('nagad_qr')): ?><label class="ck"><input type="checkbox" name="nagad_qr_remove" value="1"> QR সরিয়ে দিন</label><?php endif; ?></div></div></div>

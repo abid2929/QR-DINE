@@ -56,7 +56,7 @@ function seed(PDO $d): void {
         'nagad_on' => '1', 'nagad_no' => '01XXXXXXXXX', 'nagad_type' => 'Personal',
         'bank_on' => '1', 'bank_info' => "Bank: ____ Bank PLC\nA/C Name: ____\nA/C No: ____\nBranch: ____",
         'kitchen_before_verify' => '0',
-        'prep_base' => '5', 'prep_per' => '3', 'popup_on' => '1', 'popup_kick' => 'Winter Offer', 'popup_title' => 'Warm up with 20% off ❄️',
+        'bkash_fee' => '1.85', 'nagad_fee' => '1.49', 'prep_base' => '5', 'prep_per' => '3', 'popup_on' => '1', 'popup_kick' => 'Winter Offer', 'popup_title' => 'Warm up with 20% off ❄️',
         'popup_text' => 'Cappuccino and all hot drinks are 20% off this winter. Order now from your table.',
         'popup_btn' => 'See hot drinks', 'popup_search' => 'cappuccino', 'popup_img' => 'assets/img/menu/cappuccino.webp', 'popup_banner' => '', 'popup_until' => '',
         'cash_on' => '1', 'bkash_name' => 'QR Dine (Demo)', 'nagad_name' => 'QR Dine (Demo)', 'bkash_qr' => '', 'nagad_qr' => '', 'bank_qr' => '', 'bank_acc' => '',
@@ -120,6 +120,7 @@ function migrate(PDO $d): void {
     if (!in_array('proof', $cols('orders'), true)) $d->exec('ALTER TABLE orders ADD COLUMN proof TEXT');
     if (!in_array('photo', $cols('customers'), true)) $d->exec('ALTER TABLE customers ADD COLUMN photo TEXT');
     if (!in_array('ckey', $cols('customers'), true)) $d->exec('ALTER TABLE customers ADD COLUMN ckey TEXT');
+    if (!in_array('fee', $cols('orders'), true)) $d->exec('ALTER TABLE orders ADD COLUMN fee INT DEFAULT 0');
 }
 
 /** Public demo: admin opens without a password and sample data is added. Set to false for a real shop. */
@@ -330,4 +331,11 @@ function credit_html(): string {
     return '<div class="credit"><span class="cr-l">Designed &amp; developed by</span><span class="cr-n">'
         . '<a href="https://www.linkedin.com/in/abid-islam-a926ab2b5/" target="_blank" rel="noopener"><i class="ci ci-in">in</i>Abid Islam</a>'
         . '</span></div>';
+}
+
+/** bKash / Nagad charge in taka for an amount (percent set in admin). */
+function pay_fee(string $method, int $amount): int {
+    if (!in_array($method, ['bkash', 'nagad'], true)) return 0;
+    $pct = (float)str_replace(',', '.', (string)S($method . '_fee', '0'));
+    return $pct > 0 ? (int)ceil($amount * $pct / 100) : 0;
 }

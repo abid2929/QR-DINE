@@ -584,3 +584,4 @@ body.gated .cartbar,body.gated #aiFab,body.gated .tabs{visibility:hidden}
 .grid>.pcard:last-child:nth-child(odd) .pbody h3{font-size:15.5px;min-height:0}
 .grid>.pcard:last-child:nth-child(odd) .pbody p{font-size:12.5px;-webkit-line-clamp:3;min-height:0}
 .grid>.pcard:last-child:nth-child(odd) .pfoot{margin-top:12px}
+.paysum .pfee{display:block;text-align:left;font-size:11px;font-weight:500;opacity:.75;margin-top:2px}.paysum .pfee em{opacity:.8}

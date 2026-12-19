@@ -381,12 +381,16 @@ function shrinkShot(file) {
 
 /* ---------- payment: pay first ---------- */
 const PM = {bkash:{c:'#e2136e', i:'b'}, nagad:{c:'#f6921e', i:'N'}, bank:{c:'#2a4b8d', i:'🏦'}, cash:{c:'#1f9d61', i:'৳'}};
+const feeOf = (p, amt) => p && p.fee > 0 ? Math.ceil(amt * p.fee / 100) : 0;
 function openPay(opt) {
-  const total = cartTotal(), pm = M.pay;
+  const sub = cartTotal(), pm = M.pay; let total = sub;
   if (!pm.length) return toast('No payment method is on. Please call staff.', 1);
   let method = LS.get('method', pm[0].key); if (!pm.find(p => p.key === method)) method = pm[0].key;
   const draw = () => {
     const p = pm.find(x => x.key === method);
+    const fee = feeOf(p, sub); total = sub + fee;
+    $('#payAmt').textContent = tk(total);
+    $('#payFee').innerHTML = fee ? `Food ${tk(sub)} + ${p.label} charge ${tk(fee)} <em>(${p.fee}%)</em>` : 'No extra charge';
     let h = '';
     if (p.key === 'cash') {
       h = `<div class="payinfo cash"><div class="pi-h"><b>💵 Pay cash at the counter</b></div>
@@ -419,7 +423,7 @@ function openPay(opt) {
     $$('.pm button').forEach(b => b.classList.toggle('on', b.dataset.m === method));
   };
   sheet.open(`<div class="payhead"><h2>Payment</h2><span>Step 2 of 3</span></div><div class="steps"><i class="on"></i><i class="on"></i><i></i></div>
-    <div class="paysum"><div><small>Amount to pay</small><b class="amount">${tk(total)}</b></div><span>🔒 Pay first<br><em>Kitchen starts after payment</em></span></div>
+    <div class="paysum"><div><small>Amount to pay</small><b class="amount" id="payAmt">${tk(total)}</b><span class="pfee" id="payFee"></span></div><span>🔒 Pay first<br><em>Kitchen starts after payment</em></span></div>
     <div class="pm-l">Choose payment method</div>
     <div class="pm">${pm.map(p => `<button data-m="${p.key}" style="--pc:${PM[p.key].c}"><span class="pl pl-${p.key}"><img src="assets/img/pay/${p.key}.svg" alt="${p.label}"></span><b>${p.label}</b><small>${p.key === 'cash' ? 'Pay at counter' : p.key === 'bank' ? 'Bank transfer' : esc(p.type)}</small></button>`).join('')}</div>
     <div id="payBox"></div>

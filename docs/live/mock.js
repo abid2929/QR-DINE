@@ -56,7 +56,8 @@
         const items = (b.items || []).map(l => { const i = byId(l.id); return i && {id: i.id, name: i.name, qty: l.qty, price: i.price}; }).filter(Boolean);
         if (!items.length) return fail('Your cart is empty');
         const total = items.reduce((s, i) => s + i.qty * i.price, 0);
-        const o = {id: db.next++, t: Date.now(), created_at: stamp(new Date()), name: b.name, phone: b.phone, method: b.method, items, total, place: b.place || ''};
+        const pm = MENU.pay.find(x => x.key === b.method); const fee = pm && pm.fee > 0 ? Math.ceil(total * pm.fee / 100) : 0;
+        const o = {id: db.next++, t: Date.now(), created_at: stamp(new Date()), name: b.name, phone: b.phone, method: b.method, items, total: total + fee, place: b.place || ''};
         db.orders.push(o);
         const c = cust(b.phone); if (c) visit(c);
         save(); return ok({id: o.id, status: 'pay_check'});
@@ -89,7 +90,7 @@
       const q = new URLSearchParams(url.split('?')[1] || '');
       let b = {}; try { b = opt && opt.body ? JSON.parse(opt.body) : {}; } catch (e) {}
       const res = handle(q.get('a'), q, b);
-      return new Promise(r => setTimeout(() => r(new Response(JSON.stringify(res), {headers: {'Content-Type': 'application/json'}})), 180 + Math.random() * 250));
+      return new Promise(r => setTimeout(() => r(new Response(JSON.stringify(res), {headers: {'Content-Type': 'application/json'}})), q.get('a') === 'menu' ? 0 : 180 + Math.random() * 250));
     }
     return real(url, opt);
   };

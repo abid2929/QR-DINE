@@ -24,7 +24,7 @@ case 'menu':
     foreach ($items as &$i) { $i['id'] = (int)$i['id']; $i['cat_id'] = (int)$i['cat_id']; $i['price'] = (int)$i['price']; $i['popular'] = (int)$i['popular']; }
     $pay = [];
     foreach (['bkash' => 'bKash', 'nagad' => 'Nagad'] as $k => $label)
-        if (S($k . '_on') === '1') $pay[] = ['key' => $k, 'label' => $label, 'no' => S($k . '_no'), 'type' => S($k . '_type') ?: 'Personal', 'acname' => S($k . '_name', 'QR Dine (Demo)'), 'qr' => S($k . '_qr') ?: 'assets/img/pay/demo-qr-' . $k . '.webp'];
+        if (S($k . '_on') === '1') $pay[] = ['key' => $k, 'label' => $label, 'no' => S($k . '_no'), 'type' => S($k . '_type') ?: 'Personal', 'fee' => (float)str_replace(',', '.', (string)S($k . '_fee', '0')), 'acname' => S($k . '_name', 'QR Dine (Demo)'), 'qr' => S($k . '_qr') ?: 'assets/img/pay/demo-qr-' . $k . '.webp'];
     if (S('bank_on') === '1') $pay[] = ['key' => 'bank', 'label' => 'Bank', 'info' => S('bank_info'), 'acc' => S('bank_acc'), 'qr' => S('bank_qr')];
     if (S('cash_on', '1') === '1') $pay[] = ['key' => 'cash', 'label' => 'Cash'];
     json_out(['ok' => true, 'table' => ['id' => (int)$t['id'], 'name' => $t['zone'] === 'outside' ? 'Outside' : $t['name'], 'outside' => $t['zone'] === 'outside'], 'cats' => $cats, 'items' => $items, 'pay' => $pay,
@@ -147,12 +147,13 @@ case 'order':
             db()->prepare('UPDATE customers SET rewards_used=rewards_used+1 WHERE phone=?')->execute([$phone]);
         }
     }
+    $fee = pay_fee($method, $sub);
     $status = S('kitchen_before_verify') === '1' ? 'new' : 'pay_check';
     $oid = max(7501, (int)db()->query('SELECT COALESCE(MAX(id),0) FROM orders')->fetchColumn() + 1);
-    db()->prepare('INSERT INTO orders(id,table_id,device,name,phone,email,items,subtotal,total,pay_method,pay_sender,trxid,note,status,reward_used,created_at,updated_at,day,place,proof)
-        VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)')
+    db()->prepare('INSERT INTO orders(id,table_id,device,name,phone,email,items,subtotal,total,pay_method,pay_sender,trxid,note,status,reward_used,created_at,updated_at,day,place,proof,fee)
+        VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)')
         ->execute([$oid, $t['id'], substr((string)($in['device'] ?? ''), 0, 40), $name, $phone, $email, json_encode($lines, JSON_UNESCAPED_UNICODE),
-            $sub, $sub, $method, $sender, $trx, $note, $status, $reward, now(), now(), today(), $place, $proof]);
+            $sub, $sub + $fee, $method, $sender, $trx, $note, $status, $reward, now(), now(), today(), $place, $proof, $fee]);
     if ($email !== '') register_customer($phone, $name, $email);
     json_out(['ok' => true, 'id' => $oid, 'status' => $status]);
 
