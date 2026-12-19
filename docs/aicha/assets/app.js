@@ -68,8 +68,9 @@ async function init() {
   if (me.phone) $('#lPhone').value = me.phone;
   pollTable(); renderAv();
   if (me.phone && !me.at) { me.at = Date.now(); LS.set('me', me); }
-  if (!me.phone || !me.email) openRegister();
-  else if (Date.now() - me.at > LOGIN_DAYS * 864e5) openLogin();
+  // let the guest look at the menu first, then ask them to log in
+  if (!me.phone || !me.email) gateT = setTimeout(() => { if (!me.phone || !me.email) openRegister(); }, GATE_SEC * 1000);
+  else if (Date.now() - me.at > LOGIN_DAYS * 864e5) gateT = setTimeout(openLogin, GATE_SEC * 1000);
   else if (LS.get('seen', '') !== todayKey()) setTimeout(() => showWelcome(me.name, true), 500);
   else setTimeout(showPopup, 700);
   LS.set('seen', todayKey());
@@ -128,7 +129,7 @@ function setQty(id, q) {
   const cb = $('#cartBar'); cb.classList.remove('pop'); void cb.offsetWidth; cb.classList.add('pop');
 }
 document.addEventListener('click', e => {
-  const a = e.target.closest('[data-add]'); if (a) { setQty(+a.dataset.add, 1); return; }
+  const a = e.target.closest('[data-add]'); if (a) { if (needLogin()) return; setQty(+a.dataset.add, 1); return; }
   const d = e.target.closest('.qty [data-d]'); if (d) { const id = +d.closest('.qty').dataset.id; setQty(id, (cart[id] || 0) + +d.dataset.d); if ($('#cartList')) renderCart(); return; }
   const o = e.target.closest('[data-open]'); if (o) { openItem(+o.dataset.open); return; }
   const c = e.target.closest('.cats button, .circles button'); if (c) { $$('.cats button').forEach(b => b.classList.toggle('on', b.dataset.c === c.dataset.c)); document.getElementById('c' + c.dataset.c)?.scrollIntoView({behavior:'smooth'}); }
@@ -159,11 +160,6 @@ function openRegister() {
     <span class="reg-kick">✨ Join free · takes 10 seconds</span>
     <h2 class="reg-big">${M.loyal.on ? `Your <em>${M.loyal.days}th visit</em> is on us! 🍦` : `Welcome to ${esc(M.shop.name)}! 👋`}</h2>
     <p class="reg-bn">${M.loyal.on ? `Order ${M.loyal.days} days in a row and the next ice cream is free!` : 'Sign up once, then order in seconds.'}</p></div>
-    <ul class="reg-list">
-      ${M.loyal.on ? `<li><i>🎁</i><span><b>Free ${esc(M.loyal.reward.replace(/^Free\s+/i, ''))}</b> after ${M.loyal.days} days in a row</span></li>` : ''}
-      <li><i>💌</i><span><b>Friday surprise offers</b> straight to your Gmail</span></li>
-      <li><i>⚡</i><span><b>Order &amp; pay from your table</b>, no waiting in line</span></li>
-    </ul>
     <div class="field"><label>Your name</label><input id="gName" value="${esc(me.name)}" autocomplete="name" placeholder="e.g. Rahim"></div>
     <div class="field"><label>Mobile number</label><input id="gPhone" inputmode="numeric" maxlength="14" value="${esc(me.phone)}" autocomplete="tel" placeholder="01XXXXXXXXX"></div>
     <div class="field"><label>Gmail <small>(for offers and your rewards)</small></label><input id="gEmail" type="email" value="${esc(me.email)}" autocomplete="email" placeholder="yourname@gmail.com"></div>
@@ -183,6 +179,8 @@ function openRegister() {
 }
 
 /* ---------- beautiful welcome after login ---------- */
+const GATE_SEC = 4; let gateT = 0;
+const needLogin = () => { const out = !me.phone || !me.email || Date.now() - (me.at || 0) > LOGIN_DAYS * 864e5; if (out) { clearTimeout(gateT); (me.phone && me.email ? openLogin : openRegister)(); } return out; };
 function showWelcome(name, back) {
   const first = esc(String(name).split(' ')[0]);
   const conf = Array.from({length:26}, (_, n) => `<i style="--x:${(n * 37) % 100}%;--d:${(n % 7) * .12}s;--c:${['#e30613','#ffb800','#ff6b74','#1f9d61','#2a7de1','#ff8a3d'][n % 6]};--r:${n * 29}deg"></i>`).join('');
@@ -192,6 +190,11 @@ function showWelcome(name, back) {
     <h2 class="wel-h">${back ? 'Welcome back' : 'Welcome'}, <em>${first}</em>! ${back ? '🍦' : '🎉'}</h2>
     <p class="wel-bn">${back ? 'So happy to see you again 💛' : `Great to have you at ${esc(M.shop.name)}!`}</p>
     ${M.loyal.on ? (back ? `<div class="wel-card" id="wStreak"><b>Keep your streak going 🔥</b><span>Order today to add a stamp. Day ${M.loyal.days} = ${esc(M.loyal.reward)}.</span></div>` : `<div class="wel-card"><b>Your ${M.loyal.days}-day stamp card is ready 🍦</b><span>Order today to collect stamp 1. Day ${M.loyal.days} = ${esc(M.loyal.reward)}.</span></div>`) : ''}
+    ${back ? '' : `<ul class="reg-list wel-perks">
+      ${M.loyal.on ? `<li><i>🎁</i><span><b>Free ${esc(M.loyal.reward.replace(/^Free\s+/i, ''))}</b> after ${M.loyal.days} days in a row</span></li>` : ''}
+      <li><i>💌</i><span><b>Friday surprise offers</b> straight to your Gmail</span></li>
+      <li><i>⚡</i><span><b>Order &amp; pay from your table</b>, no waiting in line</span></li>
+    </ul>`}
     <button class="btn ac full" id="wGo">Start ordering →</button></div>`);
   $('#wGo').onclick = () => { sheet.close(); setTimeout(showPopup, 350); };
   if (back && M.loyal.on && me.phone) api('loyalty', null, '&phone=' + me.phone).then(r => {
