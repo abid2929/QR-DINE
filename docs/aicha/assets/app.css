@@ -743,3 +743,8 @@ body.gated .cartbar,body.gated #aiFab,body.gated .tabs{visibility:hidden}
 .mc-row svg{flex:none;width:16px;height:16px;fill:none;stroke:#c7b9bc;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .pcard.flash{animation:pflash 1.8s ease}
 @keyframes pflash{0%,60%{box-shadow:0 0 0 3px var(--ac),0 10px 30px -8px rgba(227,6,19,.5);transform:scale(1.02)}100%{box-shadow:none;transform:none}}
+
+/* popup: show the FULL photo (no crop) */
+.of-top,.of-top:has(.of-seal){height:auto;background:#f3efec}
+.of-top>img,.of-top:has(.of-seal)>img{width:100%;height:auto;max-height:44vh;object-fit:contain;transform:none;margin:0 auto}
+.of-top::after{background:linear-gradient(180deg,rgba(8,14,28,.28) 0,rgba(8,14,28,0) 26%)}
