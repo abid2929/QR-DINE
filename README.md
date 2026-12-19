@@ -2,7 +2,7 @@
 
 Customers scan the QR code (or tap the NFC tag) on their table and the menu opens on their phone. They order, **pay first** (bKash, Nagad, bank or cash at the counter), and the order goes to the kitchen screen only after staff confirm the payment. A 7-day stamp card, weekly emails and an AI menu assistant bring them back.
 
-**Preview page:** https://abid2929.github.io/qr-dine/ (screenshots only; the app itself needs PHP hosting)
+**Preview page:** https://abid2929.github.io/QR-DINE/ (screenshots only; the app itself needs PHP hosting)
 
 > **Demo brand:** "QR Dine Café" and every customer, number and order here is sample data. Food photos are from Unsplash.
 
