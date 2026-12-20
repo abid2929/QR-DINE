@@ -459,6 +459,7 @@ function openPay(opt) {
     $('#payAmt').textContent = tk(total);
     $('#payFee').innerHTML = `<div><span>Food & drinks</span><span>${tk(sub)}</span></div>` + (fee ? `<div><span>${p.label} charge <em>${p.fee}%</em></span><span>${tk(fee)}</span></div>` : `<div><span>Extra charge</span><span>None</span></div>`);
     $('#payTot').textContent = tk(total);
+    $('.p3-pf').textContent = fee ? `Includes ${p.label} charge ${tk(fee)}` : '';
     let h = '';
     if (p.key === 'cash') {
       h = `<div class="p3-sec"><i>2</i>Pay at the counter</div><div class="payinfo cash"><div class="pi-h"><b>💵 Pay cash at the counter</b></div>

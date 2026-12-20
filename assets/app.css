@@ -849,3 +849,28 @@ body.gated .cartbar,body.gated #aiFab,body.gated .tabs{visibility:hidden}
 @media (max-width:330px){.brand small{display:none}}
 @media (max-width:360px){.aifab,.aifab span{width:46px;height:46px;font-size:19px}}
 .toast{transform:translate(-50%,-200%);opacity:0;transition:transform .3s,opacity .3s}.toast.on{opacity:1}
+
+/* v1.9.3 · QR + number + Copy visible on first screen */
+.pay3 .p3-steps{display:none}
+.pay3 .p3-head{margin:0 0 10px}
+.pay3 .paysum.p3sum{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-radius:16px;margin-bottom:12px}
+.pay3 .paysum.p3sum::after{display:none}
+.pay3 .p3-amt small{font-size:9.5px}
+.pay3 .p3-amt b{font-size:26px}
+.pay3 .p3-rows,.pay3 .p3-tot{display:none}
+.pay3 .paysum .p3-pf{position:static;font-size:11px;white-space:normal;text-align:right;background:none;border:0;padding:0;opacity:.9;max-width:52%}
+.pay3 .p3-sec{margin:0 0 8px;font-size:12.5px}
+.pay3 .p3-sec i{width:19px;height:19px;font-size:10.5px;border-radius:6px}
+.pay3 .pm{margin-bottom:12px}
+.pay3 .pm button{height:60px;gap:4px}
+.p3card .p3-top{display:none}
+.p3card.qrbig .pi-main{padding:12px 14px 14px;gap:8px}
+.p3card.qrbig .pi-qr .payqr{max-width:190px}
+.p3card.qrbig .pi-acc>small:first-child,.p3card.qrbig .pi-acc>b{display:none}
+.p3card.qrbig .pi-acc{padding-top:0}
+.p3card.qrbig .pi-acc>small{font-size:9.5px}
+.p3card.qrbig .p3-no{margin:2px auto 8px;font-size:22px;padding:6px 14px}
+.p3card.qrbig .p3-btns a,.p3card.qrbig .p3-btns button{height:40px}
+@media (max-height:700px){.p3card.qrbig .pi-qr .payqr{max-width:150px}.pay3 .p3-head{margin-bottom:6px}}
+@media (max-height:700px){.p3card.qrbig .pi-qr .payqr{max-width:118px}.p3card.qrbig .pi-acc>small{display:none}.p3card.qrbig .p3-no{font-size:19px;margin:0 auto 6px;padding:4px 12px}.p3card.qrbig .p3-btns a,.p3card.qrbig .p3-btns button{height:34px}.pay3 .pm button{height:52px}.pay3 .pm{margin-bottom:8px}.pay3 .paysum.p3sum{padding:9px 14px;margin-bottom:8px}.pay3 .p3-amt b{font-size:22px}.p3card.qrbig .pi-main{padding:10px 12px;gap:6px}}
+@media (max-height:700px){.pay3 .pm button{height:56px}}
