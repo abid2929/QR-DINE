@@ -826,3 +826,25 @@ body.gated .cartbar,body.gated #aiFab,body.gated .tabs{visibility:hidden}
 .pay3 .p3-sec i{background:var(--ac)}
 .p3card.qrbig .pi-qr{background:none!important;box-shadow:none!important;padding:0!important;border-radius:0}
 .pf-tabs.two{grid-template-columns:1fr 1fr}
+
+/* v1.9.1 · cleaner phone header + small round Ask AI */
+.brand b{white-space:nowrap}
+.brand small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand>div{min-width:0}
+.tright{display:flex;align-items:center;gap:8px;flex:none}
+.hav{width:38px;height:38px}
+.aifab{width:52px;height:52px;padding:0;justify-content:center;gap:0;border-radius:50%;box-shadow:0 10px 24px -8px rgba(227,6,19,.55)}
+.aifab b{display:none}
+.aifab span{width:52px;height:52px;font-size:22px}
+.aifab::after{content:"AI";position:absolute;right:-2px;top:-4px;font-size:9.5px;font-weight:800;letter-spacing:.3px;color:var(--ac);background:#fff;border-radius:99px;padding:1px 5px;box-shadow:0 2px 6px rgba(0,0,0,.18)}
+@media (max-width:420px){
+  .top{padding:10px 12px}
+  .logo{width:38px;height:38px;border-radius:12px}
+  .brand{gap:8px}
+  .brand b{font-size:16px}
+  .brand small{font-size:9.5px;letter-spacing:1px}
+  .mchip{width:38px;height:38px;padding:0;justify-content:center;font-size:0;gap:0}
+  .mchip svg{width:18px;height:18px}
+}
+@media (max-width:330px){.brand small{display:none}}
+@media (max-width:360px){.aifab,.aifab span{width:46px;height:46px;font-size:19px}}
