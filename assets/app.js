@@ -60,11 +60,11 @@ async function init() {
   $('#wifiName').textContent = s.wifi_name; $('#wifiPass').textContent = s.wifi_pass;
   $('#cInfo').innerHTML = `${esc(s.name)}<br>📞 <a href="tel:${esc(s.phone)}">${esc(s.phone)}</a>`;
   document.title = s.name + ' · ' + (M.table.outside ? 'Outside' : M.table.name);
-  if (M.table.outside) $('#tDesc').textContent = 'You are sitting outside. Your orders show here. When you call staff, tell us where you are.';
+  if (M.table.outside) $('#tDesc').textContent = 'Outside seating';
   Object.keys(cart).forEach(id => { if (!byId(id)) delete cart[id]; });
   renderMenu(); renderLoyalBanner(); renderCartBar();
   $('#loyalCard').hidden = !M.loyal.on;
-  $('#loyalText').innerHTML = `Order ${M.loyal.days} days in a row and get a <b>${esc(M.loyal.reward)}</b>. Miss a day and it starts again.`;
+  $('#loyalText').innerHTML = `${M.loyal.days} days in a row = <b>${esc(M.loyal.reward)}</b>`;
   if (me.phone) $('#lPhone').value = me.phone;
   pollTable(); renderAv();
   if (me.phone && !me.at) { me.at = Date.now(); LS.set('me', me); }
@@ -80,7 +80,7 @@ const todayKey = () => new Date().toLocaleDateString('en-CA');
 const LOGIN_DAYS = 30;
 function openLogin() {
   sheet.open(`<div class="reg-h">${M.shop.logo ? `<img src="${esc(M.shop.logo)}" alt="">` : ''}
-    <h2>Welcome back${me.name ? ', ' + esc(me.name) : ''}! 👋</h2><p class="muted">Just type your mobile number <b>or</b> Gmail to continue.</p></div>
+    <h2>Welcome back${me.name ? ', ' + esc(me.name) : ''}! 👋</h2><p class="muted">Number or Gmail</p></div>
     <div class="field"><label>Mobile number or Gmail</label><input id="gId" autocomplete="username" placeholder="01XXXXXXXXX or you@gmail.com"></div>
     <button class="btn ac full" id="gGo">Continue →</button>
     <button class="btn ghost full" style="margin-top:8px" id="gNew">I'm new here</button>`, true);
@@ -109,7 +109,7 @@ const card = i => `<div class="pcard" data-i="${i.id}" data-name="${esc((i.name 
   <button class="pimg" data-open="${i.id}" aria-label="${esc(i.name)}"><img src="${esc(i.img)}" alt="" loading="lazy" width="300" height="300">${i.popular ? '<span class="badge">Best seller</span>' : ''}</button>
   <div class="pbody"><h3 data-open="${i.id}">${esc(i.name)}</h3><p>${esc(i.descr)}</p>
   <div class="pfoot"><span class="price">${tk(i.price)}</span><span class="ctl" data-ctl="${i.id}">${itemCtl(i)}</span></div></div></div>`;
-const CAT_TAG = {'ai-scream':'Soft serve cones', 'sund-ai':'Sundae cups with toppings', 'ai-frappe':'Icy blended frappes', 'milk tea & boba':'Milk tea with chewy pearls', 'fruit tea & lemonade':'Fresh, fruity and cool', 'ai-coffee':'Hot and iced coffee', 'toppings':'Make it extra', 'biryani & rice':'Rice favourites', 'curry':'Rich gravies', 'grill & fast food':'Burgers, wraps and kebabs', 'salads & bowls':'Light and fresh', 'desserts':'Something sweet', 'drinks':'Hot and cold drinks'};
+const CAT_TAG = {}, CAT_TAG_OLD = {'ai-scream':'Soft serve cones', 'sund-ai':'Sundae cups with toppings', 'ai-frappe':'Icy blended frappes', 'milk tea & boba':'Milk tea with chewy pearls', 'fruit tea & lemonade':'Fresh, fruity and cool', 'ai-coffee':'Hot and iced coffee', 'toppings':'Make it extra', 'biryani & rice':'Rice favourites', 'curry':'Rich gravies', 'grill & fast food':'Burgers, wraps and kebabs', 'salads & bowls':'Light and fresh', 'desserts':'Something sweet', 'drinks':'Hot and cold drinks'};
 function renderMenu() {
   const first = c => M.items.find(i => i.cat_id === +c.id);
   $('#circles').innerHTML = M.cats.filter(first).map(c => `<button data-c="${c.id}"><span><img src="${esc(first(c).img)}" alt="" loading="lazy"></span>${esc(c.name.replace(/\s*[\u0980-\u09FF].*$/, '') || c.name)}</button>`).join('');
@@ -183,7 +183,7 @@ function openChart() {
   const first = c => M.items.find(i => i.cat_id === +c.id);
   const cats = M.cats.filter(first), nm = c => c.name.replace(/\s*[\u0980-\u09FF].*$/, '') || c.name;
   sheet.open(`<div class="mc">
-    <div class="mc-head"><div><small>${esc(M.shop.name)} · ${M.table.outside ? 'Outside' : esc(M.table.name)}</small><h2>Our Menu</h2><p>${M.items.length} items · tap any item to see it</p></div><button class="mc-x" id="mcX" aria-label="Close">✕</button></div>
+    <div class="mc-head"><div><small>${esc(M.shop.name)} · ${M.table.outside ? 'Outside' : esc(M.table.name)}</small><h2>Our Menu</h2><p>${M.items.length} items</p></div><button class="mc-x" id="mcX" aria-label="Close">✕</button></div>
     <div class="mc-jump">${cats.map(c => `<button data-j="${c.id}">${esc(nm(c))}</button>`).join('')}</div>
     ${cats.map(c => { const its = M.items.filter(i => i.cat_id === +c.id);
       return `<section class="mc-cat" id="mc${c.id}"><button class="mc-ch" data-gc="${c.id}"><img src="${esc(its[0].img)}" alt="" loading="lazy"><b>${esc(nm(c))}</b><span>${its.length}</span><i>View all ›</i></button>
@@ -212,7 +212,7 @@ function openItem(id) {
   const grp = (k, title, list, hint) => `<div class="opt"><div class="opt-h"><b>${title}</b><small>${hint}</small></div><div class="chips2" data-o="${k}">${list.map(v => `<button data-v="${v}">${v}</button>`).join('')}</div></div>`;
   sheet.open(`<div class="detail2"><div class="d-img"><img src="${esc(i.img)}" alt="">${i.popular ? '<span class="badge">Best seller</span>' : ''}<button class="fav ${FAV.includes(i.id) ? 'on' : ''}" data-fav="${i.id}" aria-label="Save to favourites"><svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.8 4.5c2.1 0 3.6 1.2 5.2 3 1.6-1.8 3.1-3 5.2-3 3.8 0 5.9 3.9 4.4 7.3C19.5 16.4 12 21 12 21z"/></svg></button></div>
    <div class="d-b"><div class="d-tr"><h2>${esc(i.name)}</h2><span class="price big">${tk(i.price)}</span></div><p class="muted">${esc(i.descr)}</p>
-   ${dr ? grp('sugar', 'Sugar level', SUGAR, 'Pick one') + (isHot(i) ? '' : grp('ice', 'Ice', ICE, 'Pick one')) : ''}
+   ${dr ? grp('sugar', 'Sugar', SUGAR, '') + (isHot(i) ? '' : grp('ice', 'Ice', ICE, '')) : ''}
    <div class="d-foot"><span class="ctl" data-ctl="${i.id}">${itemCtl(i)}</span><button class="btn ac" id="dBack">${cart[i.id] ? 'Done' : 'Add to order'}</button></div></div></div>`);
   const mark = () => { const o = optOf(i); $$('.chips2').forEach(g => g.querySelectorAll('button').forEach(b => b.classList.toggle('on', o[g.dataset.o] === b.dataset.v))); };
   $$('.chips2 button').forEach(b => b.onclick = () => { OPTS[i.id] = {...optOf(i), [b.parentNode.dataset.o]:b.dataset.v}; LS.set('opts_' + T, OPTS); mark(); if ($('#cartList')) renderCart(); });
@@ -223,11 +223,11 @@ function openItem(id) {
 /* ---------- first visit ---------- */
 function openRegister() {
   sheet.open(`<div class="reg-h">${M.shop.logo ? `<img src="${esc(M.shop.logo)}" alt="">` : ''}
-    <h2 class="reg-big">${M.loyal.on ? `Your <em>${M.loyal.days}th visit</em> is on us! 🍦` : `Welcome to ${esc(M.shop.name)}! 👋`}</h2><p>Sign up once. We remember you on this phone.</p></div>
+    <h2 class="reg-big">${M.loyal.on ? `Your <em>${M.loyal.days}th visit</em> is on us! 🍦` : `Welcome to ${esc(M.shop.name)}! 👋`}</h2></div>
     <div class="field"><label>Your name</label><input id="gName" value="${esc(me.name)}" autocomplete="name" placeholder="e.g. Rahim"></div>
     <div class="field"><label>Mobile number</label><input id="gPhone" inputmode="numeric" maxlength="14" value="${esc(me.phone)}" autocomplete="tel" placeholder="01XXXXXXXXX"></div>
     <div class="field"><label>Gmail <small>(for offers and your rewards)</small></label><input id="gEmail" type="email" value="${esc(me.email)}" autocomplete="email" placeholder="yourname@gmail.com"></div>
-    <button class="btn ac full" id="gGo">Continue →</button><p class="reg-safe">🔒 Your number and Gmail stay with ${esc(M.shop.name)} only.</p>`, true);
+    <button class="btn ac full" id="gGo">Continue →</button>`, true);
   $('#gGo').onclick = async () => {
     const name = $('#gName').value.trim(), phone = $('#gPhone').value.replace(/\D/g, ''), email = $('#gEmail').value.trim();
     if (!name) return toast('Please enter your name', 1);
@@ -250,10 +250,10 @@ function showWelcome(name, back) {
   const conf = Array.from({length:26}, (_, n) => `<i style="--x:${(n * 37) % 100}%;--d:${(n % 7) * .12}s;--c:${['#e30613','#ffb800','#ff6b74','#1f9d61','#2a7de1','#ff8a3d'][n % 6]};--r:${n * 29}deg"></i>`).join('');
   sheet.open(`<div class="wel"><button class="wel-x" id="wX" aria-label="Close">✕</button><div class="conf">${conf}</div>
     ${M.shop.logo ? `<img class="wel-logo" src="${esc(M.shop.logo)}" alt="">` : ''}
-    <p class="wel-k">${back ? 'Thanks for coming again' : 'You are in!'}</p>
+    
     <h2 class="wel-h">${back ? 'Welcome back' : 'Welcome'}, <em>${first}</em>! ${back ? '🍦' : '🎉'}</h2>
-    <p class="wel-bn">${back ? 'So happy to see you again 💛' : `Great to have you at ${esc(M.shop.name)}!`}</p>
-    ${M.loyal.on ? (back ? `<div class="wel-card nice" id="wStreak"><b>Keep your streak going 🔥</b><span>Order today to add a stamp. Day ${M.loyal.days} = ${esc(M.loyal.reward)}.</span></div>` : `<div class="wel-card nice"><div class="wc-top"><span class="wc-ic">🎁</span><div><b>Your stamp card is ready</b><span>Order today for stamp 1</span></div></div>
+    
+    ${M.loyal.on ? (back ? `<div class="wel-card nice" id="wStreak"><b>Keep your streak going 🔥</b><span>Day ${M.loyal.days} = ${esc(M.loyal.reward)}</span></div>` : `<div class="wel-card nice"><div class="wc-top"><span class="wc-ic">🎁</span><div><b>Your stamp card</b></div></div>
       <div class="wc-dots">${Array.from({length:M.loyal.days}, (_, n) => n === M.loyal.days - 1 ? '<i class="g">🍦</i>' : `<i class="${n ? '' : 'now'}">${n + 1}</i>`).join('')}</div>
       <p class="wc-foot">Day ${M.loyal.days} = <b>${esc(M.loyal.reward)}</b></p></div>`) : ''}
     <button class="btn ac full" id="wGo">Start ordering →</button></div>`);
@@ -348,7 +348,7 @@ function showPopup() {
         <span class="of-kick">❄ ${esc(p.kick || 'Special offer')}</span><button class="of-x" aria-label="Close">✕</button>
         ${pct ? `<div class="of-seal"><b>${esc(pct)}</b><span>OFF</span></div>` : ''}</div>
       <div class="of-body"><h2>${title}</h2><p>${esc(p.text || '')}</p>
-        <div class="of-meta"><span>${until || 'Limited time offer'}</span><span>Show at counter or order here</span></div>
+        ${until ? `<div class="of-meta"><span>${until}</span></div>` : ''}
         <button class="btn ac full of-go">${esc(p.btn || 'Order now')} <span>→</span></button>
         <button class="of-later">Maybe later</button></div></div>`;
   document.body.appendChild(o); requestAnimationFrame(() => o.classList.add('on'));
@@ -379,7 +379,7 @@ function openCart() {
     <div class="who"><span>👤 ${esc(me.name || '')} · ${esc(me.phone || '')}</span><button id="editMe">Edit</button></div>
     <div id="cLoyal"></div>
     ${M.table.outside ? `<div class="field"><label>📍 Where are you sitting outside?</label><input id="cPlace" value="${esc(LS.get('place', ''))}" placeholder="e.g. left of the gate, under the red umbrella"></div>` : ''}
-    <div class="field"><label>Note <small>(optional: less sugar, no ice…)</small></label><input id="cNote"></div>
+    <div class="field"><label>Note <small>(optional)</small></label><input id="cNote"></div>
     <button class="btn ac full" id="toPay">Checkout · Pay first</button>`);
   renderCart();
   $('#editMe').onclick = openRegister;
@@ -405,7 +405,7 @@ async function checkLoyal(phone) {
   let h = '';
   if (L.rewards > 0) h += `<label class="gift"><input type="checkbox" id="useGift" checked><span>🎁 You have a reward: <b>${esc(L.reward)}</b>. Add it free to this order.</span></label>`;
   const next = L.visited_today ? L.streak : L.streak + 1;
-  h += `<div class="lstat">${L.visited_today ? `Today is already counted.` : `This order makes <b>day ${next}</b> in a row.`} ${L.days} days = ${esc(L.reward)} 🍦</div>`;
+  h += `<div class="lstat">Stamp <b>${L.visited_today ? L.streak : next}/${L.days}</b> · ${esc(L.reward)} 🍦</div>`;
   $('#cLoyal').innerHTML = h;
 }
 
@@ -415,8 +415,8 @@ function proofBox(k) {
   proofImg = '';
   if (k !== 'bank' && proofMode === 'last4') proofMode = 'trx';
   const last = k === 'bank' ? 'Last 4 digits of your account' : 'Last 4 digits of the number you paid from';
-  return `<div class="p3-sec"><i>3</i>Confirm your payment</div><div class="proof"><div class="pf-h"><b>How do you want to confirm?</b><span>Pick any one</span></div>
-    ${k === 'bank' ? '' : `<label class="pf-from"><span><small>Paid from number</small><em>Your login number · change it if you paid from another</em></span><input id="pFrom" inputmode="tel" maxlength="14" value="${esc(me.phone || '')}"></label>`}
+  return `<div class="p3-sec"><i>3</i>Confirm</div><div class="proof">
+    ${k === 'bank' ? '' : `<label class="pf-from"><span><small>Paid from</small></span><input id="pFrom" inputmode="tel" maxlength="14" value="${esc(me.phone || '')}"></label>`}
     <div class="pf-tabs ${k === 'bank' ? '' : 'two'}"><button data-pm="trx" class="${proofMode === 'trx' ? 'on' : ''}"><i>#</i>${k === 'bank' ? 'Reference' : 'TrxID'}</button><button data-pm="shot" class="${proofMode === 'shot' ? 'on' : ''}"><i>📷</i>Screenshot</button>${k === 'bank' ? `<button data-pm="last4" class="${proofMode === 'last4' ? 'on' : ''}"><i>🔢</i>Last 4 digits</button>` : ''}</div>
     <div class="pf-b" data-b="trx"><input id="pTrx" autocapitalize="characters" placeholder="${k === 'bank' ? 'e.g. FT2412XXXX' : 'e.g. BHK7XXXXXX (from your SMS)'}"></div>
     <div class="pf-b" data-b="shot"><label class="pf-up" id="pfUp"><input type="file" id="pShot" accept="image/*" hidden><span class="pf-ph"><i>📷</i><b>Upload payment screenshot</b><small>Tap to choose from your gallery</small></span></label></div>
@@ -451,7 +451,7 @@ const PM = {bkash:{c:'#e2136e', i:'b'}, nagad:{c:'#f6921e', i:'N'}, bank:{c:'#2a
 const feeOf = (p, amt) => p && p.fee > 0 ? Math.ceil(amt * p.fee / 100) : 0;
 function openPay(opt) {
   const sub = cartTotal(), pm = M.pay; let total = sub;
-  if (!pm.length) return toast('No payment method is on. Please call staff.', 1);
+  if (!pm.length) return toast('Please call staff', 1);
   let method = LS.get('method', pm[0].key); if (!pm.find(p => p.key === method)) method = pm[0].key;
   const draw = () => {
     const p = pm.find(x => x.key === method);
@@ -476,12 +476,11 @@ function openPay(opt) {
       <div class="payinfo pro p3card qrbig" style="--pc:${PM[p.key].c}">
         <div class="p3-top"><img class="pi-logo" src="assets/img/pay/${p.key}.svg" alt="${p.label}"><span class="ptype">${esc(p.type)} account</span></div>
         <div class="pi-main">
-          ${p.qr ? `<button class="pi-qr" type="button" aria-label="Enlarge QR"><img class="payqr" src="${esc(p.qr)}" alt="${p.label} QR"><small>Scan this QR with your ${p.label} app</small></button>` : ''}
+          ${p.qr ? `<button class="pi-qr" type="button" aria-label="Enlarge QR"><img class="payqr" src="${esc(p.qr)}" alt="${p.label} QR"></button>` : ''}
           <div class="pi-acc"><small>Account name</small><b>${esc(p.acname || p.label)}</b>
             <small>${p.label} number</small><div class="p3-no">${esc(p.no)}</div>
             <div class="p3-btns"><a class="p3-call" href="tel:${esc(p.no)}"><svg viewBox="0 0 24 24"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg>Call</a><button class="p3-copy" data-copy="${esc(p.no)}"><svg viewBox="0 0 24 24"><path d="M16 1H4a2 2 0 0 0-2 2v14h2V3h12zm3 4H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2zm0 16H8V7h11z"/></svg>Copy</button></div></div>
         </div>
-        <ol class="p3-how"><li><b>Open ${p.label}</b><span>${act}</span></li><li><b>Send ${tk(total)}</b><span>to this number</span></li><li><b>Confirm</b><span>below</span></li></ol>
       </div>
         ${proofBox(p.key)}`;
     }
@@ -497,10 +496,10 @@ function openPay(opt) {
     <div class="p3-steps"><span class="done"><i>✓</i>Cart</span><b></b><span class="on"><i>2</i>Pay</span><b></b><span><i>3</i>Done</span></div>
     <div class="paysum p3sum"><div class="p3-amt"><small>Total to pay</small><b class="amount" id="payAmt">${tk(total)}</b></div><span class="p3-pf">🔒 Pay first</span>
       <div class="p3-rows" id="payFee"></div><div class="p3-tot"><span>Total</span><span id="payTot"></span></div></div>
-    <div class="p3-sec"><i>1</i>Choose how to pay</div>
+    <div class="p3-sec"><i>1</i>Pay with</div>
     <div class="pm">${pm.map(p => `<button data-m="${p.key}" style="--pc:${PM[p.key].c}"><span class="pl pl-${p.key}"><img src="assets/img/pay/${p.key}.svg" alt="${p.label}"></span><b>${p.label}</b><small>${p.key === 'cash' ? 'Pay at counter' : p.key === 'bank' ? 'Bank transfer' : esc(p.type)}</small></button>`).join('')}</div>
     <div id="payBox"></div>
-    <div class="p3-foot"><button class="btn ac full" id="place">Confirm</button><small>🔒 Your order goes to the kitchen after payment is checked</small></div></div>`);
+    <div class="p3-foot"><button class="btn ac full" id="place">Confirm</button></div></div>`);
   draw();
   $$('.pm button').forEach(b => b.onclick = () => { method = b.dataset.m; LS.set('method', method); draw(); });
   $('#back').onclick = openCart;
@@ -532,11 +531,11 @@ function watch(id, status, cash) {
     const s = o?.status || status;
     const icon = s === 'pay_check' ? '<span class="spin"></span>' : s === 'rejected' ? '⚠️' : s === 'ready' || s === 'served' ? '✅' : '🍦';
     sheet.open(`<div class="big-ok ${s !== 'pay_check' ? 'done' : ''}"><div class="ic">${icon}</div><h2>Order #${id}</h2>
-      <p>${s === 'pay_check' ? (cash ? 'Please pay at the counter. Your order starts as soon as staff confirm.' : 'We are checking your payment. This usually takes 1–2 minutes. Keep this page open.')
+      <p>${s === 'pay_check' ? (cash ? 'Please pay at the counter.' : 'Checking your payment…')
         : s === 'rejected' ? 'Payment not found: ' + esc(o?.reject_reason || 'please talk to our staff')
         : 'Payment received! ' + ST[s] + '.'}</p></div>
       <div class="track">${[1,2,3,4].map(n => `<i class="${(STEP[s] || 0) >= n + (s === 'pay_check' ? 1 : 0) ? 'on' : ''}"></i>`).join('')}</div>
-      <p class="muted" style="text-align:center;margin:10px 0 16px">${ST[s] || ''}</p>
+      <div style="height:14px"></div>
       <button class="btn full" id="wDone">OK</button>
       <button class="btn ghost full" style="margin-top:8px" id="wGame">Play a game while you wait 🎮</button>`);
     $('#wDone').onclick = () => { sheet.close(); go('table'); };
@@ -609,14 +608,14 @@ const paintStars = () => $$('#stars button').forEach(b => b.classList.toggle('on
 $$('#stars button').forEach(b => b.onclick = () => { rating = +b.dataset.r; paintStars(); }); paintStars();
 $('#rSend').onclick = async () => {
   const r = await api('review', {rating, name:$('#rName').value || me.name, text:$('#rText').value});
-  if (r.ok) { $('#rText').value = ''; toast('Thank you for your review!'); }
+  if (r.ok) { $('#rText').value = ''; toast('Thank you!'); }
 };
 
 /* ---------- AI chat ---------- */
 let chatLog = LS.get('chat_' + T, []);
 const bubble = m => `<div class="bub ${m.role === 'ai' ? 'a' : 'u'}">${esc(m.text)}${m.items && m.items.length ? `<div class="sug">${m.items.map(id => byId(id)).filter(Boolean).map(i => `<div class="s"><img src="${esc(i.img)}" alt=""><div>${esc(i.name)}<small>${tk(i.price)}</small></div><span class="ctl" data-ctl="${i.id}">${itemCtl(i)}</span></div>`).join('')}</div>` : ''}</div>`;
 function openChat() {
-  const hello = {role:'ai', text:`Hi${me.name ? ' ' + me.name : ''}! I'm the ${M.shop.name} assistant. Tell me your budget or what you like (biryani, burgers, desserts, drinks) and I'll pick something for you.`};
+  const hello = {role:'ai', text:`Hi${me.name ? ' ' + me.name : ''}! What would you like today?`};
   sheet.open(`<h2>✨ Ask AI</h2><div class="chat" id="chat"></div>
     <div class="chips">${['Something under ৳250', 'What is most popular?', 'Something spicy', 'Suggest for 2 people', 'Something hot'].map(c => `<button>${c}</button>`).join('')}</div>
     <form class="ask" id="askF"><input id="askI" placeholder="Ask me anything…" autocomplete="off"><button aria-label="Send">➤</button></form>`);

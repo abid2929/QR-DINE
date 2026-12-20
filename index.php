@@ -57,8 +57,8 @@ $logo = is_file(__DIR__ . '/assets/img/logo.webp') ? 'assets/img/logo.webp' : S(
     <div class="circles" id="circles"></div>
     <nav class="cats" id="cats"></nav>
 
-    <div id="againWrap" hidden></div><div id="favWrap" hidden><div class="sec-h"><h2>Your favourites</h2><span>Saved with ♥</span></div><div class="pop" id="favRow"></div></div>
-    <div id="popWrap"><div class="sec-h"><h2>Best sellers</h2><span>Everyone's favourites</span></div><div class="pop" id="pop"></div></div>
+    <div id="againWrap" hidden></div><div id="favWrap" hidden><div class="sec-h"><h2>Your favourites</h2></div><div class="pop" id="favRow"></div></div>
+    <div id="popWrap"><div class="sec-h"><h2>Best sellers</h2></div><div class="pop" id="pop"></div></div>
     <div id="menuList"></div>
     <div class="empty" id="noRes" hidden><i>🔍</i>Nothing found. Try another word.</div>
     <div class="pad"><?= credit_html() ?></div>
@@ -69,7 +69,7 @@ $logo = is_file(__DIR__ . '/assets/img/logo.webp') ? 'assets/img/logo.webp' : S(
   <section class="view" id="v-table">
     <div class="pad">
       <h2 class="ttl">My order <span id="tName"></span></h2>
-      <p class="muted" id="tDesc">Everyone at this table can see the orders here. Friends can scan the same code and add to it from their own phone.</p>
+      <p class="muted" id="tDesc">Orders from this table.</p>
       <div class="svc">
         <button data-call="waiter"><i>🙋</i>Call staff</button>
         <button data-call="water"><i>💧</i>Water</button>
@@ -85,7 +85,7 @@ $logo = is_file(__DIR__ . '/assets/img/logo.webp') ? 'assets/img/logo.webp' : S(
   <section class="view" id="v-games">
     <div class="pad">
       <h2 class="ttl">Play while you wait</h2>
-      <p class="muted">Beat other tables on today's leaderboard.</p>
+      
       <div class="gtabs"><button class="on" data-g="memory">🧠 Memory</button><button data-g="quiz">❓ Quiz</button></div>
       <div id="game"></div>
       <h3 class="sub">🏆 Today's leaderboard</h3>
