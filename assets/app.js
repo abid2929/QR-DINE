@@ -421,10 +421,11 @@ function renderCartBar() {
 $('#cartBar').onclick = () => openCart();
 
 let L = null;
+const SHOW_WHO = false; // owner: hide name/number row in cart (set true to bring back)
 function openCart() {
   sheet.open(`<h2>Your order</h2><div class="steps"><i class="on"></i><i></i><i></i></div>
     <div id="cartList"></div>
-    ${me.phone ? `<div class="who"><span>${esc(me.name || '')} · ${esc(me.phone || '')}</span><button id="editMe">Edit</button></div>` : ''}
+    ${me.phone && SHOW_WHO ? `<div class="who"><span>${esc(me.name || '')} · ${esc(me.phone || '')}</span><button id="editMe">Edit</button></div>` : ''}
     <div id="cLoyal"></div>
     ${M.table.outside ? `<div class="field"><label>Where are you sitting?</label><input id="cPlace" value="${esc(LS.get('place', ''))}" placeholder="e.g. left of the gate, under the red umbrella"></div>` : ''}
     <button class="btn ac full" id="toPay">Go to payment</button>`);
