@@ -1410,3 +1410,4 @@ body.hd5 #hAv,body.hd5 #menuBtn,body.hd5 #hBag,body.hd5 #aiFab{display:none!impo
 @media (prefers-reduced-motion:reduce){.hd5 .peek img{animation:none}}
 body.catmode .peek{display:none}
 @media (max-width:360px){.hd5 .h5top .h5hi{font-size:27px!important}}
+.hd5 .h5top,.hd5 #v-menu{overflow:visible!important}.hd5 .peek{top:8px!important}

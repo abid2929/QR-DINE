@@ -678,7 +678,7 @@ let chatLog = LS.get('chat_' + T, []);
 const bubble = m => `<div class="bub ${m.role === 'ai' ? 'a' : 'u'}">${esc(m.text)}${m.items && m.items.length ? `<div class="sug">${m.items.map(id => byId(id)).filter(Boolean).map(i => `<div class="s"><img src="${esc(i.img)}" alt=""><div>${esc(i.name)}<small>${tk(i.price)}</small></div><span class="ctl" data-ctl="${i.id}">${itemCtl(i)}</span></div>`).join('')}</div>` : ''}</div>`;
 function openChat() {
   const hello = {role:'ai', text:`Hi${me.name ? ' ' + me.name : ''}! What would you like today?`};
-  sheet.open(`<h2><img class="ai-peng" src="assets/img/penguin.webp" alt="">Ask AI</h2><div class="chat" id="chat"></div>
+  sheet.open(`<h2><img class="ai-peng" src="assets/img/penguin.webp?v=2" alt="">Ask AI</h2><div class="chat" id="chat"></div>
     <div class="chips">${['Something under ৳250', 'What is most popular?', 'Something with boba', 'Suggest for 2 people', 'Something hot'].map(c => `<button>${c}</button>`).join('')}</div>
     <form class="ask" id="askF"><input id="askI" placeholder="Ask me anything…" autocomplete="off"><button aria-label="Send">➤</button></form>`);
   const box = $('#chat');
@@ -767,7 +767,7 @@ function quiz() {
   let P = 0, pages = [], busy = false, root = null;
   const tkB = n => '৳' + n;
   const cover = () => `<div class="bk-page bk-cover"><div class="bk-cv-in">
-      <img class="bk-cv-peng" src="assets/img/penguin.webp" alt="">
+      <img class="bk-cv-peng" src="assets/img/penguin.webp?v=2" alt="">
       <img class="bk-cv-logo" src="${esc((M.shop && M.shop.logo) || 'assets/img/logo.webp')}" alt="">
       <h2>${esc(M.shop.name)}</h2><p>${esc(M.shop.tagline || '')}</p><span class="bk-cv-hint">Menu</span></div></div>`;
   const page = (c, n) => {
@@ -882,7 +882,7 @@ init();
   new MutationObserver(sync).observe(cb, {attributes: true, childList: true, subtree: true, characterData: true}); sync();
   if (top && ai) {
     const p = document.createElement('button'); p.type = 'button'; p.className = 'peek'; p.setAttribute('aria-label', 'Ask AI');
-    p.innerHTML = '<img src="assets/img/penguin.webp" alt=""><b>Ask AI</b>'; top.append(p);
+    p.innerHTML = '<img src="assets/img/penguin.webp?v=2" alt=""><b>Ask AI</b>'; top.append(p);
     p.onclick = () => ai.click();
     const ps = () => { p.hidden = ai.hidden; }; new MutationObserver(ps).observe(ai, {attributes: true}); ps();
   }
