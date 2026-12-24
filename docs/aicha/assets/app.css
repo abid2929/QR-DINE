@@ -1424,3 +1424,19 @@ body.catmode .peek{display:none}
 .mpdf svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 body.catmode .mpdf-w{display:none}
 .ferr{display:block;margin-top:6px;font-size:12px;color:#ff7a80;line-height:1.35}.ferr .ffix{background:none;border:0;padding:0;color:#fff;font:inherit;font-weight:700;text-decoration:underline;cursor:pointer}.field input.bad{border-color:#ff4d57!important;box-shadow:0 0 0 3px rgba(255,77,87,.15)!important}
+/* one-step proof under the method buttons */
+.pay3.rcpt .r5p{margin:12px 0 0}
+.r5p-row{display:flex;gap:8px}
+.r5p-row input{flex:1;min-width:0;height:48px;border-radius:999px;border:1.5px solid rgba(255,255,255,.1);background:#221819;color:#fff;padding:0 18px;font:600 14px Manrope,sans-serif;letter-spacing:.3px;outline:none}
+.r5p-row input::placeholder{color:rgba(255,255,255,.4);font-weight:500;letter-spacing:0}
+.r5p-row input:focus{border-color:rgba(255,255,255,.3)}
+.r5p-row input.bad{border-color:#ff4d57}
+.r5p-shot{flex:none;display:inline-flex;align-items:center;gap:7px;height:48px;padding:0 16px;border-radius:999px;border:1.5px solid rgba(255,255,255,.1);background:#221819;color:#fff;font:600 13px Manrope,sans-serif;cursor:pointer;position:relative}
+.r5p-shot svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linejoin:round}
+.r5p-shot img{width:30px;height:30px;border-radius:8px;object-fit:cover;margin-left:-8px}
+.r5p-shot.done{border-color:#1f9d61;background:rgba(31,157,97,.14)}.r5p-shot.done svg{display:none}
+.r5p-msg{display:block;margin:6px 4px 0;font-size:12px;color:#ff7a80}
+.r5p-msg:empty{display:none}
+.pay3.rcpt .p3-proofwrap .p3-sec{display:none}
+@media (max-width:340px){.r5p-shot span{display:none}.r5p-shot{padding:0 14px}}
+.pay3.rcpt .p3-proofwrap.r5p{display:block!important}

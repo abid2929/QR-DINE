@@ -484,21 +484,17 @@ async function checkLoyal(phone) {
 let proofMode = 'trx', proofImg = '';
 function proofBox(k) {
   proofImg = '';
-  if (k !== 'bank' && proofMode === 'last4') proofMode = 'trx';
-  const last = k === 'bank' ? 'Last 4 digits of your account' : 'Last 4 digits of the number you paid from';
-  return `<div class="p3-proofwrap"><div class="p3-sec"><i>2</i>Confirm your payment</div><div class="proof">
-    <div class="pf-tabs ${k === 'bank' ? '' : 'two'}"><button data-pm="trx" class="${proofMode === 'trx' ? 'on' : ''}"><i>#</i>${k === 'bank' ? 'Reference' : 'TrxID'}</button><button data-pm="shot" class="${proofMode === 'shot' ? 'on' : ''}"><i class="ic"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></i>Screenshot</button>${k === 'bank' ? `<button data-pm="last4" class="${proofMode === 'last4' ? 'on' : ''}"><i>🔢</i>Last 4 digits</button>` : ''}</div>
-    <div class="pf-b" data-b="trx"><input id="pTrx" autocapitalize="characters" placeholder="${k === 'bank' ? 'e.g. FT2412XXXX' : 'e.g. BHK7XXXXXX (from your SMS)'}"></div>
-    <div class="pf-b" data-b="shot"><label class="pf-up" id="pfUp"><input type="file" id="pShot" accept="image/*" hidden><span class="pf-ph"><i class="ic"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></i><b>Add screenshot</b></span></label></div>
-    <div class="pf-b" data-b="last4"><input id="pLast4" inputmode="numeric" maxlength="4" placeholder="${last}" class="l4"></div></div></div>`;
+  return `<div class="p3-proofwrap r5p"><div class="r5p-row">
+    <input id="pTrx" autocapitalize="characters" autocomplete="off" placeholder="${k === 'bank' ? 'Reference no.' : 'Transaction ID (TrxID)'}">
+    <label class="r5p-shot" id="pfUp"><input type="file" id="pShot" accept="image/*" hidden><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span>Screenshot</span></label>
+  </div><small class="r5p-msg" id="pfMsg"></small></div>`;
 }
 function wireProof() {
-  const show = () => { $$('.pf-tabs button').forEach(b => b.classList.toggle('on', b.dataset.pm === proofMode)); $$('.pf-b').forEach(b => b.hidden = b.dataset.b !== proofMode); };
-  $$('.pf-tabs button').forEach(b => b.onclick = () => { proofMode = b.dataset.pm; show(); });
-  show();
+  const msg = $('#pfMsg'), trx = $('#pTrx'); if (!trx) return;
+  trx.oninput = () => { msg.textContent = ''; trx.classList.remove('bad'); };
   $('#pShot').onchange = async e => {
     const f = e.target.files[0]; if (!f) return;
-    try { proofImg = await shrinkShot(f); $('#pfUp').innerHTML = `<img src="${proofImg}" alt=""><span class="pf-ok">✓ Screenshot added · tap to change</span>`; $('#pfUp').prepend(e.target); }
+    try { proofImg = await shrinkShot(f); const l = $('#pfUp'); l.classList.add('done'); l.querySelector('span').textContent = 'Added'; let im = l.querySelector('img'); if (!im) { im = document.createElement('img'); l.prepend(im); } im.src = proofImg; msg.textContent = ''; trx.classList.remove('bad'); }
     catch (x) { toast('Could not read this image', 1); }
   };
 }
@@ -528,7 +524,7 @@ function openPay(opt) {
     stage = st; const box = $('.pay3'); if (!box) return;
     const p = pm.find(x => x.key === method);
     box.classList.toggle('st-proof', st === 'proof' && p.key !== 'cash');
-    $('#place').textContent = p.key === 'cash' ? 'Place order' : st === 'proof' ? 'Confirm payment' : `I've sent ${tk(total)}`;
+    $('#place').textContent = p.key === 'cash' ? 'Place order' : `I've sent ${tk(total)}`;
     $('#sheet').scrollTop = 0;
     if (st === 'proof') setTimeout(() => { const i = proofMode === 'trx' ? $('#pTrx') : null; if (i) i.focus(); }, 250);
   };
@@ -570,6 +566,7 @@ function openPay(opt) {
     $('#payBox').innerHTML = h;
     $$('.payqr').forEach(q => q.onclick = () => q.classList.toggle('big'));
     
+    { $$('.p3-proofwrap').forEach(x => { if (!x.closest('#payBox')) x.remove(); }); const pw = $('#payBox .p3-proofwrap'), pmb = $('.pm'); if (pw && pmb && $('.pay3.rcpt')) pmb.after(pw); }
     if (p.key !== 'cash') wireProof();
     setStage('send');
     $$('.pm button').forEach(b => b.classList.toggle('on', b.dataset.m === method));
@@ -588,13 +585,11 @@ function openPay(opt) {
   $$('.pm button').forEach(b => b.onclick = () => { method = b.dataset.m; LS.set('method', method); draw(); });
   $('#back').onclick = () => stage === 'proof' ? setStage('send') : openCart();
   $('#place').onclick = async () => {
-    if (method !== 'cash' && stage === 'send') return setStage('proof');
-    const trx = proofMode === 'trx' ? ($('#pTrx')?.value.trim() || '') : '', last4 = proofMode === 'last4' ? ($('#pLast4')?.value.replace(/\D/g, '') || '') : '';
-    const proof = proofMode === 'shot' ? proofImg : '';
+    let trx = method === 'cash' ? '' : ($('#pTrx')?.value.trim() || ''); const last4 = '', proof = method === 'cash' ? '' : proofImg;
     if (method !== 'cash') {
-      if (proofMode === 'trx' && trx.replace(/[^A-Za-z0-9]/g, '').length < 6) return toast('Enter the TrxID from your SMS', 1);
-      if (proofMode === 'shot' && !proof) return toast('Add a screenshot of your payment', 1);
-      if (proofMode === 'last4' && last4.length !== 4) return toast('Enter the last 4 digits', 1);
+      const ok = trx.replace(/[^A-Za-z0-9]/g, '').length >= 6;
+      if (!ok && !proof) { const m = $('#pfMsg'); if (m) m.textContent = trx ? 'Check the TrxID, or add a screenshot' : 'Enter the TrxID or add a screenshot'; $('#pTrx')?.classList.add('bad'); $('#pTrx')?.scrollIntoView({block: 'center', behavior: 'smooth'}); return; }
+      if (!ok) trx = '';
     }
     const sender = '';
     const btn = $('#place'); btn.disabled = true; btn.textContent = 'Sending…'; btn.classList.add('busy');
