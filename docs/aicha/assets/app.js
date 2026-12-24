@@ -781,7 +781,9 @@ function quiz() {
   };
   const html = i => page(pages[i], i + 1); // owner: no cover page, the book opens on the first page
   const dots = () => root.querySelector('.bk-dots').innerHTML = pages.map((_, i) => `<i class="${i === P ? 'on' : ''}"></i>`).join('');
-  const nav = () => { root.querySelector('.bk-prev').disabled = P === 0; root.querySelector('.bk-next').disabled = P === pages.length - 1; dots(); };
+  const nav = () => { root.querySelector('.bk-prev').disabled = P === 0; root.querySelector('.bk-next').disabled = P === pages.length - 1; dots();
+    root.querySelectorAll('.bk-tabs button').forEach((b, i) => { b.classList.toggle('on', i === P); if (i === P) b.scrollIntoView({inline: 'center', block: 'nearest', behavior: 'smooth'}); }); };
+  const jump = to => { if (busy || to === P) return; const st = root.querySelector('.bk-stage'); st.innerHTML = html(to); const pg = st.firstElementChild; P = to; nav(); if (!RM) { pg.classList.add('bk-in'); setTimeout(() => pg.classList.remove('bk-in'), 400); } };
   const turn = dir => {
     const to = P + dir; if (busy || to < 0 || to >= pages.length) return;
     const st = root.querySelector('.bk-stage'), cur = st.querySelector('.bk-page');
@@ -799,19 +801,20 @@ function quiz() {
       setTimeout(() => { cur.remove(); tEl.classList.remove('bk-flip'); P = to; nav(); busy = false; }, 620);
     }
   };
-  window.openBook = () => {
+  window.openBook = start => {
     if (!M || !M.ok) return;
     pages = M.cats.filter(c => M.items.some(x => x.cat_id === c.id));
-    P = 0;
+    P = Math.max(0, pages.findIndex(c => c.id === start));
     root = document.createElement('div'); root.className = 'bk'; root.id = 'book';
-    root.innerHTML = `<div class="bk-bar"><button class="bk-x" aria-label="Close">✕</button></div>
-      <div class="bk-stage">${html(0)}</div>
+    root.innerHTML = `<div class="bk-bar"><div class="bk-tabs">${pages.map((c, i) => `<button data-pg="${i}">${esc(c.name)}</button>`).join('')}</div><button class="bk-x" aria-label="Close">✕</button></div>
+      <div class="bk-stage">${html(P)}</div>
       <div class="bk-nav"><button class="bk-prev" aria-label="Previous page"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div class="bk-dots"></div><button class="bk-next" aria-label="Next page"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>`;
     document.body.append(root); document.body.classList.add('bk-open');
     requestAnimationFrame(() => root.classList.add('on'));
     nav();
     const close = () => { root.classList.remove('on'); document.body.classList.remove('bk-open'); setTimeout(() => root.remove(), 300); };
     root.querySelector('.bk-x').onclick = close;
+    root.querySelector('.bk-tabs').onclick = e => { const b = e.target.closest('[data-pg]'); if (b) jump(+b.dataset.pg); };
     root.querySelector('.bk-prev').onclick = () => turn(-1);
     root.querySelector('.bk-next').onclick = () => turn(1);
     root.querySelector('.bk-stage').addEventListener('click', e => {
@@ -827,6 +830,26 @@ function quiz() {
   const USE_BOOK = true; // owner OK'd the inside page (no cover)
   const mb = document.getElementById('menuBtn'); if (mb && USE_BOOK) mb.onclick = () => window.openBook();
 })();
+
+/* v1.9.9: "Menu PDF" at the bottom of the home page: printable menu built from the live menu (Save as PDF) */
+window.openMenuPdf = () => {
+  if (!M || !M.ok) return;
+  const cats = M.cats.filter(c => M.items.some(x => x.cat_id === c.id)), base = location.href.replace(/[^/]*([?#].*)?$/, '');
+  const body = cats.map(c => `<section><h2>${esc(c.name)}</h2>${M.items.filter(i => i.cat_id === c.id).map(i => `<div class="it"><img src="${base}${esc(i.img)}"><div><b>${esc(i.name)}</b><small>${esc(i.descr || '')}</small></div><span>৳${i.price}</span></div>`).join('')}</section>`).join('');
+  const w = window.open('', '_blank'); if (!w) return toast('Allow pop-ups to open the PDF', 1);
+  w.document.write(`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(M.shop.name)} menu</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@1,700&family=Manrope:wght@500;700&display=swap" rel="stylesheet">
+  <style>@page{size:A4;margin:14mm}body{margin:0;background:#f6eee3;color:#2a1611;font-family:Manrope,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  header{text-align:center;padding:26px 0 10px}header img{width:90px}header h1{font:italic 700 34px Fraunces,serif;margin:6px 0 0}header p{margin:2px 0 0;letter-spacing:3px;font-size:11px;text-transform:uppercase;color:#a0522d}
+  main{max-width:720px;margin:0 auto;padding:0 18px 30px;columns:2;column-gap:28px}@media(max-width:600px){main{columns:1}}
+  section{break-inside:avoid;margin:0 0 18px}h2{font:italic 700 22px Fraunces,serif;border-bottom:1.5px solid #c9a27a;padding-bottom:5px;margin:14px 0 4px}
+  .it{display:grid;grid-template-columns:40px 1fr auto;gap:10px;align-items:center;padding:7px 0;border-bottom:1px dashed rgba(42,22,17,.2);break-inside:avoid}
+  .it img{width:40px;height:40px;border-radius:50%;object-fit:cover}.it b{display:block;font-size:13px}.it small{font-size:10.5px;color:#7a6259}.it span{font-weight:700;color:#c4000d;font-size:13px}</style></head>
+  <body><header><img src="${base}assets/img/penguin.webp?v=2"><h1>${esc(M.shop.name)}</h1><p>${esc(M.shop.tagline || '')}</p></header><main>${body}</main>
+  <script>addEventListener('load',()=>setTimeout(()=>print(),500))<\/script></body></html>`);
+  w.document.close();
+};
+{ const b = document.getElementById('menuPdf'); if (b) b.onclick = e => { e.preventDefault(); openMenuPdf(); }; }
 
 init();
 })();

@@ -1411,3 +1411,15 @@ body.hd5 #hAv,body.hd5 #menuBtn,body.hd5 #hBag,body.hd5 #aiFab{display:none!impo
 body.catmode .peek{display:none}
 @media (max-width:360px){.hd5 .h5top .h5hi{font-size:27px!important}}
 .hd5 .h5top,.hd5 #v-menu{overflow:visible!important}.hd5 .peek{top:8px!important}
+.bk-bar{gap:10px;align-items:center}
+.bk-tabs{flex:1;min-width:0;display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;padding:2px 0;scroll-padding-inline:8px}
+.bk-tabs::-webkit-scrollbar{display:none}
+.bk-tabs button{flex:none;height:34px;padding:0 13px;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:#fff;font:600 12.5px Manrope,sans-serif;white-space:nowrap}
+.bk-tabs button.on{background:linear-gradient(135deg,#ff3d4a,#c4000d);border-color:transparent}
+.bk-x{flex:none}
+.bk-in{animation:bkIn .35s ease}
+@keyframes bkIn{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
+.mpdf-w{text-align:center;padding:18px 16px 4px}
+.mpdf{display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 20px;border-radius:999px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#fff;font:600 13.5px Manrope,sans-serif;text-decoration:none}
+.mpdf svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+body.catmode .mpdf-w{display:none}
