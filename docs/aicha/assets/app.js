@@ -777,9 +777,9 @@ function quiz() {
       <div class="bk-list">${its.map(i => `<button class="bk-it" data-bk="${i.id}"><img src="${esc(i.img)}" alt="" loading="lazy">
         <span class="bk-tx"><b>${esc(i.name)}${i.popular ? '<em>Best seller</em>' : ''}</b><small>${esc(i.descr || '')}</small></span>
         <span class="bk-pr">${tkB(i.price)}</span></button>`).join('')}</div>
-      <div class="bk-pg-foot">${esc(M.shop.name)} · ${n} / ${pages.length - 1}</div></div></div>`;
+      <div class="bk-pg-foot">${esc(M.shop.name)} · ${n} / ${pages.length}</div></div></div>`;
   };
-  const html = i => i === 0 ? cover() : page(M.cats.filter(c => M.items.some(x => x.cat_id === c.id))[i - 1], i);
+  const html = i => page(pages[i], i + 1); // owner: no cover page, the book opens on the first page
   const dots = () => root.querySelector('.bk-dots').innerHTML = pages.map((_, i) => `<i class="${i === P ? 'on' : ''}"></i>`).join('');
   const nav = () => { root.querySelector('.bk-prev').disabled = P === 0; root.querySelector('.bk-next').disabled = P === pages.length - 1; dots(); };
   const turn = dir => {
@@ -801,7 +801,7 @@ function quiz() {
   };
   window.openBook = () => {
     if (!M || !M.ok) return;
-    pages = [0].concat(M.cats.filter(c => M.items.some(x => x.cat_id === c.id)));
+    pages = M.cats.filter(c => M.items.some(x => x.cat_id === c.id));
     P = 0;
     root = document.createElement('div'); root.className = 'bk'; root.id = 'book';
     root.innerHTML = `<div class="bk-bar"><button class="bk-x" aria-label="Close">✕</button></div>
@@ -824,7 +824,7 @@ function quiz() {
     root.addEventListener('keydown', e => { if (e.key === 'ArrowRight') turn(1); if (e.key === 'ArrowLeft') turn(-1); if (e.key === 'Escape') close(); });
     root.tabIndex = -1; root.focus();
   };
-  const USE_BOOK = false; // menu book waits for the owner's OK on the pictures
+  const USE_BOOK = true; // owner OK'd the inside page (no cover)
   const mb = document.getElementById('menuBtn'); if (mb && USE_BOOK) mb.onclick = () => window.openBook();
 })();
 
