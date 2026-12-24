@@ -760,6 +760,74 @@ function quiz() {
   show();
 }
 
+
+/* v1.9.9: menu book (owner: "like the menu book on the shop table") — cover + one page per category, page-turn */
+(() => {
+  const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let P = 0, pages = [], busy = false, root = null;
+  const tkB = n => '৳' + n;
+  const cover = () => `<div class="bk-page bk-cover"><div class="bk-cv-in">
+      <img class="bk-cv-peng" src="assets/img/penguin.webp" alt="">
+      <img class="bk-cv-logo" src="${esc((M.shop && M.shop.logo) || 'assets/img/logo.webp')}" alt="">
+      <h2>${esc(M.shop.name)}</h2><p>${esc(M.shop.tagline || '')}</p><span class="bk-cv-hint">Menu</span></div></div>`;
+  const page = (c, n) => {
+    const its = M.items.filter(i => i.cat_id === c.id);
+    return `<div class="bk-page bk-paper"><div class="bk-pg-in">
+      <div class="bk-pg-top"><span>${String(n).padStart(2, '0')}</span><h3>${esc(c.name)}</h3></div>
+      <div class="bk-list">${its.map(i => `<button class="bk-it" data-bk="${i.id}"><img src="${esc(i.img)}" alt="" loading="lazy">
+        <span class="bk-tx"><b>${esc(i.name)}${i.popular ? '<em>Best seller</em>' : ''}</b><small>${esc(i.descr || '')}</small></span>
+        <span class="bk-pr">${tkB(i.price)}</span></button>`).join('')}</div>
+      <div class="bk-pg-foot">${esc(M.shop.name)} · ${n} / ${pages.length - 1}</div></div></div>`;
+  };
+  const html = i => i === 0 ? cover() : page(M.cats.filter(c => M.items.some(x => x.cat_id === c.id))[i - 1], i);
+  const dots = () => root.querySelector('.bk-dots').innerHTML = pages.map((_, i) => `<i class="${i === P ? 'on' : ''}"></i>`).join('');
+  const nav = () => { root.querySelector('.bk-prev').disabled = P === 0; root.querySelector('.bk-next').disabled = P === pages.length - 1; dots(); };
+  const turn = dir => {
+    const to = P + dir; if (busy || to < 0 || to >= pages.length) return;
+    const st = root.querySelector('.bk-stage'), cur = st.querySelector('.bk-page');
+    if (RM) { st.innerHTML = html(to); P = to; nav(); return; }
+    busy = true;
+    const under = document.createElement('div'); under.innerHTML = html(dir > 0 ? to : P); const uEl = under.firstElementChild;
+    if (dir > 0) { // flip the current page away to the left, the next page waits underneath
+      st.prepend(uEl); cur.classList.add('bk-flip');
+      requestAnimationFrame(() => requestAnimationFrame(() => cur.classList.add('go')));
+      setTimeout(() => { cur.remove(); P = to; nav(); busy = false; }, 620);
+    } else { // bring the previous page back over the current one
+      const top = document.createElement('div'); top.innerHTML = html(to); const tEl = top.firstElementChild;
+      tEl.classList.add('bk-flip', 'go'); st.append(tEl);
+      requestAnimationFrame(() => requestAnimationFrame(() => tEl.classList.remove('go')));
+      setTimeout(() => { cur.remove(); tEl.classList.remove('bk-flip'); P = to; nav(); busy = false; }, 620);
+    }
+  };
+  window.openBook = () => {
+    if (!M || !M.ok) return;
+    pages = [0].concat(M.cats.filter(c => M.items.some(x => x.cat_id === c.id)));
+    P = 0;
+    root = document.createElement('div'); root.className = 'bk'; root.id = 'book';
+    root.innerHTML = `<div class="bk-bar"><button class="bk-x" aria-label="Close">✕</button></div>
+      <div class="bk-stage">${html(0)}</div>
+      <div class="bk-nav"><button class="bk-prev" aria-label="Previous page"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div class="bk-dots"></div><button class="bk-next" aria-label="Next page"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>`;
+    document.body.append(root); document.body.classList.add('bk-open');
+    requestAnimationFrame(() => root.classList.add('on'));
+    nav();
+    const close = () => { root.classList.remove('on'); document.body.classList.remove('bk-open'); setTimeout(() => root.remove(), 300); };
+    root.querySelector('.bk-x').onclick = close;
+    root.querySelector('.bk-prev').onclick = () => turn(-1);
+    root.querySelector('.bk-next').onclick = () => turn(1);
+    root.querySelector('.bk-stage').addEventListener('click', e => {
+      const b = e.target.closest('[data-bk]'); if (b) { close(); setTimeout(() => openItem(+b.dataset.bk), 200); return; }
+      if (e.target.closest('.bk-cover')) turn(1);
+    });
+    let x0 = null, y0 = null;
+    root.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, {passive: true});
+    root.addEventListener('touchend', e => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null; if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.3) turn(dx < 0 ? 1 : -1); }, {passive: true});
+    root.addEventListener('keydown', e => { if (e.key === 'ArrowRight') turn(1); if (e.key === 'ArrowLeft') turn(-1); if (e.key === 'Escape') close(); });
+    root.tabIndex = -1; root.focus();
+  };
+  const USE_BOOK = false; // menu book waits for the owner's OK on the pictures
+  const mb = document.getElementById('menuBtn'); if (mb && USE_BOOK) mb.onclick = () => window.openBook();
+})();
+
 init();
 })();
 
@@ -797,4 +865,25 @@ init();
   const sync = () => { const n = (document.getElementById('cbCount') || {}).textContent || ''; b.querySelector('i').textContent = n; b.hidden = cb.hidden || !n; };
   new MutationObserver(sync).observe(cb, {attributes: true, childList: true, subtree: true, characterData: true}); sync();
   const deep = () => document.body.classList.toggle('deep', scrollY > 380); addEventListener('scroll', deep, {passive: true}); deep();
+})();
+/* v1.9.9: header design 5 (owner picked from 5 options): one pill "Menu | Cart" + big penguin "Ask AI" by the heading. Set HEADER_STYLE = 0 to go back. */
+(() => {
+  const HEADER_STYLE = 5; if (HEADER_STYLE !== 5) return;
+  const t = document.querySelector('.tright'), cb = document.getElementById('cartBar'), mb = document.getElementById('menuBtn'), ai = document.getElementById('aiFab'), top = document.querySelector('.h5top');
+  if (!t || !cb || !mb) return;
+  document.body.classList.add('hd5');
+  const s = document.createElement('div'); s.className = 'seg';
+  s.innerHTML = '<button type="button" class="seg-m"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Menu</button><button type="button" class="seg-c" aria-label="Cart"><svg viewBox="0 0 24 24"><path d="M6 7h12l-1 13H7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg><span class="n" hidden></span></button>';
+  t.append(s);
+  s.querySelector('.seg-m').onclick = () => mb.click();
+  s.querySelector('.seg-c').onclick = () => cb.click();
+  const n = s.querySelector('.n');
+  const sync = () => { const c = ((document.getElementById('cbCount') || {}).textContent || '').trim(); n.textContent = c; n.hidden = !c || c === '0' || cb.hidden; };
+  new MutationObserver(sync).observe(cb, {attributes: true, childList: true, subtree: true, characterData: true}); sync();
+  if (top && ai) {
+    const p = document.createElement('button'); p.type = 'button'; p.className = 'peek'; p.setAttribute('aria-label', 'Ask AI');
+    p.innerHTML = '<img src="assets/img/penguin.webp" alt=""><b>Ask AI</b>'; top.append(p);
+    p.onclick = () => ai.click();
+    const ps = () => { p.hidden = ai.hidden; }; new MutationObserver(ps).observe(ai, {attributes: true}); ps();
+  }
 })();
