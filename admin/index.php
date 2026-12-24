@@ -193,9 +193,9 @@ if (!isset($nav[$p])) $p = 'home';
 <link rel="stylesheet" href="../assets/admin.css?v=<?= APP_VER ?>">
 </head><body>
 <header class="ah">
-  <a class="ab" href="./"><span><?= h(mb_substr(S('name'), 0, 1)) ?></span><b><?= h(S('name')) ?></b></a>
-  <nav class="an"><?php foreach ($nav as $k => [$ic, $lb]): ?><a href="./?p=<?= $k ?>" class="<?= $k === $p ? 'on' : '' ?>"><?= $ic ?> <?= $lb ?><?php if ($k === 'home'): ?><i class="bdg" id="bdg" hidden></i><?php endif; ?></a><?php endforeach; ?></nav>
-  <div class="aa"><a href="../kitchen/" target="_blank" class="btn sm ghost">👨‍🍳 কিচেন</a><a href="./?out=1" class="btn sm ghost">বের হন</a></div>
+  <a class="ab" href="./"><?php if (S('logo')): ?><img class="ab-logo" src="../<?= h(S('logo')) ?>" alt=""><?php else: ?><span><?= h(mb_substr(S('name'), 0, 1)) ?></span><?php endif; ?><b><?= h(S('name')) ?></b></a>
+  <nav class="an"><?php foreach ($nav as $k => [$ic, $lb]): ?><a href="./?p=<?= $k ?>" class="<?= $k === $p ? 'on' : '' ?>"><?= $lb ?><?php if ($k === 'home'): ?><i class="bdg" id="bdg" hidden></i><?php endif; ?></a><?php endforeach; ?></nav>
+  <div class="aa"><a href="../kitchen/" target="_blank" class="btn sm ghost">কিচেন</a><a href="./?out=1" class="btn sm ghost">বের হন</a></div>
 </header>
 <main class="am">
 <?php if ($flash): ?><div class="alert"><?= h($flash) ?></div><?php endif; ?>
@@ -220,11 +220,11 @@ case 'home':
       <div class="st"><small>কিচেনে চলছে</small><b><?= bn($kit) ?></b></div>
       <div class="st"><small>আজ ফ্রি গিফট দেওয়া</small><b><?= bn($gifts) ?></b></div>
     </div>
-    <?php if ($calls): ?><h2 class="h2">🔔 টেবিল থেকে ডাকছে</h2><div class="calls"><?php foreach ($calls as $c): ?>
+    <?php if ($calls): ?><h2 class="h2">টেবিল থেকে ডাকছে</h2><div class="calls"><?php foreach ($calls as $c): ?>
       <form method="post" class="call-c"><?= tok() ?><input type="hidden" name="do" value="call_done"><input type="hidden" name="id" value="<?= $c['id'] ?>">
       <span><?= ['waiter' => '🙋 ওয়েটার', 'water' => '💧 পানি', 'bill' => '🧾 রসিদ'][$c['kind']] ?? h($c['kind']) ?> · <b><?= $c['zone'] === 'outside' ? '🌳 বাইরে: ' . h($c['place']) : h($c['tbl']) ?></b> · <?= substr($c['created_at'], 11, 5) ?></span><button class="btn sm ok">✓ হয়েছে</button></form>
     <?php endforeach; ?></div><?php endif; ?>
-    <h2 class="h2">💳 পেমেন্ট যাচাই করুন <small class="muted">bKash / Nagad / ব্যাংক অ্যাপে TrxID আর টাকার পরিমাণ মিলিয়ে নিন</small></h2>
+    <h2 class="h2">পেমেন্ট যাচাই করুন <small class="muted">bKash / Nagad / ব্যাংক অ্যাপে TrxID আর টাকার পরিমাণ মিলিয়ে নিন</small></h2>
     <div id="pending"><?php pending_list(); ?></div>
     <?php break;
 
@@ -413,7 +413,7 @@ case 'loyalty':
       <label>কোন খাবারটা ফ্রি<select name="loyal_item"><?php foreach ($items as $i): ?><option value="<?= $i['id'] ?>" <?= S('loyal_item') == $i['id'] ? 'selected' : '' ?>><?= h($i['name']) ?></option><?php endforeach; ?></select></label>
       <label>ইমেইল কোন ঠিকানা থেকে যাবে <small>(খালি রাখলে no-reply@আপনার-ডোমেইন)</small><input name="email_from" type="email" value="<?= h(S('email_from')) ?>" placeholder="info@yourdomain.com"></label></div>
       <label class="ck"><input type="checkbox" name="remind_on" <?= S('remind_on') === '1' ? 'checked' : '' ?>> কেউ এক দিন না আসলে পরের দিন তাকে সুন্দর একটা ইমেইল যাবে</label>
-      <div class="paybox"><label class="ck big"><input type="checkbox" name="friday_on" <?= S('friday_on') === '1' ? 'checked' : '' ?>> 📅 প্রতি শুক্রবার সবার Gmail-এ মেসেজ যাবে</label>
+      <div class="paybox"><label class="ck big"><input type="checkbox" name="friday_on" <?= S('friday_on') === '1' ? 'checked' : '' ?>> প্রতি শুক্রবার সবার Gmail-এ মেসেজ যাবে</label>
         <div class="g2"><label>বিষয় (Subject)<input name="friday_subject" value="<?= h(S('friday_subject')) ?>"></label>
         <label>কয়টা বাজলে যাবে (শুক্রবার, ২৪ ঘণ্টা হিসাবে)<input name="friday_hour" type="number" min="0" max="23" value="<?= h(S('friday_hour', '11')) ?>"></label></div>
         <label>মেসেজ<textarea name="friday_body" rows="4"><?= h(S('friday_body')) ?></textarea></label>
@@ -460,7 +460,7 @@ case 'settings': ?>
       <p class="muted" style="margin:-4px 0 12px;font-size:12.5px">কাস্টমার "My order"-এ তার সিরিয়াল আর আনুমানিক সময় দেখবে। যেমন আগে ১০টা অর্ডার থাকলে: ৫ + ১০×৩ = প্রায় ৩৫ মিনিট।</p>
       <div class="photo-row"><?php if (S('logo')): ?><img src="../<?= h(S('logo')) ?>" alt=""><label class="ck"><input type="checkbox" name="logo_remove" value="1"> লোগো সরান</label><?php endif; ?><label>লোগো<input type="file" name="logo" accept="image/*"></label></div>
       <input type="hidden" name="checks" value="ai_on,popup_on">
-      <div class="paybox ca"><label class="ck big"><input type="checkbox" name="popup_on" <?= S('popup_on') === '1' ? 'checked' : '' ?>> 🎉 ঢোকার সময় অফার পপআপ (যেমন Winter Offer) চালু</label>
+      <div class="paybox ca"><label class="ck big"><input type="checkbox" name="popup_on" <?= S('popup_on') === '1' ? 'checked' : '' ?>> ঢোকার সময় অফার পপআপ (যেমন Winter Offer) চালু</label>
         <p class="muted">কাস্টমার দিনে একবার দেখবে। লেখা ইংরেজিতে দিন (কাস্টমার পেজ ইংলিশ)।</p>
         <div class="g2"><label>ছোট লেবেল<input name="popup_kick" value="<?= h(S('popup_kick')) ?>" placeholder="Winter Offer"></label>
         <label>বড় হেডিং<input name="popup_title" value="<?= h(S('popup_title')) ?>"></label>

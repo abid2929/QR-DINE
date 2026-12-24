@@ -58,12 +58,12 @@ async function init() {
   $('#tableChip').innerHTML = M.table.outside ? '🌳 Outside' : '🪑 ' + esc(M.table.name);
   $('#tName').textContent = M.table.outside ? '· Outside' : '· ' + M.table.name;
   $('#wifiName').textContent = s.wifi_name; $('#wifiPass').textContent = s.wifi_pass;
-  $('#cInfo').innerHTML = `${esc(s.name)}<br>📞 <a href="tel:${esc(s.phone)}">${esc(s.phone)}</a>`;
+  $('#cInfo').innerHTML = esc(s.name) + (/\d{6}/.test(s.phone || '') && !/X/i.test(s.phone) ? `<br><a href="tel:${esc(s.phone)}">${esc(s.phone)}</a>` : '') + (s.address ? `<br>${esc(s.address)}` : '');
   document.title = s.name + ' · ' + (M.table.outside ? 'Outside' : M.table.name);
   if (M.table.outside) $('#tDesc').textContent = 'Outside seating';
   Object.keys(cart).forEach(id => { if (!byId(id)) delete cart[id]; });
   renderMenu(); renderLoyalBanner(); renderCartBar();
-  $('#loyalCard').hidden = !M.loyal.on;
+  $('#loyalCard').hidden = true;
   $('#loyalText').innerHTML = `${M.loyal.days} days in a row = <b>${esc(M.loyal.reward)}</b>`;
   if (me.phone) $('#lPhone').value = me.phone;
   pollTable(); renderAv();
@@ -251,7 +251,7 @@ function showWelcome(name, back) {
   sheet.open(`<div class="wel"><button class="wel-x" id="wX" aria-label="Close">✕</button><div class="conf">${conf}</div>
     ${M.shop.logo ? `<img class="wel-logo" src="${esc(M.shop.logo)}" alt="">` : ''}
     
-    <h2 class="wel-h">${back ? 'Welcome back' : 'Welcome'}, <em>${first}</em>! ${back ? '🍦' : '🎉'}</h2>
+    <h2 class="wel-h">${back ? 'Welcome back' : 'Welcome'}, <em>${first}</em>! </h2>
     
     ${M.loyal.on ? (back ? `<div class="wel-card nice" id="wStreak"><b>Keep your streak going 🔥</b><span>Day ${M.loyal.days} = ${esc(M.loyal.reward)}</span></div>` : `<div class="wel-card nice"><div class="wc-top"><span class="wc-ic">🎁</span><div><b>Your stamp card</b></div></div>
       <div class="wc-dots">${Array.from({length:M.loyal.days}, (_, n) => n === M.loyal.days - 1 ? '<i class="g">🍦</i>' : `<i class="${n ? '' : 'now'}">${n + 1}</i>`).join('')}</div>
@@ -292,16 +292,16 @@ async function loadProfile() {
     </div>
     <div class="pad">
       <div class="prof-stats"><div><b>${r.visits}</b><span>Visits</span></div><div><b>${r.streak}🔥</b><span>Day streak</span></div><div><b>${r.earned}</b><span>Free treats</span></div></div>
-      ${M.loyal.on ? `<div class="card prof-stamp"><div class="ps-h"><h3>🍦 Stamp card</h3><span>${Math.min(r.streak, r.days)}/${r.days}</span></div>
+      ${M.loyal.on ? `<div class="card prof-stamp"><div class="ps-h"><h3>Stamp card</h3><span>${Math.min(r.streak, r.days)}/${r.days}</span></div>
         <div class="ps-bar"><i style="width:${pct}%"></i></div>${stamps(r.streak, r.days)}
         <p class="muted" style="margin-top:8px">${r.rewards ? `<b style="color:var(--ac)">🎁 ${r.rewards} free ${esc(r.reward.replace(/^Free\s+/i, ''))} waiting!</b> Add it at checkout.` : `Order ${r.days} days in a row = <b>${esc(r.reward)}</b>.`}</p></div>` : ''}
-      <div class="card"><h3>✏️ My details</h3>
+      <div class="card"><h3>My details</h3>
         <div class="field"><label>Name</label><input id="pName" value="${esc(r.name)}"></div>
         <div class="field"><label>Gmail</label><input id="pEmail" type="email" value="${esc(r.email)}"></div>
         <div class="field"><label>Mobile</label><input value="${esc(r.phone)}" disabled></div>
         <button class="btn full" id="pSave">Save</button>
         ${r.photo ? `<button class="linkbtn" id="pRm">Remove photo</button>` : ''}</div>
-      <div class="card"><h3>🧾 My orders</h3>${r.orders.length ? r.orders.map(o => `<div class="ph-o"><div><b>#${o.id}</b> <small>${o.at.slice(0, 10)} · ${o.at.slice(11, 16)}</small><p>${esc(o.items.join(', '))}</p></div><div class="ph-r"><b>${tk(o.total)}</b><span class="pill ${o.status}">${ST[o.status] || o.status}</span></div></div>`).join('') : '<p class="muted">No orders yet. Your first one is a tap away! 🍦</p>'}</div>
+      <div class="card"><h3>My orders</h3>${r.orders.length ? r.orders.map(o => `<div class="ph-o"><div><b>#${o.id}</b> <small>${o.at.slice(0, 10)} · ${o.at.slice(11, 16)}</small><p>${esc(o.items.join(', '))}</p></div><div class="ph-r"><b>${tk(o.total)}</b><span class="pill ${o.status}">${ST[o.status] || o.status}</span></div></div>`).join('') : '<p class="muted">No orders yet. Your first one is a tap away! 🍦</p>'}</div>
       <button class="btn ghost full" id="pOut">Log out from this phone</button>
     </div>`;
   const save = async extra => {
@@ -537,7 +537,7 @@ function watch(id, status, cash) {
       <div class="track">${[1,2,3,4].map(n => `<i class="${(STEP[s] || 0) >= n + (s === 'pay_check' ? 1 : 0) ? 'on' : ''}"></i>`).join('')}</div>
       <div style="height:14px"></div>
       <button class="btn full" id="wDone">OK</button>
-      <button class="btn ghost full" style="margin-top:8px" id="wGame">Play a game while you wait 🎮</button>`);
+      <button class="btn ghost full" style="margin-top:8px" id="wGame">Play a game while you wait</button>`);
     $('#wDone').onclick = () => { sheet.close(); go('table'); };
     $('#wGame').onclick = () => { sheet.close(); go('games'); };
   };
@@ -568,7 +568,7 @@ async function loadTable() {
      <ul>${o.items.map(i => `<li><span>${esc(i.name)} × ${i.qty}</span><span>${i.price ? tk(i.price * i.qty) : 'Free'}</span></li>`).join('')}</ul>
      ${o.status !== 'rejected' ? `<div class="track">${[1,2,3,4,5].map(n => `<i class="${(STEP[o.status] || 0) >= n ? 'on' : ''}"></i>`).join('')}</div>` : `<p class="muted">${esc(o.reject_reason || '')}</p>`}</div>`).join('');
   const paid = r.orders.filter(o => o.status !== 'pay_check' && o.status !== 'rejected').reduce((s, o) => s + o.total, 0);
-  if (r.orders.length) { $('#tSum').hidden = false; $('#tSum').innerHTML = `<span>Total paid</span><span>${tk(paid)}</span>`; }
+  $('#tSum').hidden = !(paid > 0); if (paid > 0) { $('#tSum').innerHTML = `<span>Total paid</span><span>${tk(paid)}</span>`; }
   $$('[data-call]').forEach(b => b.classList.toggle('sent', r.open_calls.includes(b.dataset.call)));
   $('#tDot').hidden = !r.orders.some(o => o.status === 'ready');
 }

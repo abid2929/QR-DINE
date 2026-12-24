@@ -902,3 +902,5 @@ body.gated .cartbar,body.gated #aiFab,body.gated .tabs{visibility:hidden}
 .sheet.gate #sheetBody>.btn.full{align-self:center}
 }
 @media (max-width:599px){.sheet.gate #sheetBody>*{flex-shrink:0}.sheet.gate{overflow-y:auto}}
+
+.svc .ic{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:#fdecee}.svc .ic svg{width:21px;height:21px;fill:none;stroke:var(--ac,#e30613);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.svc button.sent .ic{background:#dff3e8}.svc button.sent .ic svg{stroke:var(--ok)}

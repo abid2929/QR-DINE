@@ -36,7 +36,7 @@ if ($in && isset($_GET['ajax'])) {
 <?php if (!empty($err)): ?><div class="alert err"><?= h($err) ?></div><?php endif; ?>
 <input name="pin" type="password" inputmode="numeric" placeholder="কিচেন পিন" autofocus><button class="btn ac">ঢুকুন</button></div></form>
 <?php else: ?>
-<header class="kh"><b>👨‍🍳 কিচেন · <?= h(S('name')) ?></b><span id="kClock"></span><span class="kpay" id="kPay" hidden></span>
+<header class="kh"><b>কিচেন · <?= h(S('name')) ?></b><span id="kClock"></span><span class="kpay" id="kPay" hidden></span>
 <button class="btn sm ghost" id="snd">🔔 সাউন্ড চালু</button><a class="btn sm ghost" href="?out=1">বের হন</a></header>
 <div class="kcalls" id="kCalls"></div>
 <main class="kcols">
@@ -64,7 +64,7 @@ async function load() {
     $('#n-' + s).textContent = list.length || '';
     $('#c-' + s).innerHTML = list.map(o => `<div class="tk ${s}"><div class="tk-h"><b>${o.zone === 'outside' ? '🌳 বাইরে' : esc(o.tbl)}</b><span>#${o.id} · ${ago(o.created_at)}</span></div>
       ${o.zone === 'outside' ? `<p class="tk-p">📍 ${esc(o.place || '')} · ${esc(o.name)}</p>` : ''}<ul>${o.items.map(i => `<li><b>${i.qty}×</b> ${esc(i.name)}</li>`).join('')}</ul>${o.note ? `<p class="tk-n">📝 ${esc(o.note)}</p>` : ''}
-      <button class="btn full ${s === 'ready' ? 'ok' : 'ac'}" data-id="${o.id}" data-to="${next[s][0]}">${next[s][1]}</button></div>`).join('') || '<p class="none">—</p>';
+      <button class="btn full ${s === 'ready' ? 'ok' : 'ac'}" data-id="${o.id}" data-to="${next[s][0]}">${next[s][1]}</button></div>`).join('') || '<p class="none">কোনো অর্ডার নেই</p>';
   });
   $('#kCalls').innerHTML = r.calls.map(c => `<button class="call" data-call="${c.id}">${KIND[c.kind] || c.kind} · <b>${c.zone === 'outside' ? '🌳 বাইরে: ' + esc(c.place || '') : esc(c.tbl)}</b> <small>✓ শেষ</small></button>`).join('');
   $('#kPay').hidden = !r.pay_check; $('#kPay').textContent = r.pay_check + 'টি পেমেন্ট যাচাই বাকি (অ্যাডমিন)';

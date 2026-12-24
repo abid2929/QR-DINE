@@ -71,9 +71,9 @@ $logo = is_file(__DIR__ . '/assets/img/logo.webp') ? 'assets/img/logo.webp' : S(
       <h2 class="ttl">My order <span id="tName"></span></h2>
       <p class="muted" id="tDesc">Orders from this table.</p>
       <div class="svc">
-        <button data-call="waiter"><i>🙋</i>Call staff</button>
-        <button data-call="water"><i>💧</i>Water</button>
-        <button data-call="bill"><i>🧾</i>Receipt</button>
+        <button data-call="waiter"><i class="ic"><svg viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0"/></svg></i>Call staff</button>
+        <button data-call="water"><i class="ic"><svg viewBox="0 0 24 24"><path d="M12 3s6 6.6 6 11a6 6 0 0 1-12 0c0-4.4 6-11 6-11z"/></svg></i>Water</button>
+        <button data-call="bill"><i class="ic"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6M9 16h3"/></svg></i>Bill</button>
       </div>
       <div id="tableOrders"></div>
       <div class="tsum" id="tSum" hidden></div>
@@ -86,9 +86,9 @@ $logo = is_file(__DIR__ . '/assets/img/logo.webp') ? 'assets/img/logo.webp' : S(
     <div class="pad">
       <h2 class="ttl">Play while you wait</h2>
       
-      <div class="gtabs"><button class="on" data-g="memory">🧠 Memory</button><button data-g="quiz">❓ Quiz</button></div>
+      <div class="gtabs"><button class="on" data-g="memory">Memory</button><button data-g="quiz">Quiz</button></div>
       <div id="game"></div>
-      <h3 class="sub">🏆 Today's leaderboard</h3>
+      <h3 class="sub">Today's leaderboard</h3>
       <ol class="board" id="board"></ol>
     </div>
     <div class="spacer"></div>
@@ -107,16 +107,16 @@ $logo = is_file(__DIR__ . '/assets/img/logo.webp') ? 'assets/img/logo.webp' : S(
         <div><small>Free Wi-Fi</small><b id="wifiName"></b><span>Password: <code id="wifiPass"></code></span></div>
         <button class="btn sm" id="copyWifi">Copy</button>
       </div>
-      <div class="card" id="loyalCard">
+      <div class="card" id="loyalCard" hidden>
         <h3>🍦 Stamp card</h3>
         <p class="muted" id="loyalText"></p>
         <div class="row"><input id="lPhone" inputmode="numeric" maxlength="14" placeholder="Your mobile number"><button class="btn sm" id="lCheck">Check</button></div>
         <div id="lResult"></div>
       </div>
       <div class="card">
-        <h3>⭐ Rate us</h3>
+        <h3>Rate us</h3>
         <div class="stars" id="stars"><button data-r="1">★</button><button data-r="2">★</button><button data-r="3">★</button><button data-r="4">★</button><button data-r="5">★</button></div>
-        <input id="rName" placeholder="Your name (optional)">
+        <input id="rName" type="hidden">
         <textarea id="rText" rows="3" placeholder="How was everything today?"></textarea>
         <button class="btn full" id="rSend">Send review</button>
       </div>

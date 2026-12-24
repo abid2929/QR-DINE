@@ -202,3 +202,6 @@ code{background:#f3eee6;padding:1px 6px;border-radius:5px;font-size:13px;word-br
 .ccard.is-new{background:#fefce8;border-color:#fde047;box-shadow:0 0 0 3px #fef08a}
 
 .amt .fee{display:block;font-size:11px;font-weight:500;color:#8a7f80;text-align:right}
+
+.ab-logo{width:34px;height:34px;border-radius:10px;object-fit:cover;background:#fff}
+.none{color:#8a8a8a;font-size:13px;text-align:center;padding:26px 0}
