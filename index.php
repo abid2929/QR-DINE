@@ -15,7 +15,7 @@ $logo = is_file(__DIR__ . '/assets/img/logo.webp') ? 'assets/img/logo.webp' : S(
 <title><?= h($name) ?> · Order from your table</title>
 <link rel="icon" href="assets/img/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Anek+Bangla:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Fraunces:ital,opsz,wght@1,9..144,600&family=Anek+Bangla:wght@400;500;600&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@700&text=%E0%A7%B3&display=swap" rel="stylesheet">
 <link rel="preload" as="image" href="assets/img/banner1.webp">
 <link rel="stylesheet" href="assets/app.css?v=<?= APP_VER ?>">
@@ -41,7 +41,8 @@ $logo = is_file(__DIR__ . '/assets/img/logo.webp') ? 'assets/img/logo.webp' : S(
 
   <!-- MENU -->
   <section class="view on" id="v-menu">
-    <div class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="Search biryani, burger, dessert…" autocomplete="off"></div>
+    <div class="h5top"><span class="h5gm" id="h5gm"><i></i>Welcome</span><h1 class="h5hi" id="h5hi">What's your<br><em>sweet treat</em> today?</h1><div class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="Search biryani, burger, dessert…" autocomplete="off"></div>
+    <button class="stamp" id="loyalBanner" hidden></button></div>
 
     <div class="slider" id="slider">
       <div class="slides" id="slides">
@@ -52,7 +53,6 @@ $logo = is_file(__DIR__ . '/assets/img/logo.webp') ? 'assets/img/logo.webp' : S(
       <div class="sdots" id="sdots"><i class="on"></i><i></i><i></i></div>
     </div>
 
-    <button class="stamp" id="loyalBanner" hidden></button>
 
     <div class="circles" id="circles"></div>
     <nav class="cats" id="cats"></nav>
