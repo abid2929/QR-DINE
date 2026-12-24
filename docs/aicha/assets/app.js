@@ -850,21 +850,44 @@ function quiz() {
 })();
 
 /* v1.9.9: "Menu PDF" at the bottom of the home page: printable menu built from the live menu (Save as PDF) */
-window.openMenuPdf = () => {
+window.openMenuPdf = async () => {
   if (!M || !M.ok) return;
-  const cats = M.cats.filter(c => M.items.some(x => x.cat_id === c.id)), base = location.href.replace(/[^/]*([?#].*)?$/, '');
-  const body = cats.map(c => `<section><h2>${esc(c.name)}</h2>${M.items.filter(i => i.cat_id === c.id).map(i => `<div class="it"><img src="${base}${esc(i.img)}"><div><b>${esc(i.name)}</b><small>${esc(i.descr || '')}</small></div><span>৳${i.price}</span></div>`).join('')}</section>`).join('');
   const w = window.open('', '_blank'); if (!w) return toast('Allow pop-ups to open the PDF', 1);
+  w.document.write('<p style="font:16px sans-serif;padding:30px">Preparing menu…</p>');
+  const base = location.href.replace(/[^/]*([?#].*)?$/, '');
+  const small = (src, png) => new Promise(ok => { const im = new Image(); im.crossOrigin = 'anonymous'; im.onload = () => { try { const c = document.createElement('canvas'), s = 200, r = Math.min(im.width, im.height); c.width = c.height = s; c.getContext('2d').drawImage(im, (im.width - r) / 2, (im.height - r) / 2, r, r, 0, 0, s, s); ok(png ? c.toDataURL('image/png') : c.toDataURL('image/jpeg', .78)); } catch (e) { ok(base + src); } }; im.onerror = () => ok(''); im.src = base + src; });
+  const cats = M.cats.map(c => ({c, its: M.items.filter(i => i.cat_id === c.id)})).filter(x => x.its.length);
+  const pics = {}; await Promise.all(M.items.map(async i => { pics[i.id] = await small(i.img); }));
+  const peng = await small('assets/img/penguin.webp?v=2', 1);
+  // two A4 pages, filled evenly (page 1 also carries the title)
+  const wt = x => x.its.length + 1.6, total = cats.reduce((a, x) => a + wt(x), 0) + 5;
+  const p1 = [], p2 = []; let acc = 5; cats.forEach(x => { (acc + wt(x) / 2 <= total / 2 ? p1 : p2).push(x); if (p2.length === 0) acc += wt(x); });
+  const cols = list => { const L = [], R = []; let l = 0, r = 0; list.forEach(x => { if (l <= r) { L.push(x); l += wt(x); } else { R.push(x); r += wt(x); } }); return [L, R]; };
+  const sec = x => `<section><h2>${esc(x.c.name)}</h2>${x.its.map(i => `<div class="it"><img src="${pics[i.id]}" alt=""><div><b>${esc(i.name)}</b>${i.descr ? `<small>${esc(i.descr)}</small>` : ''}</div><span>৳${i.price}</span></div>`).join('')}</section>`;
+  const page = (list, head) => { const [L, R] = cols(list); return `<div class="pg">${head}<div class="cols"><div>${L.map(sec).join('')}</div><div>${R.map(sec).join('')}</div></div><div class="ft">${esc(M.shop.name)} · ${esc(M.shop.tagline || '')}</div></div>`; };
+  const head = `<header><img src="${peng}" alt=""><div><h1>${esc(M.shop.name)}</h1><p>${esc(M.shop.tagline || '')}</p></div><span>Menu</span></header>`;
+  w.document.open();
   w.document.write(`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(M.shop.name)} menu</title>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@1,700&family=Manrope:wght@500;700&display=swap" rel="stylesheet">
-  <style>@page{size:A4;margin:14mm}body{margin:0;background:#f6eee3;color:#2a1611;font-family:Manrope,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  header{text-align:center;padding:26px 0 10px}header img{width:90px}header h1{font:italic 700 34px Fraunces,serif;margin:6px 0 0}header p{margin:2px 0 0;letter-spacing:3px;font-size:11px;text-transform:uppercase;color:#a0522d}
-  main{max-width:720px;margin:0 auto;padding:0 18px 30px;columns:2;column-gap:28px}@media(max-width:600px){main{columns:1}}
-  section{break-inside:avoid;margin:0 0 18px}h2{font:italic 700 22px Fraunces,serif;border-bottom:1.5px solid #c9a27a;padding-bottom:5px;margin:14px 0 4px}
-  .it{display:grid;grid-template-columns:40px 1fr auto;gap:10px;align-items:center;padding:7px 0;border-bottom:1px dashed rgba(42,22,17,.2);break-inside:avoid}
-  .it img{width:40px;height:40px;border-radius:50%;object-fit:cover}.it b{display:block;font-size:13px}.it small{font-size:10.5px;color:#7a6259}.it span{font-weight:700;color:#c4000d;font-size:13px}</style></head>
-  <body><header><img src="${base}assets/img/penguin.webp?v=2"><h1>${esc(M.shop.name)}</h1><p>${esc(M.shop.tagline || '')}</p></header><main>${body}</main>
-  <script>addEventListener('load',()=>setTimeout(()=>print(),500))<\/script></body></html>`);
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@1,700&family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
+  <style>@page{size:A4;margin:0}*{box-sizing:border-box}html,body{margin:0;background:#2a0d0b}body{font-family:Manrope,sans-serif;color:#2a1611;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .pg{width:210mm;height:297mm;margin:0 auto 8mm;background:#f6eee3;position:relative;overflow:hidden;display:flex;flex-direction:column;padding:12mm 12mm 9mm;break-after:page}
+  .pg::before{content:"";position:absolute;inset:5mm;border:.5mm solid #c9a27a;border-radius:3mm;pointer-events:none}
+  .pg:last-child{break-after:auto;margin-bottom:0}
+  header{display:flex;align-items:center;gap:6mm;background:linear-gradient(135deg,#c4000d,#7a0008);color:#fff;margin:-12mm -12mm 7mm;padding:9mm 14mm}
+  header img{width:24mm;height:24mm;object-fit:contain;filter:drop-shadow(0 2mm 2mm rgba(0,0,0,.35))}
+  header h1{font:italic 700 15mm/1 Fraunces,serif;margin:0}header p{margin:1.5mm 0 0;font-size:3.4mm;letter-spacing:1mm;text-transform:uppercase;color:#ffd7a8}
+  header span{margin-left:auto;border:.4mm solid rgba(255,215,160,.7);border-radius:20mm;padding:2mm 6mm;font-size:3.4mm;letter-spacing:1.2mm;text-transform:uppercase;color:#ffe3c2}
+  .cols{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:9mm;align-content:start}
+  section{margin:0 0 7mm;break-inside:avoid}
+  h2{font:italic 700 7.8mm/1.1 Fraunces,serif;color:#2a1611;border-bottom:.45mm solid #c9a27a;padding-bottom:1.8mm;margin:0 0 1mm}
+  .it{display:grid;grid-template-columns:18mm 1fr auto;gap:4mm;align-items:center;padding:3.3mm 0;border-bottom:.25mm dashed rgba(42,22,17,.22)}
+  .it img{width:18mm;height:18mm;border-radius:50%;object-fit:cover;box-shadow:0 .8mm 1.6mm rgba(0,0,0,.25)}
+  .it b{display:block;font-size:4mm;font-weight:800;line-height:1.2}.it small{display:block;font-size:3.1mm;color:#7a6259;margin-top:.6mm;line-height:1.25}
+  .it span{font-weight:800;color:#c4000d;font-size:3.9mm;white-space:nowrap}
+  .ft{text-align:center;font-size:2.8mm;letter-spacing:.8mm;text-transform:uppercase;color:#a0522d}
+  @media screen and (max-width:800px){.pg{transform-origin:top left;zoom:.46}}</style></head>
+  <body>${page(p1, head)}${page(p2, '')}
+  <script>document.fonts.ready.then(()=>setTimeout(()=>print(),400))<\/script></body></html>`);
   w.document.close();
 };
 { const b = document.getElementById('menuPdf'); if (b) b.onclick = e => { e.preventDefault(); openMenuPdf(); }; }
