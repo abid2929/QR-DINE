@@ -1318,3 +1318,38 @@ body:has(#cartBar:not([hidden])) #v-menu{padding-bottom:90px}
 .pay3.rcpt .payinfo.cash{background-color:#221819!important}
 .pay3.rcpt .payinfo.cash .pi-h b,.pay3.rcpt .payinfo.cash .cash-l{color:#fff!important}
 .bankt .bk-acc .p3-cpy{display:inline-flex;align-items:center;gap:6px;background:rgba(227,6,19,.2)!important;color:#ff9aa0!important;border:0!important;border-radius:999px!important}.bankt .bk-acc .p3-cpy svg{width:15px;height:15px;fill:currentColor}
+/* owner: payment = option 5 exactly */
+.pay3.rcpt .p3-safe{display:none!important}
+.pay3.rcpt .p3-head{position:relative;justify-content:flex-start}
+.pay3.rcpt .p3-head h2{position:absolute;left:0;right:0;text-align:center;pointer-events:none;margin:0}
+.pay3.rcpt .p3card .pi-qr{background:#fff!important;background-image:none!important;border-radius:14px!important;padding:8px!important;border:0!important;box-shadow:none!important}
+.pay3.rcpt .p3card .pi-qr::before,.pay3.rcpt .p3card .pi-qr::after{display:none!important;content:none!important}
+.pay3.rcpt .p3card .pi-acc::before{display:none!important;content:none!important}
+.r5{display:flex;flex-direction:column;align-items:flex-start;gap:0;min-width:0}
+.r5 .r5-tag{display:inline-flex;align-items:center;gap:7px;padding:4px 11px 4px 5px;border-radius:999px;background:color-mix(in srgb,var(--pc) 22%,transparent);color:color-mix(in srgb,var(--pc) 70%,#fff);font-size:12.5px;font-weight:600}
+.r5 .r5-tag img{height:16px;width:auto;background:#fff;border-radius:4px;padding:1px 3px}
+.r5 .r5-no{display:block;margin:8px 0 2px;font-size:clamp(16px,5vw,21px);font-weight:700;letter-spacing:.8px;color:#fff;white-space:nowrap}
+.r5 .r5-nm{font-size:12.5px;color:rgba(255,255,255,.5);margin-bottom:9px}
+.pay3.rcpt .r5 .r5-cpy{display:inline-flex!important;align-items:center;gap:7px;width:auto!important;margin:0!important;padding:8px 15px!important;border-radius:999px!important;background:#fff!important;color:#160d0e!important;border:0!important;font-weight:600;font-size:13px!important;white-space:nowrap;box-shadow:none!important}
+.pay3.rcpt .r5 .r5-cpy svg{width:15px;height:15px;fill:currentColor}
+.bankt .bk-acc .p3-cpy{background:#fff!important;color:#160d0e!important}
+/* method pills */
+.pay3.rcpt .pm{display:grid!important;grid-template-columns:repeat(4,1fr);gap:8px!important}
+.pay3.rcpt .pm button{height:46px!important;min-height:0!important;padding:0 6px!important;border-radius:999px!important;background:#221819!important;border:1.5px solid rgba(255,255,255,.08)!important;display:flex!important;align-items:center;justify-content:center;flex-direction:row!important;box-shadow:none!important}
+.pay3.rcpt .pm button small{display:none!important}
+.pay3.rcpt .pm button::after{display:none!important}
+.pay3.rcpt .pm button.on{border-color:var(--pc)!important;background:color-mix(in srgb,var(--pc) 14%,#160d0e)!important}
+.pay3.rcpt .pm button .pl{background:none!important;width:auto!important;height:auto!important;margin:0!important;padding:0!important;box-shadow:none!important}
+.pay3.rcpt .pm button[data-m=bkash] .pl img,.pay3.rcpt .pm button[data-m=nagad] .pl img{height:26px!important;width:auto!important;max-width:100%;background:#fff;border-radius:6px;padding:2px 5px}
+.pay3.rcpt .pm button[data-m=bank] .pl,.pay3.rcpt .pm button[data-m=cash] .pl{display:none!important}
+.pay3.rcpt .pm button[data-m=bank] b,.pay3.rcpt .pm button[data-m=cash] b{display:block!important;font-size:14px;font-weight:600;color:#fff;margin:0}
+/* full-height sheet, button at bottom */
+.sheet:has(.pay3.rcpt){min-height:calc(100dvh - 56px);display:flex;flex-direction:column}
+.sheet:has(.pay3.rcpt)>*:has(.pay3.rcpt),.pay3.rcpt{flex:1;display:flex;flex-direction:column}
+.pay3.rcpt .p3-foot{margin-top:auto!important}
+.pay3.rcpt .r5 b.r5-no{display:block!important;visibility:visible!important}
+.pay3.rcpt.st-proof .pm{display:none!important}
+.pay3.rcpt .p3-rows div{font-size:14.5px!important;padding:4px 0!important}
+.pay3.rcpt .pm button[data-m=bkash] .pl img,.pay3.rcpt .pm button[data-m=nagad] .pl img{height:30px!important}
+@media (max-height:700px){.pay3.rcpt .p3-rows div{font-size:13px!important;padding:2px 0!important}}
+.pay3.rcpt .p3-rows div span{font-size:inherit!important}.pay3.rcpt .pm button[data-m=bkash] .pl img,.pay3.rcpt .pm button[data-m=nagad] .pl img{height:32px!important;max-width:none!important;padding:3px 8px!important}

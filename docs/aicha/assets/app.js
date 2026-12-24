@@ -539,8 +539,7 @@ function openPay(opt) {
         <div class="p3-top"><img class="pi-logo" src="assets/img/pay/${p.key}.svg" alt="${p.label}"><span class="ptype">${esc(p.type)} account</span></div>
         <div class="pi-main">
           ${p.qr ? `<button class="pi-qr" type="button" aria-label="Enlarge QR"><img class="payqr" src="${esc(p.qr)}" alt="${p.label} QR"></button>` : ''}
-          <div class="pi-acc" data-sub="${esc(p.label + " " + p.type + " · " + (p.acname || M.shop.name))}"><div class="p3-acct"><span class="p3-av"><img src="assets/img/pay/${p.key}.svg" alt=""></span><div class="p3-an"><b>${esc(p.acname || p.label)}</b><span>${esc(String(p.no).replace(/^(\d{5})(\d{6})$/, '$1-$2'))}</span><em>${esc(p.type)}</em></div><a class="p3-ic" href="tel:${esc(p.no)}" aria-label="Call"><svg viewBox="0 0 24 24"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg></a></div>
-            <button class="p3-cpy" data-copy="${esc(p.no)}"><svg viewBox="0 0 24 24"><path d="M16 1H4a2 2 0 0 0-2 2v14h2V3h12zm3 4H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2zm0 16H8V7h11z"/></svg>Copy number</button></div>
+          <div class="pi-acc r5"><span class="r5-tag"><img src="assets/img/pay/${p.key}.svg" alt="">${esc(p.type)}</span><b class="r5-no">${esc(String(p.no).replace(/^(\d{5})(\d{6})$/, '$1-$2'))}</b><span class="r5-nm">${esc(p.acname || M.shop.name)}</span><button class="p3-cpy r5-cpy" data-copy="${esc(p.no)}"><svg viewBox="0 0 24 24"><path d="M16 1H4a2 2 0 0 0-2 2v14h2V3h12zm3 4H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2zm0 16H8V7h11z"/></svg>Copy number</button></div>
         </div>
       </div>
         ${proofBox(p.key)}`;
