@@ -893,3 +893,12 @@ body.gated .cartbar,body.gated #aiFab,body.gated .tabs{visibility:hidden}
 .p3-cpy svg{width:16px;height:16px;fill:#fff}
 .p3-cpy:active{transform:scale(.98);filter:brightness(.95)}
 @media (max-height:700px){.p3-acct{padding:8px 10px}.p3-av{width:38px;height:38px}.p3-av img{width:28px;height:28px}.p3-an span{font-size:17px}.p3-an em{display:none}.p3-ic{width:36px;height:36px}.p3-cpy{height:38px;margin-top:6px}}
+/* v1.9.5 · sign-up form sits in the middle of the free space */
+@media (max-width:599px){
+.sheet.gate #sheetBody{flex:1;display:flex;flex-direction:column;min-height:0}
+.sheet.gate .reg-h{flex:none}
+.sheet.gate .reg-h+*{margin-top:auto!important}
+.sheet.gate #sheetBody>:last-child{margin-bottom:auto!important}
+.sheet.gate #sheetBody>.btn.full{align-self:center}
+}
+@media (max-width:599px){.sheet.gate #sheetBody>*{flex-shrink:0}.sheet.gate{overflow-y:auto}}
