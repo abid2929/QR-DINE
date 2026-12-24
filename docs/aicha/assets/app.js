@@ -275,13 +275,13 @@ function openRegister() {
     <button class="btn ac full" id="gGo">Continue</button>`);
   $('#gGo').onclick = async () => {
     const name = $('#gName').value.trim(), phone = $('#gPhone').value.replace(/\D/g, ''), email = $('#gEmail').value.trim();
-    if (!name) return toast('Please enter your name', 1);
-    if (!/^01[3-9]\d{8}$/.test(phone)) return toast('Enter a valid 11-digit mobile number', 1);
-    if (!/^\S+@\S+\.\S+$/.test(email)) return toast('Enter a valid Gmail', 1);
+    if (!name) return fieldErr($('#gName'), 'Please enter your name');
+    if (!/^01[3-9]\d{8}$/.test(phone)) return fieldErr($('#gPhone'), 'Enter a real mobile number (01XXXXXXXXX)');
+    { const ge = gmailErr(email); if (ge) return fieldErr($('#gEmail'), ge.msg, ge.fix); }
     const b = $('#gGo'); b.disabled = true; b.classList.add('busy');
     const r = await api('register', {name, phone, email});
     b.disabled = false; b.classList.remove('busy');
-    if (!r.ok) return toast(r.msg || 'Something went wrong', 1);
+    if (!r.ok) return r.field === 'email' ? fieldErr($('#gEmail'), r.msg, r.fix) : toast(r.msg || 'Something went wrong', 1);
     Object.assign(me, {name, phone, email, at:Date.now(), key:r.key || '', photo:r.photo || ''}); LS.set('me', me); renderAv();
     renderLoyalBanner(); if (WANTPAY) { WANTPAY = 0; sheet.close(); toast('Welcome, ' + firstName(name) + '!'); setTimeout(() => { openCart(); setTimeout(() => { const b = document.getElementById('toPay'); b && b.click(); }, 350); }, 300); } else showWelcome(name, false);
   };
@@ -419,6 +419,29 @@ function renderCartBar() {
   $('#aiFab').classList.toggle('up', show);
 }
 $('#cartBar').onclick = () => openCart();
+
+
+/* v1.9.9: Gmail + mobile checks with a short note under the field (and tap-to-fix for typos) */
+const gmailErr = e => {
+  e = String(e || '').trim().toLowerCase(); const m = e.match(/^([^@\s]+)@([^@\s]+)$/);
+  if (!m) return {msg: 'Enter your Gmail (name@gmail.com)'};
+  const [, u, d] = m, typo = ['gmial.com','gmal.com','gamil.com','gmaill.com','gnail.com','gmail.co','gmail.con','gmail.cm','gmail.om','gmail.comm','gmai.com','gmil.com','gmail.in','gmail.bd','googlemail.com'];
+  if (d !== 'gmail.com') { if (typo.includes(d) || /^g\w{2,5}l?\.c\w{0,2}$/.test(d)) { const fix = u + '@gmail.com'; return {msg: 'Did you mean ' + fix + '?', fix}; } return {msg: 'Please use a Gmail address'}; }
+  const plain = u.replace(/\./g, '');
+  if (!/^[a-z0-9.]+$/.test(u) || u[0] === '.' || u.endsWith('.') || u.includes('..')) return {msg: 'Gmail names use only letters, numbers and dots'};
+  if (plain.length < 6 || plain.length > 30) return {msg: 'A Gmail name is 6 to 30 characters'};
+  if (!/[a-z]/.test(plain) || /^(.)\1+$/.test(plain) || /^(test|fake|demo|example|sample|asdf|qwer|abcd|xyz|dummy|noemail|nomail|none)/.test(plain) || /^(123456|abcdef|qwerty)/.test(plain)) return {msg: 'Please enter your real Gmail'};
+  return null;
+};
+const fieldErr = (inp, msg, fix) => {
+  if (!inp) return; const f = inp.closest('.field') || inp.parentElement; let n = f.querySelector('.ferr');
+  if (!msg) { if (n) n.remove(); inp.classList.remove('bad'); return; }
+  if (!n) { n = document.createElement('small'); n.className = 'ferr'; f.append(n); }
+  n.innerHTML = fix ? `${esc(msg.replace(/ ?Did you mean .*$/, ''))}Did you mean <button type="button" class="ffix">${esc(fix)}</button>?` : esc(msg);
+  inp.classList.add('bad');
+  const b = n.querySelector('.ffix'); if (b) b.onclick = () => { inp.value = fix; fieldErr(inp); };
+  inp.addEventListener('input', () => fieldErr(inp), {once: true});
+};
 
 let L = null;
 const SHOW_WHO = false; // owner: hide name/number row in cart (set true to bring back)
