@@ -106,7 +106,7 @@ case 'order':
     if ($t['zone'] === 'outside' && $place === '') json_out(['ok' => false, 'msg' => 'Tell us where you are sitting outside (e.g. left of the gate)'], 422);
     if ($name === '') json_out(['ok' => false, 'msg' => 'Please enter your name'], 422);
     if (!preg_match('/^01[3-9]\d{8}$/', $phone)) json_out(['ok' => false, 'msg' => 'Enter a valid 11-digit mobile number'], 422);
-    if ($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL)) json_out(['ok' => false, 'msg' => 'Email is not valid'], 422);
+    if (!filter_var($email, FILTER_VALIDATE_EMAIL)) json_out(['ok' => false, 'msg' => 'Please sign up with your Gmail before ordering'], 422);
     if (!in_array($method, ['bkash', 'nagad', 'bank', 'cash'], true) || S($method . '_on', $method === 'cash' ? '1' : '0') !== '1') json_out(['ok' => false, 'msg' => 'Choose a payment method'], 422);
     $proof = '';
     if ($method === 'cash') { $trx = ''; $sender = ''; $last4 = ''; $proofData = ''; }

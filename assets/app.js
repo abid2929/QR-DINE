@@ -52,7 +52,7 @@ $$('.tabs button').forEach(b => b.onclick = () => go(b.dataset.v));
   const show = i => { n = (i + dots.length) % dots.length; sl.scrollTo({left: sl.clientWidth * n, behavior: 'smooth'}); dots.forEach((d, k) => d.classList.toggle('on', k === n)); };
   sl.addEventListener('scroll', () => { const i = Math.round(sl.scrollLeft / sl.clientWidth); dots.forEach((d, k) => d.classList.toggle('on', k === i)); n = i; }, {passive:true});
   setInterval(() => { if (document.visibilityState === 'visible' && $('#v-menu').classList.contains('on')) show(n + 1); }, 4500);
-  $$('.slide').forEach(s => s.onclick = () => document.getElementById('c' + s.dataset.c)?.scrollIntoView({behavior:'smooth'}));
+  $$('.slide').forEach(s => s.onclick = () => showCat(s.dataset.c));
 })();
 
 /* ---------- menu ---------- */
@@ -76,7 +76,9 @@ async function init() {
   pollTable(); renderAv();
   if (me.phone && !me.at) { me.at = Date.now(); LS.set('me', me); }
   // let the guest look at the menu first, then ask them to log in
-  if (!me.phone || !me.email) gateT = setTimeout(() => { if (!me.phone || !me.email) openRegister(); }, GATE_SEC * 1000);
+  const gskip = (() => { try { return sessionStorage.getItem('tqr_gskip'); } catch (e) { return null; } })();
+  if (gskip) {}
+  else if (!me.phone || !me.email) gateT = setTimeout(() => { if (!me.phone || !me.email) openRegister(); }, GATE_SEC * 1000);
   else if (Date.now() - me.at > LOGIN_DAYS * 864e5) gateT = setTimeout(openLogin, GATE_SEC * 1000);
   else if (LS.get('seen', '') !== todayKey()) setTimeout(() => showWelcome(me.name, true), 500);
   else setTimeout(showPopup, 700);
@@ -92,13 +94,13 @@ function gateOpen(head, body) {
   const img = gateImg();
   sheet.open(`<div class="g2"><div class="g2-ph"${img ? ` style="background-image:url('${esc(img)}')"` : ''}></div>
     <div class="g2-brand">${M.shop.logo ? `<img src="${esc(M.shop.logo)}" alt="">` : ''}<b>${esc(M.shop.name)}</b></div>
-    <div class="g2-body"><div class="g2-h">${head}</div>${body}</div></div>`, true);
-  $('#sheet').classList.add('g2s');
+    <div class="g2-body"><div class="g2-h">${head}</div>${body}</div></div><button type="button" class="g2-x" id="gX" aria-label="Close"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`, true);
+  $('#sheet').classList.add('g2s'); $('#gX').onclick = gateClose;
 }
 /* login once per device; after 30 days only number OR Gmail is asked again */
 const LOGIN_DAYS = 30;
 function openLogin() {
-  gateOpen(`<h2>Welcome back${me.name ? `, <em>${esc(me.name.split(' ')[0])}</em>` : ''}.</h2><p>Number or Gmail</p>`,
+  gateOpen(`<h2>Welcome back${me.name ? `, <em>${esc(firstName(me.name))}</em>` : ''}.</h2><p>Number or Gmail</p>`,
     `<div class="field"><label>Mobile number or Gmail</label><input id="gId" autocomplete="username" placeholder="01XXXXXXXXX or you@gmail.com"></div>
     <button class="btn ac full" id="gGo">Continue</button>
     <button class="btn ghost full" id="gNew">I'm new here</button>`);
@@ -113,7 +115,7 @@ function openLogin() {
     if (!r.ok) { toast(r.msg || 'Not found', 1); if (r.new) { Object.assign(me, id.includes('@') ? {email:id, phone:''} : {phone:id, email:''}); openRegister(); } return; }
     Object.assign(me, {name:r.name, phone:r.phone, email:r.email || me.email, at:Date.now(), key:r.key || '', photo:r.photo || ''}); LS.set('me', me); renderAv();
     if (!me.email) return openRegister();
-    renderLoyalBanner(); showWelcome(r.name, true);
+    renderLoyalBanner(); if (WANTPAY) { WANTPAY = 0; sheet.close(); toast('Welcome back, ' + firstName(r.name) + '!'); setTimeout(() => { openCart(); setTimeout(() => { const b = document.getElementById('toPay'); b && b.click(); }, 350); }, 300); } else showWelcome(r.name, true);
   };
 }
 
@@ -131,7 +133,7 @@ const CAT_TAG = {}, CAT_TAG_OLD = {'ai-scream':'Soft serve cones', 'sund-ai':'Su
 function renderMenu() {
   const first = c => M.items.find(i => i.cat_id === +c.id);
   $('#circles').innerHTML = M.cats.filter(first).map(c => `<button data-c="${c.id}"><span><img src="${esc(first(c).img)}" alt="" loading="lazy"></span>${esc(c.name.replace(/\s*[\u0980-\u09FF].*$/, '') || c.name)}</button>`).join('');
-  $('#cats').innerHTML = M.cats.filter(first).map((c, n) => `<button data-c="${c.id}" class="${n ? '' : 'on'}">${esc(c.name.replace(/\s*[\u0980-\u09FF].*$/, '') || c.name)}</button>`).join('');
+  $('#cats').innerHTML = `<button data-c="all" class="${CUR === 'all' ? 'on' : ''}">All</button>` + M.cats.filter(first).map((c, n) => `<button data-c="${c.id}" class="${String(c.id) === CUR ? 'on' : ''}">${esc(c.name.replace(/\s*[\u0980-\u09FF].*$/, '') || c.name)}</button>`).join('');
   const pop = M.items.filter(i => i.popular);
   $('#popWrap').hidden = !pop.length;
   $('#pop').innerHTML = pop.map(card).join('');
@@ -141,7 +143,7 @@ function renderMenu() {
     const nm = c.name.replace(/\s*[\u0980-\u09FF].*$/, '') || c.name, tag = CAT_TAG[nm.toLowerCase()] || '';
     return `<section class="catblock" id="c${c.id}"><div class="cat-h"><span class="cat-img"><img src="${esc(its[0].img)}" alt="" loading="lazy"></span><div class="cat-t"><h2>${esc(nm)}</h2>${tag ? `<p>${esc(tag)}</p>` : ''}</div><span class="cat-n">${its.length} item${its.length > 1 ? 's' : ''}</span></div><div class="grid">${its.map(card).join('')}</div></section>`;
   }).join('');
-  renderFav(); renderAgain();
+  renderFav(); renderAgain(); if (CUR !== 'all') showCat(CUR, 0, 1);
 }
 function refreshCtl(id) { $$(`[data-ctl="${id}"]`).forEach(el => el.innerHTML = itemCtl(byId(id))); }
 function setQty(id, q) {
@@ -151,14 +153,38 @@ function setQty(id, q) {
   const cb = $('#cartBar'); cb.classList.remove('pop'); void cb.offsetWidth; cb.classList.add('pop');
 }
 document.addEventListener('click', e => {
-  const a = e.target.closest('[data-add]'); if (a) { if (needLogin()) return; setQty(+a.dataset.add, 1); return; }
+  const a = e.target.closest('[data-add]'); if (a) { setQty(+a.dataset.add, 1); return; }
   const d = e.target.closest('.qty [data-d]'); if (d) { const id = +d.closest('.qty').dataset.id; setQty(id, (cart[id] || 0) + +d.dataset.d); if ($('#cartList')) renderCart(); return; }
   const o = e.target.closest('[data-open]'); if (o) { openItem(+o.dataset.open); return; }
-  const c = e.target.closest('.cats button, .circles button'); if (c) { $$('.cats button').forEach(b => b.classList.toggle('on', b.dataset.c === c.dataset.c)); document.getElementById('c' + c.dataset.c)?.scrollIntoView({behavior:'smooth'}); }
+  const c = e.target.closest('.cats button, .circles button'); if (c) showCat(c.dataset.c);
 });
 // highlight category chip while scrolling
 const io = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) { const id = en.target.id.slice(1); $$('.cats button').forEach(b => b.classList.toggle('on', b.dataset.c === id)); $(`.cats button[data-c="${id}"]`)?.scrollIntoView({inline:'center', block:'nearest'}); } }), {rootMargin:'-45% 0px -50% 0px'});
-new MutationObserver(() => $$('.catblock').forEach(s => io.observe(s))).observe($('#menuList'), {childList:true});
+/* v1.9.8 category view: a chip shows only that category, sliding sideways (owner) */
+let CUR = 'all';
+function catOrder() { return ['all'].concat(M.cats.filter(c => M.items.some(i => i.cat_id === +c.id)).map(c => String(c.id))); }
+function showCat(id, dir, quiet) {
+  id = String(id || 'all'); const ord = catOrder(); if (!ord.includes(id)) id = 'all';
+  const prev = CUR; CUR = id;
+  if (dir === undefined) dir = ord.indexOf(id) >= ord.indexOf(prev) ? 1 : -1;
+  const q = $('#q'); if (q && q.value) { q.value = ''; q.dispatchEvent(new Event('input')); }
+  document.body.classList.toggle('catmode', id !== 'all');
+  $$('#menuList .catblock').forEach(b => b.hidden = id !== 'all' && b.id !== 'c' + id);
+  $$('.cats button').forEach(b => b.classList.toggle('on', b.dataset.c === id));
+  const chip = $(`.cats button[data-c="${id}"]`); if (chip) { const n = $('#cats'); n.scrollTo({left: chip.offsetLeft - (n.clientWidth - chip.offsetWidth) / 2, behavior: quiet ? 'auto' : 'smooth'}); }
+  if (quiet) return;
+  if (id !== 'all' && prev === 'all') history.pushState({cat: 1}, '');
+  if (id === 'all' && prev !== 'all' && history.state && history.state.cat) history.back();
+  const v = $('#menuList'); v.classList.remove('sl-l', 'sl-r'); void v.offsetWidth; if (prev !== id) v.classList.add(dir > 0 ? 'sl-l' : 'sl-r');
+  window.scrollTo({top: 0, behavior: 'auto'});
+}
+addEventListener('popstate', () => { if (CUR !== 'all') showCat('all', -1); });
+(() => { let x0 = null, y0, t0; const el = document.getElementById('menuList');
+  el.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; t0 = Date.now(); }, {passive: true});
+  el.addEventListener('touchend', e => { if (x0 === null || !M || !M.ok) return; const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null;
+    if (Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 1.6 || Date.now() - t0 > 700) return;
+    const ord = catOrder(), i = ord.indexOf(CUR), n = i + (dx < 0 ? 1 : -1); if (n >= 0 && n < ord.length) showCat(ord[n], dx < 0 ? 1 : -1); }, {passive: true});
+})();
 /* ---------- v1.9: drink options, favourites, order again ---------- */
 const DRINK_RE = /tea|coffee|frappe|lemon|boba|drink|juice|lassi|shake|float|latte|squash/i;
 const isDrink = i => { const c = M.cats.find(c => +c.id === i.cat_id); return DRINK_RE.test((c ? c.name : '') + ' ' + i.name) && !/ice ?cream|scream|sund/i.test(c ? c.name : ''); };
@@ -193,7 +219,7 @@ function renderAgain() {
   box.hidden = false;
   box.innerHTML = `<div class="again"><div class="ag-t"><small>Order again</small><b>Your last order</b><span>${its.map(i => esc(i.name) + (i.qty > 1 ? ' ×' + i.qty : '')).join(', ')}</span></div>
     <div class="ag-imgs">${its.slice(0, 3).map(i => `<img src="${esc(i.img)}" alt="">`).join('')}</div><button class="ag-go" id="agGo">Add all · ${tk(its.reduce((s, i) => s + i.price * i.qty, 0))}</button></div>`;
-  $('#agGo').onclick = () => { if (needLogin()) return; its.forEach(i => { cart[i.id] = Math.min(20, (cart[i.id] || 0) + i.qty); }); LS.set('cart_' + T, cart); renderMenu(); renderCartBar(); toast('Added to your cart'); openCart(); };
+  $('#agGo').onclick = () => { its.forEach(i => { cart[i.id] = Math.min(20, (cart[i.id] || 0) + i.qty); }); LS.set('cart_' + T, cart); renderMenu(); renderCartBar(); toast('Added to your cart'); openCart(); };
 }
 
 /* ---------- menu chart ---------- */
@@ -209,8 +235,9 @@ function openChart() {
   $('#mcX').onclick = () => sheet.close();
   $$('.mc-jump button').forEach(b => b.onclick = () => { const t = $('#mc' + b.dataset.j); $('#sheet').scrollTo({top:t.offsetTop - 60, behavior:'smooth'}); });
   const clearQ = () => { const q = $('#q'); if (q.value) { q.value = ''; q.dispatchEvent(new Event('input')); } go('menu'); sheet.close(); };
-  $$('.mc-ch').forEach(b => b.onclick = () => { clearQ(); setTimeout(() => document.getElementById('c' + b.dataset.gc)?.scrollIntoView({behavior:'smooth'}), 250); });
+  $$('.mc-ch').forEach(b => b.onclick = () => { clearQ(); setTimeout(() => showCat(b.dataset.gc), 250); });
   $$('.mc-row').forEach(b => b.onclick = () => { clearQ(); setTimeout(() => {
+    const it = byId(+b.dataset.go); if (it) showCat(it.cat_id);
     const el = $(`#menuList .pcard[data-i="${b.dataset.go}"]`); if (!el) return openItem(+b.dataset.go);
     el.scrollIntoView({behavior:'smooth', block:'center'}); el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
   }, 250); });
@@ -219,6 +246,7 @@ if ($('#menuBtn')) $('#menuBtn').onclick = () => { if (M && M.ok) openChart(); }
 // search
 $('#q').addEventListener('input', () => {
   const q = $('#q').value.trim().toLowerCase();
+  if (q && CUR !== 'all') { CUR = 'all'; document.body.classList.toggle('catmode', false); $$('.cats button').forEach(b => b.classList.toggle('on', b.dataset.c === 'all')); }
   let hits = 0;
   $$('#menuList .pcard').forEach(c => { const ok = !q || c.dataset.name.includes(q); c.hidden = !ok; if (ok) hits++; });
   $$('#menuList .catblock').forEach(b => b.hidden = ![...b.querySelectorAll('.pcard')].some(c => !c.hidden));
@@ -235,7 +263,7 @@ function openItem(id) {
   const mark = () => { const o = optOf(i); $$('.chips2').forEach(g => g.querySelectorAll('button').forEach(b => b.classList.toggle('on', o[g.dataset.o] === b.dataset.v))); };
   $$('.chips2 button').forEach(b => b.onclick = () => { OPTS[i.id] = {...optOf(i), [b.parentNode.dataset.o]:b.dataset.v}; LS.set('opts_' + T, OPTS); mark(); if ($('#cartList')) renderCart(); });
   mark();
-  $('#dBack').onclick = () => { if (!cart[i.id]) { if (needLogin()) return; setQty(i.id, 1); toast('Added · ' + i.name); } sheet.close(); };
+  $('#dBack').onclick = () => { if (!cart[i.id]) { setQty(i.id, 1); toast('Added · ' + i.name); } sheet.close(); };
 }
 
 /* ---------- first visit ---------- */
@@ -255,15 +283,16 @@ function openRegister() {
     b.disabled = false; b.classList.remove('busy');
     if (!r.ok) return toast(r.msg || 'Something went wrong', 1);
     Object.assign(me, {name, phone, email, at:Date.now(), key:r.key || '', photo:r.photo || ''}); LS.set('me', me); renderAv();
-    renderLoyalBanner(); showWelcome(name, false);
+    renderLoyalBanner(); if (WANTPAY) { WANTPAY = 0; sheet.close(); toast('Welcome, ' + firstName(name) + '!'); setTimeout(() => { openCart(); setTimeout(() => { const b = document.getElementById('toPay'); b && b.click(); }, 350); }, 300); } else showWelcome(name, false);
   };
 }
 
 /* ---------- beautiful welcome after login ---------- */
-const GATE_SEC = 3; let gateT = 0;
+const GATE_SEC = 3; let gateT = 0, WANTPAY = 0;
+function gateClose() { sheet.close(); try { sessionStorage.setItem('tqr_gskip', '1'); } catch (e) {} if (WANTPAY) { WANTPAY = 0; setTimeout(openCart, 300); } }
 const needLogin = () => { const out = !me.phone || !me.email || Date.now() - (me.at || 0) > LOGIN_DAYS * 864e5; if (out) { clearTimeout(gateT); (me.phone && me.email ? openLogin : openRegister)(); } return out; };
 function showWelcome(name, back) {
-  const first = esc(String(name).split(' ')[0]);
+  const first = esc(firstName(name));
   const conf = Array.from({length:26}, (_, n) => `<i style="--x:${(n * 37) % 100}%;--d:${(n % 7) * .12}s;--c:${['#e30613','#ffb800','#ff6b74','#1f9d61','#2a7de1','#ff8a3d'][n % 6]};--r:${n * 29}deg"></i>`).join('');
   sheet.open(`<div class="wel"><button class="wel-x" id="wX" aria-label="Close">✕</button><div class="conf">${conf}</div>
     ${M.shop.logo ? `<img class="wel-logo" src="${esc(M.shop.logo)}" alt="">` : ''}
@@ -287,7 +316,8 @@ function showWelcome(name, back) {
 /* ---------- profile (with photo) ---------- */
 const avHtml = (photo, name) => photo ? `<img src="${esc(photo)}" alt="">` : `<span>${esc((name || '?').trim().charAt(0).toUpperCase())}</span>`;
 function renderAv() { const b = $('#hAv'); if (!b) return; b.hidden = !me.phone; b.innerHTML = avHtml(me.photo, me.name); renderHi(); }
-function renderHi() { const g = $('#h5gm'); if (!g) return; const n = (me.name || '').trim().split(/\s+/)[0]; const h = new Date().getHours(); g.innerHTML = `<i></i>${h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'}${n ? ', ' + esc(n) : ''}`; }
+function firstName(s) { const w = String(s || '').trim().split(/\s+/).filter(Boolean); const skip = /^(md\.?|mst\.?|mohammad|mohammed|muhammad|mohd\.?|mosammat|mosammot|most\.?|sk\.?|sheikh|dr\.?|engr\.?)$/i; const k = w.find(x => !skip.test(x)); return k || w[0] || ''; }
+function renderHi() { const g = $('#h5gm'); if (!g) return; const n = firstName(me.name); const h = new Date().getHours(); g.innerHTML = `<i></i>${h >= 4 && h < 12 ? 'Good morning' : h >= 12 && h < 17 ? 'Good afternoon' : 'Good evening'}${n ? ', ' + esc(n) : ''}`; }
 $('#hAv').onclick = () => go('profile');
 async function ensureKey() {
   if (me.key || !me.phone) return;
@@ -394,17 +424,17 @@ let L = null;
 function openCart() {
   sheet.open(`<h2>Your order</h2><div class="steps"><i class="on"></i><i></i><i></i></div>
     <div id="cartList"></div>
-    <div class="who"><span>${esc(me.name || '')} · ${esc(me.phone || '')}</span><button id="editMe">Edit</button></div>
+    ${me.phone ? `<div class="who"><span>${esc(me.name || '')} · ${esc(me.phone || '')}</span><button id="editMe">Edit</button></div>` : ''}
     <div id="cLoyal"></div>
     ${M.table.outside ? `<div class="field"><label>Where are you sitting?</label><input id="cPlace" value="${esc(LS.get('place', ''))}" placeholder="e.g. left of the gate, under the red umbrella"></div>` : ''}
     <div class="field"><label>Note <small>(optional)</small></label><input id="cNote"></div>
     <button class="btn ac full" id="toPay">Go to payment</button>`);
   renderCart();
-  $('#editMe').onclick = openRegister;
+  if ($('#editMe')) $('#editMe').onclick = openRegister;
   if (me.phone) checkLoyal(me.phone);
   $('#toPay').onclick = () => {
     if (!cartLines().length) return toast('Your cart is empty', 1);
-    if (!me.phone) return openRegister();
+    if (needLogin()) { WANTPAY = 1; return; }
     const place = $('#cPlace') ? $('#cPlace').value.trim() : '';
     if (M.table.outside && !place) return toast('Tell us where you are sitting', 1);
     if (place) LS.set('place', place);
@@ -435,9 +465,9 @@ function proofBox(k) {
   const last = k === 'bank' ? 'Last 4 digits of your account' : 'Last 4 digits of the number you paid from';
   return `<div class="p3-proofwrap"><div class="p3-sec"><i>2</i>Confirm your payment</div><div class="proof">
     ${k === 'bank' ? '' : `<label class="pf-from"><span><small>Paid from</small></span><input id="pFrom" inputmode="tel" maxlength="14" value="${esc(me.phone || '')}"></label>`}
-    <div class="pf-tabs ${k === 'bank' ? '' : 'two'}"><button data-pm="trx" class="${proofMode === 'trx' ? 'on' : ''}"><i>#</i>${k === 'bank' ? 'Reference' : 'TrxID'}</button><button data-pm="shot" class="${proofMode === 'shot' ? 'on' : ''}"><i>📷</i>Screenshot</button>${k === 'bank' ? `<button data-pm="last4" class="${proofMode === 'last4' ? 'on' : ''}"><i>🔢</i>Last 4 digits</button>` : ''}</div>
+    <div class="pf-tabs ${k === 'bank' ? '' : 'two'}"><button data-pm="trx" class="${proofMode === 'trx' ? 'on' : ''}"><i>#</i>${k === 'bank' ? 'Reference' : 'TrxID'}</button><button data-pm="shot" class="${proofMode === 'shot' ? 'on' : ''}"><i class="ic"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></i>Screenshot</button>${k === 'bank' ? `<button data-pm="last4" class="${proofMode === 'last4' ? 'on' : ''}"><i>🔢</i>Last 4 digits</button>` : ''}</div>
     <div class="pf-b" data-b="trx"><input id="pTrx" autocapitalize="characters" placeholder="${k === 'bank' ? 'e.g. FT2412XXXX' : 'e.g. BHK7XXXXXX (from your SMS)'}"></div>
-    <div class="pf-b" data-b="shot"><label class="pf-up" id="pfUp"><input type="file" id="pShot" accept="image/*" hidden><span class="pf-ph"><i>📷</i><b>Add screenshot</b></span></label></div>
+    <div class="pf-b" data-b="shot"><label class="pf-up" id="pfUp"><input type="file" id="pShot" accept="image/*" hidden><span class="pf-ph"><i class="ic"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></i><b>Add screenshot</b></span></label></div>
     <div class="pf-b" data-b="last4"><input id="pLast4" inputmode="numeric" maxlength="4" placeholder="${last}" class="l4"></div></div></div>`;
 }
 function wireProof() {
@@ -645,7 +675,7 @@ let chatLog = LS.get('chat_' + T, []);
 const bubble = m => `<div class="bub ${m.role === 'ai' ? 'a' : 'u'}">${esc(m.text)}${m.items && m.items.length ? `<div class="sug">${m.items.map(id => byId(id)).filter(Boolean).map(i => `<div class="s"><img src="${esc(i.img)}" alt=""><div>${esc(i.name)}<small>${tk(i.price)}</small></div><span class="ctl" data-ctl="${i.id}">${itemCtl(i)}</span></div>`).join('')}</div>` : ''}</div>`;
 function openChat() {
   const hello = {role:'ai', text:`Hi${me.name ? ' ' + me.name : ''}! What would you like today?`};
-  sheet.open(`<h2>✨ Ask AI</h2><div class="chat" id="chat"></div>
+  sheet.open(`<h2>Ask AI</h2><div class="chat" id="chat"></div>
     <div class="chips">${['Something under ৳250', 'What is most popular?', 'Something spicy', 'Suggest for 2 people', 'Something hot'].map(c => `<button>${c}</button>`).join('')}</div>
     <form class="ask" id="askF"><input id="askI" placeholder="Ask me anything…" autocomplete="off"><button aria-label="Send">➤</button></form>`);
   const box = $('#chat');
@@ -732,3 +762,36 @@ init();
 
 /* AI button steps aside while scrolling */
 { let st = 0; addEventListener('scroll', () => { document.body.classList.add('scrolling'); clearTimeout(st); st = setTimeout(() => document.body.classList.remove('scrolling'), 700); }, {passive:true}); }
+
+/* Ask AI lives in the header */
+{ const f = document.getElementById('aiFab'), t = document.querySelector('.tright'); if (f && t) t.prepend(f); }
+
+/* v1.9.8: arrow buttons on sideways product rows (owner: show there is more) */
+(() => {
+  const ARR = d => `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="${d > 0 ? 'M9 5l7 7-7 7' : 'M15 5l-7 7 7 7'}"/></svg>`;
+  const upd = r => { const w = r.closest('.rail'); if (!w) return; const max = r.scrollWidth - r.clientWidth - 4;
+    w.querySelector('.rl-l').classList.toggle('show', r.scrollLeft > 30); w.querySelector('.rl-r').classList.toggle('show', max > 30 && r.scrollLeft < max - 26); };
+  const setup = () => document.querySelectorAll('.pop').forEach(r => {
+    if (!r.parentElement.classList.contains('rail')) {
+      const w = document.createElement('div'); w.className = 'rail'; r.before(w); w.append(r);
+      [-1, 1].forEach(d => { const b = document.createElement('button'); b.type = 'button'; b.className = 'rl ' + (d > 0 ? 'rl-r' : 'rl-l'); b.setAttribute('aria-label', d > 0 ? 'More' : 'Back'); b.innerHTML = ARR(d);
+        b.onclick = e => { e.stopPropagation(); const c = r.querySelector(':scope > *'); r.scrollBy({left: d * ((c ? c.offsetWidth + 12 : 160) * (r.clientWidth > 600 ? 2 : 1)), behavior: 'smooth'}); }; w.append(b); });
+      r.addEventListener('scroll', () => upd(r), {passive: true});
+    }
+    upd(r);
+  });
+  let t; new MutationObserver(() => { clearTimeout(t); t = setTimeout(setup, 120); }).observe(document.body, {childList: true, subtree: true});
+  addEventListener('resize', setup); setup();
+})();
+
+/* v1.9.8: cart lives in the header at the top of the page, floating pill only after scrolling (never covers the first products) */
+(() => {
+  const t = document.querySelector('.tright'), cb = document.getElementById('cartBar'); if (!t || !cb) return;
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'hbag'; b.id = 'hBag'; b.hidden = true; b.setAttribute('aria-label', 'Cart');
+  b.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l-1 13H7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg><i></i>';
+  const menu = document.getElementById('menuBtn'); menu && menu.parentElement === t ? t.insertBefore(b, menu) : t.append(b);
+  b.onclick = () => cb.click();
+  const sync = () => { const n = (document.getElementById('cbCount') || {}).textContent || ''; b.querySelector('i').textContent = n; b.hidden = cb.hidden || !n; };
+  new MutationObserver(sync).observe(cb, {attributes: true, childList: true, subtree: true, characterData: true}); sync();
+  const deep = () => document.body.classList.toggle('deep', scrollY > 380); addEventListener('scroll', deep, {passive: true}); deep();
+})();

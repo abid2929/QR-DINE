@@ -97,7 +97,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     case 'table_del': db()->prepare('DELETE FROM tables WHERE id=?')->execute([(int)$_POST['id']]); back('টেবিল মুছে ফেলা হয়েছে');
 
     case 'settings':
-        $keys = ['name','tagline','phone','address','wifi_name','wifi_pass','kitchen_pin','theme',
+        $keys = ['name','tagline','phone','address','wifi_name','wifi_pass','kitchen_pin','counter_pin','theme',
                  'bkash_no','bkash_type','bkash_name','nagad_name','nagad_no','nagad_type','bank_info','bank_acc','loyal_days','loyal_reward','loyal_item','email_from','ai_key','ai_model','friday_subject','friday_body','friday_hour','popup_kick','popup_title','popup_text','popup_btn','popup_search','popup_until','prep_base','prep_per','bkash_fee','nagad_fee'];
         foreach ($keys as $k) if (isset($_POST[$k])) S_set($k, trim((string)$_POST[$k]));
         foreach (($_POST['checks'] ?? '') ? explode(',', $_POST['checks']) : [] as $k) S_set($k, isset($_POST[$k]) ? '1' : '0');
@@ -195,7 +195,7 @@ if (!isset($nav[$p])) $p = 'home';
 <header class="ah">
   <a class="ab" href="./"><?php if (S('logo')): ?><img class="ab-logo" src="../<?= h(S('logo')) ?>" alt=""><?php else: ?><span><?= h(mb_substr(S('name'), 0, 1)) ?></span><?php endif; ?><b><?= h(S('name')) ?></b></a>
   <nav class="an"><?php foreach ($nav as $k => [$ic, $lb]): ?><a href="./?p=<?= $k ?>" class="<?= $k === $p ? 'on' : '' ?>"><?= $lb ?><?php if ($k === 'home'): ?><i class="bdg" id="bdg" hidden></i><?php endif; ?></a><?php endforeach; ?></nav>
-  <div class="aa"><a href="../kitchen/" target="_blank" class="btn sm ghost">কিচেন</a><a href="./?out=1" class="btn sm ghost">বের হন</a></div>
+  <div class="aa"><a href="../counter/" target="_blank" class="btn sm ghost">কাউন্টার</a><a href="../kitchen/" target="_blank" class="btn sm ghost">কিচেন</a><a href="./?out=1" class="btn sm ghost">বের হন</a></div>
 </header>
 <main class="am">
 <?php if ($flash): ?><div class="alert"><?= h($flash) ?></div><?php endif; ?>
@@ -454,7 +454,7 @@ case 'settings': ?>
       <label>Wi-Fi নাম<input name="wifi_name" value="<?= h(S('wifi_name')) ?>"></label>
       <label>Wi-Fi পাসওয়ার্ড<input name="wifi_pass" value="<?= h(S('wifi_pass')) ?>"></label>
       <label>ব্র্যান্ড রং<input name="theme" type="color" value="<?= h(S('theme')) ?>"></label>
-      <label>কিচেন স্ক্রিনের পিন<input name="kitchen_pin" value="<?= h(S('kitchen_pin')) ?>"></label></div>
+      <label>কিচেন স্ক্রিনের পিন<input name="kitchen_pin" value="<?= h(S('kitchen_pin')) ?>"></label><label>কাউন্টার স্ক্রিনের পিন<input name="counter_pin" value="<?= h(S('counter_pin', '4321')) ?>"></label></div>
       <div class="row2"><label>একটা অর্ডার বানাতে কত মিনিট (প্রথম অর্ডার)<input type="number" min="1" name="prep_base" value="<?= h(S('prep_base') ?: '5') ?>"></label>
       <label>লাইনে আগের প্রতিটা অর্ডারের জন্য আরো কত মিনিট<input type="number" min="1" name="prep_per" value="<?= h(S('prep_per') ?: '3') ?>"></label></div>
       <p class="muted" style="margin:-4px 0 12px;font-size:12.5px">কাস্টমার "My order"-এ তার সিরিয়াল আর আনুমানিক সময় দেখবে। যেমন আগে ১০টা অর্ডার থাকলে: ৫ + ১০×৩ = প্রায় ৩৫ মিনিট।</p>

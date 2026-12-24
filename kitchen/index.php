@@ -67,7 +67,7 @@ async function load() {
       <button class="btn full ${s === 'ready' ? 'ok' : 'ac'}" data-id="${o.id}" data-to="${next[s][0]}">${next[s][1]}</button></div>`).join('') || '<p class="none">কোনো অর্ডার নেই</p>';
   });
   $('#kCalls').innerHTML = r.calls.map(c => `<button class="call" data-call="${c.id}">${KIND[c.kind] || c.kind} · <b>${c.zone === 'outside' ? '🌳 বাইরে: ' + esc(c.place || '') : esc(c.tbl)}</b> <small>✓ শেষ</small></button>`).join('');
-  $('#kPay').hidden = !r.pay_check; $('#kPay').textContent = r.pay_check + 'টি পেমেন্ট যাচাই বাকি (অ্যাডমিন)';
+  $('#kPay').hidden = !r.pay_check; $('#kPay').textContent = r.pay_check + 'টি পেমেন্ট যাচাই বাকি (কাউন্টার)';
 }
 document.addEventListener('click', async e => {
   const b = e.target.closest('[data-to]'), c = e.target.closest('[data-call]');
