@@ -17,6 +17,13 @@ const copy = (txt, msg) => { (navigator.clipboard?.writeText(txt) || Promise.rej
 let M = null;
 let cart = LS.get('cart_' + T, {});
 const me = LS.get('me', {name:'', phone:'', email:''});
+
+function wipeMe() {
+  Object.keys(localStorage).filter(k => k.startsWith('tqr_') && k !== 'tqr_device').forEach(k => localStorage.removeItem(k));
+  try { sessionStorage.clear(); } catch (e) {}
+  location.replace(location.pathname + location.search);
+}
+window.addEventListener('pageshow', e => { if (e.persisted && me.phone && !LS.get('me', {}).phone) location.reload(); });
 const byId = id => M.items.find(i => i.id === +id);
 
 /* ---------- sheet ---------- */
@@ -315,7 +322,7 @@ async function loadProfile() {
     const f = e.target.files[0]; if (!f) return;
     try { $('#pAv').innerHTML = '<span class="spin"></span>'; await save({photo: await shrink(f)}); } catch (x) { toast('Could not read this photo', 1); loadProfile(); }
   };
-  $('#pOut').onclick = () => { if (!confirm('Log out from this phone?')) return; localStorage.removeItem('tqr_me'); location.reload(); };
+  $('#pOut').onclick = () => { if (!confirm('Log out from this phone?')) return; wipeMe(); };
 }
 /* resize photo on the phone to 320px square before upload */
 function shrink(file) {
