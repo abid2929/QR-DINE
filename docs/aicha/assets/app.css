@@ -904,3 +904,58 @@ body.gated .cartbar,body.gated #aiFab,body.gated .tabs{visibility:hidden}
 @media (max-width:599px){.sheet.gate #sheetBody>*{flex-shrink:0}.sheet.gate{overflow-y:auto}}
 
 .svc .ic{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:#fdecee}.svc .ic svg{width:21px;height:21px;fill:none;stroke:var(--ac,#e30613);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.svc button.sent .ic{background:#dff3e8}.svc button.sent .ic svg{stroke:var(--ok)}
+
+/* ===== v1.9.7 sign-up / login: photo + dark form ===== */
+.scrim.gate:has(+ .sheet.g2s),.scrim.gate{transition:background .3s}
+body.gated .scrim.gate{background:#140b0c}
+.sheet.gate.g2s{background:#140b0c!important;color:#fff;padding:0!important;overflow:hidden;overflow-y:auto}
+.sheet.gate.g2s #sheetBody{margin:0!important;padding:0;min-height:100%;display:flex;flex-direction:column}
+.sheet.gate.g2s #sheetBody>*{margin:0!important}
+.g2{position:relative;flex:1;display:flex;flex-direction:column;min-height:100dvh;overflow:hidden}
+.g2-ph{position:absolute;inset:0 0 auto;height:58%;background:#7a0008 center 30%/cover no-repeat;animation:g2zoom 1.6s cubic-bezier(.2,.7,.2,1) both}
+.g2-ph::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.32) 0,transparent 24%,transparent 58%,#140b0c 100%)}
+.g2-brand{position:relative;z-index:2;display:flex;align-items:center;gap:10px;padding:calc(20px + env(safe-area-inset-top)) 20px 0;font-weight:700;font-size:17px;color:#fff;animation:g2down .7s .15s both}
+.g2-brand img{width:40px;height:40px;border-radius:12px;box-shadow:0 6px 16px -6px rgba(0,0,0,.5)}
+.g2-body{position:relative;z-index:2;margin-top:auto!important;padding:0 20px calc(22px + env(safe-area-inset-bottom))}
+.g2-body>*{animation:g2up .6s cubic-bezier(.2,.8,.2,1) both}
+.g2-body>:nth-child(1){animation-delay:.35s}.g2-body>:nth-child(2){animation-delay:.45s}.g2-body>:nth-child(3){animation-delay:.53s}
+.g2-body>:nth-child(4){animation-delay:.61s}.g2-body>:nth-child(5){animation-delay:.69s}.g2-body>:nth-child(6){animation-delay:.77s}
+.g2-h{margin-bottom:16px}
+.g2-h h2{font-size:29px!important;line-height:1.1;font-weight:700;letter-spacing:-.02em;color:#fff;margin:0}
+.g2-h h2 em{font-style:normal;color:#ff4d57;background:none}
+.g2-h p{color:rgba(255,255,255,.62)!important;font-size:14px;margin:6px 0 0}
+.sheet.g2s .field{margin:0 0 12px!important}
+.sheet.g2s .field label{color:rgba(255,255,255,.58)!important;font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:600;margin-bottom:6px}
+.sheet.g2s .field input{height:50px;background:rgba(255,255,255,.07)!important;border:1.5px solid rgba(255,255,255,.15)!important;color:#fff!important;border-radius:14px;font-size:15.5px}
+.sheet.g2s .field input::placeholder{color:rgba(255,255,255,.4)}
+.sheet.g2s .field input:focus{border-color:#ff4d57!important;background:rgba(255,255,255,.1)!important;box-shadow:0 0 0 4px rgba(255,77,87,.16)!important}
+.sheet.g2s .btn.full{width:100%!important;height:54px;margin:6px 0 0!important;border-radius:16px;font-size:16px;align-self:stretch!important}
+.sheet.g2s #gGo{box-shadow:0 14px 30px -12px rgba(227,6,19,.8)}
+.sheet.g2s #gNew{background:transparent;border:1.5px solid rgba(255,255,255,.18);color:#fff;margin-top:10px!important}
+.sheet.g2s #gGo.busy{color:transparent;position:relative;pointer-events:none}
+.sheet.g2s #gGo.busy::after{content:"";position:absolute;left:50%;top:50%;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;border:2.5px solid rgba(255,255,255,.35);border-top-color:#fff;animation:g2spin .7s linear infinite}
+@keyframes g2zoom{from{transform:scale(1.14);opacity:0}to{transform:none;opacity:1}}
+@keyframes g2up{from{transform:translateY(26px);opacity:0}to{transform:none;opacity:1}}
+@keyframes g2down{from{transform:translateY(-12px);opacity:0}to{transform:none;opacity:1}}
+@keyframes g2spin{to{transform:rotate(360deg)}}
+@media (max-height:700px){.g2-ph{height:50%}.g2-h h2{font-size:25px!important}.sheet.g2s .field input{height:46px}.sheet.g2s .field{margin-bottom:9px!important}.sheet.g2s .btn.full{height:50px}.g2-h{margin-bottom:12px}}
+@media (min-width:600px) and (max-width:1099px){
+  .sheet.gate.g2s{top:0!important;left:0!important;right:0!important;bottom:0!important;transform:none!important;opacity:1!important;max-width:none!important;width:100%!important;height:100%!important;height:100dvh!important;max-height:none!important;border-radius:0!important}
+  .g2-ph{height:60%;background-position:center 35%}
+  .g2-body{width:100%;max-width:520px;margin-left:auto!important;margin-right:auto!important;padding-bottom:40px}
+  .g2-h h2{font-size:36px!important}
+  .g2-brand{padding:28px 32px 0}
+}
+@media (min-width:1100px){
+  .sheet.gate.g2s{max-width:420px;height:min(860px,94vh)!important;max-height:94vh;border-radius:30px;box-shadow:0 40px 90px -30px rgba(0,0,0,.7)}
+  .sheet.gate.g2s .g2{min-height:100%}
+  body.gated .scrim.gate{background:radial-gradient(circle at 50% 30%,#3a1215,#0d0607 70%)}
+}
+@media (prefers-reduced-motion:reduce){.g2-ph,.g2-brand,.g2-body>*{animation:none}}
+/* v1.9.7b: photo takes the free space, text never sits on the product */
+.g2-ph{position:relative!important;inset:auto!important;height:auto!important;flex:1 1 auto;min-height:150px;order:0}
+.g2-ph::after{background:linear-gradient(180deg,rgba(0,0,0,.32) 0,transparent 22%,transparent 70%,#140b0c 100%)!important}
+.g2-brand{position:absolute!important;top:0;left:0;right:0}
+.g2-body{margin-top:-18px!important;flex:none}
+@media (orientation:landscape) and (min-width:600px) and (max-width:1099px){.g2-ph{background-size:auto 112%!important;background-position:center 20%!important;background-color:#e8202a!important}}
+@media (orientation:landscape) and (min-width:600px) and (max-width:1099px){.g2{flex-direction:row}.g2-ph{flex:1 1 52%;background-size:cover!important;background-position:center 40%!important}.g2-ph::after{background:linear-gradient(90deg,rgba(0,0,0,.25) 0,transparent 30%,transparent 70%,#140b0c 100%)!important}.g2-body{flex:0 0 46%;max-width:none!important;margin:auto 0!important;padding:28px 40px!important}}

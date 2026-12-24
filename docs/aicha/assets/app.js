@@ -29,8 +29,8 @@ const byId = id => M.items.find(i => i.id === +id);
 /* ---------- sheet ---------- */
 let sheetLocked = false;
 const sheet = {
-  open(html, lock) { sheetLocked = !!lock; $('#sheet').classList.remove('center'); $('#sheet').classList.toggle('gate', !!lock); $('#scrim').classList.toggle('gate', !!lock); document.body.classList.toggle('gated', !!lock); $('#sheetBody').innerHTML = html; $('#sheet').scrollTop = 0; $('#sheet').classList.add('on'); $('#scrim').classList.add('on'); document.body.classList.add('noscroll'); },
-  close() { sheetLocked = false; $('#sheet').classList.remove('center'); $('#sheet').classList.remove('gate'); $('#scrim').classList.remove('gate'); document.body.classList.remove('gated'); $('#sheet').classList.remove('on'); $('#scrim').classList.remove('on'); document.body.classList.remove('noscroll'); clearInterval(watch.h); }
+  open(html, lock) { sheetLocked = !!lock; $('#sheet').classList.remove('center', 'g2s'); $('#sheet').classList.toggle('gate', !!lock); $('#scrim').classList.toggle('gate', !!lock); document.body.classList.toggle('gated', !!lock); $('#sheetBody').innerHTML = html; $('#sheet').scrollTop = 0; $('#sheet').classList.add('on'); $('#scrim').classList.add('on'); document.body.classList.add('noscroll'); },
+  close() { sheetLocked = false; $('#sheet').classList.remove('center', 'g2s'); $('#sheet').classList.remove('gate'); $('#scrim').classList.remove('gate'); document.body.classList.remove('gated'); $('#sheet').classList.remove('on'); $('#scrim').classList.remove('on'); document.body.classList.remove('noscroll'); clearInterval(watch.h); }
 };
 $('#scrim').onclick = () => { if (!sheetLocked) sheet.close(); };
 
@@ -83,22 +83,33 @@ async function init() {
   LS.set('seen', todayKey());
 }
 const todayKey = () => new Date().toLocaleDateString('en-CA');
+/* sign-up / login screen: photo on top, dark form below */
+function gateImg() {
+  const it = M.items.find(i => /sundae_choco/.test(i.img || '')) || M.items.find(i => i.popular) || M.items[0];
+  return M.shop.gate_img || (it ? it.img : '');
+}
+function gateOpen(head, body) {
+  const img = gateImg();
+  sheet.open(`<div class="g2"><div class="g2-ph"${img ? ` style="background-image:url('${esc(img)}')"` : ''}></div>
+    <div class="g2-brand">${M.shop.logo ? `<img src="${esc(M.shop.logo)}" alt="">` : ''}<b>${esc(M.shop.name)}</b></div>
+    <div class="g2-body"><div class="g2-h">${head}</div>${body}</div></div>`, true);
+  $('#sheet').classList.add('g2s');
+}
 /* login once per device; after 30 days only number OR Gmail is asked again */
 const LOGIN_DAYS = 30;
 function openLogin() {
-  sheet.open(`<div class="reg-h">${M.shop.logo ? `<img src="${esc(M.shop.logo)}" alt="">` : ''}
-    <h2>Welcome back${me.name ? ', ' + esc(me.name) : ''}! 👋</h2><p class="muted">Number or Gmail</p></div>
-    <div class="field"><label>Mobile number or Gmail</label><input id="gId" autocomplete="username" placeholder="01XXXXXXXXX or you@gmail.com"></div>
-    <button class="btn ac full" id="gGo">Continue →</button>
-    <button class="btn ghost full" style="margin-top:8px" id="gNew">I'm new here</button>`, true);
+  gateOpen(`<h2>Welcome back${me.name ? `, <em>${esc(me.name.split(' ')[0])}</em>` : ''}.</h2><p>Number or Gmail</p>`,
+    `<div class="field"><label>Mobile number or Gmail</label><input id="gId" autocomplete="username" placeholder="01XXXXXXXXX or you@gmail.com"></div>
+    <button class="btn ac full" id="gGo">Continue</button>
+    <button class="btn ghost full" id="gNew">I'm new here</button>`);
   $('#gNew').onclick = () => { Object.assign(me, {name:'', phone:'', email:''}); openRegister(); };
   $('#gGo').onclick = async () => {
     let id = $('#gId').value.trim();
     if (!id.includes('@')) { id = id.replace(/\D/g, '').replace(/^88/, ''); if (!/^01[3-9]\d{8}$/.test(id)) return toast('Enter your number or Gmail', 1); }
     else if (!/^\S+@\S+\.\S+$/.test(id)) return toast('Enter a valid Gmail', 1);
-    const b = $('#gGo'); b.disabled = true;
+    const b = $('#gGo'); b.disabled = true; b.classList.add('busy');
     const r = await api('login', {id});
-    b.disabled = false;
+    b.disabled = false; b.classList.remove('busy');
     if (!r.ok) { toast(r.msg || 'Not found', 1); if (r.new) { Object.assign(me, id.includes('@') ? {email:id, phone:''} : {phone:id, email:''}); openRegister(); } return; }
     Object.assign(me, {name:r.name, phone:r.phone, email:r.email || me.email, at:Date.now(), key:r.key || '', photo:r.photo || ''}); LS.set('me', me); renderAv();
     if (!me.email) return openRegister();
@@ -229,20 +240,19 @@ function openItem(id) {
 
 /* ---------- first visit ---------- */
 function openRegister() {
-  sheet.open(`<div class="reg-h">${M.shop.logo ? `<img src="${esc(M.shop.logo)}" alt="">` : ''}
-    <h2 class="reg-big">${M.loyal.on ? `Your <em>${M.loyal.days}th visit</em> is on us! 🍦` : `Welcome to ${esc(M.shop.name)}! 👋`}</h2></div>
-    <div class="field"><label>Your name</label><input id="gName" value="${esc(me.name)}" autocomplete="name" placeholder="e.g. Rahim"></div>
+  gateOpen(`<h2>${M.loyal.on ? `Your <em>${M.loyal.days}th visit</em> is on us.` : `Welcome to <em>${esc(M.shop.name)}</em>.`}</h2><p>Join in 10 seconds.</p>`,
+    `<div class="field"><label>Your name</label><input id="gName" value="${esc(me.name)}" autocomplete="name" placeholder="e.g. Rahim"></div>
     <div class="field"><label>Mobile number</label><input id="gPhone" inputmode="numeric" maxlength="14" value="${esc(me.phone)}" autocomplete="tel" placeholder="01XXXXXXXXX"></div>
-    <div class="field"><label>Gmail <small>(for offers and your rewards)</small></label><input id="gEmail" type="email" value="${esc(me.email)}" autocomplete="email" placeholder="yourname@gmail.com"></div>
-    <button class="btn ac full" id="gGo">Continue →</button>`, true);
+    <div class="field"><label>Gmail</label><input id="gEmail" type="email" value="${esc(me.email)}" autocomplete="email" placeholder="yourname@gmail.com"></div>
+    <button class="btn ac full" id="gGo">Continue</button>`);
   $('#gGo').onclick = async () => {
     const name = $('#gName').value.trim(), phone = $('#gPhone').value.replace(/\D/g, ''), email = $('#gEmail').value.trim();
     if (!name) return toast('Please enter your name', 1);
     if (!/^01[3-9]\d{8}$/.test(phone)) return toast('Enter a valid 11-digit mobile number', 1);
     if (!/^\S+@\S+\.\S+$/.test(email)) return toast('Enter a valid Gmail', 1);
-    const b = $('#gGo'); b.disabled = true;
+    const b = $('#gGo'); b.disabled = true; b.classList.add('busy');
     const r = await api('register', {name, phone, email});
-    b.disabled = false;
+    b.disabled = false; b.classList.remove('busy');
     if (!r.ok) return toast(r.msg || 'Something went wrong', 1);
     Object.assign(me, {name, phone, email, at:Date.now(), key:r.key || '', photo:r.photo || ''}); LS.set('me', me); renderAv();
     renderLoyalBanner(); showWelcome(name, false);
