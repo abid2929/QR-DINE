@@ -427,7 +427,6 @@ function openCart() {
     ${me.phone ? `<div class="who"><span>${esc(me.name || '')} · ${esc(me.phone || '')}</span><button id="editMe">Edit</button></div>` : ''}
     <div id="cLoyal"></div>
     ${M.table.outside ? `<div class="field"><label>Where are you sitting?</label><input id="cPlace" value="${esc(LS.get('place', ''))}" placeholder="e.g. left of the gate, under the red umbrella"></div>` : ''}
-    <div class="field"><label>Note <small>(optional)</small></label><input id="cNote"></div>
     <button class="btn ac full" id="toPay">Go to payment</button>`);
   renderCart();
   if ($('#editMe')) $('#editMe').onclick = openRegister;
@@ -438,7 +437,7 @@ function openCart() {
     const place = $('#cPlace') ? $('#cPlace').value.trim() : '';
     if (M.table.outside && !place) return toast('Tell us where you are sitting', 1);
     if (place) LS.set('place', place);
-    openPay({note: $('#cNote').value.trim(), useReward: !!$('#useGift')?.checked, place});
+    openPay({note: '', useReward: !!$('#useGift')?.checked, place});
   };
 }
 function renderCart() {
@@ -464,7 +463,6 @@ function proofBox(k) {
   if (k !== 'bank' && proofMode === 'last4') proofMode = 'trx';
   const last = k === 'bank' ? 'Last 4 digits of your account' : 'Last 4 digits of the number you paid from';
   return `<div class="p3-proofwrap"><div class="p3-sec"><i>2</i>Confirm your payment</div><div class="proof">
-    ${k === 'bank' ? '' : `<label class="pf-from"><span><small>Paid from</small></span><input id="pFrom" inputmode="tel" maxlength="14" value="${esc(me.phone || '')}"></label>`}
     <div class="pf-tabs ${k === 'bank' ? '' : 'two'}"><button data-pm="trx" class="${proofMode === 'trx' ? 'on' : ''}"><i>#</i>${k === 'bank' ? 'Reference' : 'TrxID'}</button><button data-pm="shot" class="${proofMode === 'shot' ? 'on' : ''}"><i class="ic"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></i>Screenshot</button>${k === 'bank' ? `<button data-pm="last4" class="${proofMode === 'last4' ? 'on' : ''}"><i>🔢</i>Last 4 digits</button>` : ''}</div>
     <div class="pf-b" data-b="trx"><input id="pTrx" autocapitalize="characters" placeholder="${k === 'bank' ? 'e.g. FT2412XXXX' : 'e.g. BHK7XXXXXX (from your SMS)'}"></div>
     <div class="pf-b" data-b="shot"><label class="pf-up" id="pfUp"><input type="file" id="pShot" accept="image/*" hidden><span class="pf-ph"><i class="ic"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></i><b>Add screenshot</b></span></label></div>
@@ -514,18 +512,23 @@ function openPay(opt) {
     const p = pm.find(x => x.key === method);
     const fee = feeOf(p, sub); total = sub + fee;
     $('#payAmt').textContent = tk(total);
-    $('#payFee').innerHTML = `<div><span>Food & drinks</span><span>${tk(sub)}</span></div>` + (fee ? `<div><span>${p.label} charge <em>${p.fee}%</em></span><span>${tk(fee)}</span></div>` : `<div><span>Extra charge</span><span>None</span></div>`);
-    $('#payTot').textContent = tk(total);
+    { const ls = cartLines(), shown = ls.slice(0, 3), more = ls.length - shown.length, raw = ls.reduce((a, i) => a + i.price * i.qty, 0);
+      $('#payFee').innerHTML = shown.map(i => `<div><span>${esc(i.name)} ×${i.qty}</span><span>${tk(i.price * i.qty)}</span></div>`).join('')
+        + (more > 0 ? `<div><span>+${more} more item${more > 1 ? 's' : ''}</span><span>${tk(ls.slice(3).reduce((a, i) => a + i.price * i.qty, 0))}</span></div>` : '')
+        + (raw > sub ? `<div><span>Reward</span><span>−${tk(raw - sub)}</span></div>` : '')
+        + (fee ? `<div><span>${p.label} charge</span><span>${tk(fee)}</span></div>` : ''); }
+    $('#payTot').innerHTML = `<span>Total${M.table && M.table.name ? ' · ' + esc(M.table.name) : ''}</span><b>${tk(total)}</b>`;
     $('.p3-pf').textContent = fee ? `Includes ${p.label} charge ${tk(fee)}` : '';
     let h = '';
     if (p.key === 'cash') {
       h = `<div class="p3-sec"><i>2</i>Pay at the counter</div><div class="payinfo cash"><div class="pi-h"><b>Cash at the counter</b></div>
         <p class="cash-l">Pay <b class="amount">${tk(total)}</b> at the counter. Your order starts once staff confirm.</p></div>`;
     } else if (p.key === 'bank') {
-      h = `<div class="p3-sec"><i>2</i>Send money</div><div class="payinfo"><div class="pi-h"><b>Bank transfer</b><span class="ptype">Bank</span></div>
-        ${p.qr ? `<img class="payqr" src="${esc(p.qr)}" alt="Bank QR">` : ''}
-        <div class="bankbox">${esc(p.info).split('\n').map(l => `<div>${l}</div>`).join('')}</div>
-        ${p.acc ? `<div class="payno"><span>${esc(p.acc)}</span><button data-copy="${esc(p.acc)}">Copy A/C</button></div>` : ''}
+      const rows = String(p.info || '').split('\n').map(l => l.trim()).filter(l => l && !/^a\/?c\s*no/i.test(l)).map(l => { const i = l.indexOf(':'); return i > 0 ? `<div><span>${esc(l.slice(0, i))}</span><b>${esc(l.slice(i + 1).trim())}</b></div>` : `<div class="bk-note">${esc(l)}</div>`; }).join('');
+      h = `<div class="payinfo bankt">
+        <div class="bk-main">${p.qr ? `<img class="bk-qr" src="${esc(p.qr)}" alt="Bank QR">` : ''}<div class="bk-acc"><small>Account number</small><b>${esc(p.acc)}</b>
+        <button class="p3-cpy" data-copy="${esc(p.acc)}"><svg viewBox="0 0 24 24"><path d="M16 1H4a2 2 0 0 0-2 2v14h2V3h12zm3 4H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2zm0 16H8V7h11z"/></svg>Copy number</button></div></div>
+        ${rows ? `<div class="bk-rows">${rows}</div>` : ''}
         </div>
         ${proofBox('bank')}`;
     } else {
@@ -535,7 +538,7 @@ function openPay(opt) {
         <div class="p3-top"><img class="pi-logo" src="assets/img/pay/${p.key}.svg" alt="${p.label}"><span class="ptype">${esc(p.type)} account</span></div>
         <div class="pi-main">
           ${p.qr ? `<button class="pi-qr" type="button" aria-label="Enlarge QR"><img class="payqr" src="${esc(p.qr)}" alt="${p.label} QR"></button>` : ''}
-          <div class="pi-acc"><div class="p3-acct"><span class="p3-av"><img src="assets/img/pay/${p.key}.svg" alt=""></span><div class="p3-an"><b>${esc(p.acname || p.label)}</b><span>${esc(String(p.no).replace(/^(\d{5})(\d{6})$/, '$1-$2'))}</span><em>${esc(p.type)}</em></div><a class="p3-ic" href="tel:${esc(p.no)}" aria-label="Call"><svg viewBox="0 0 24 24"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg></a></div>
+          <div class="pi-acc" data-sub="${esc(p.label + " " + p.type + " · " + (p.acname || M.shop.name))}"><div class="p3-acct"><span class="p3-av"><img src="assets/img/pay/${p.key}.svg" alt=""></span><div class="p3-an"><b>${esc(p.acname || p.label)}</b><span>${esc(String(p.no).replace(/^(\d{5})(\d{6})$/, '$1-$2'))}</span><em>${esc(p.type)}</em></div><a class="p3-ic" href="tel:${esc(p.no)}" aria-label="Call"><svg viewBox="0 0 24 24"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg></a></div>
             <button class="p3-cpy" data-copy="${esc(p.no)}"><svg viewBox="0 0 24 24"><path d="M16 1H4a2 2 0 0 0-2 2v14h2V3h12zm3 4H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2zm0 16H8V7h11z"/></svg>Copy number</button></div>
         </div>
       </div>
@@ -552,11 +555,12 @@ function openPay(opt) {
     <div class="p3-head"><button class="p3-back" id="back" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Payment</h2><span class="p3-safe"><svg viewBox="0 0 24 24"><path d="M12 2 4 5v6c0 5 3.4 9.5 8 11 4.6-1.5 8-6 8-11V5z"/></svg>Secure</span></div>
     <div class="p3-steps"><span class="done"><i>✓</i>Cart</span><b></b><span class="on"><i>2</i>Pay</span><b></b><span><i>3</i>Done</span></div>
     <div class="paysum p3sum"><div class="p3-amt"><small>Total to pay</small><b class="amount" id="payAmt">${tk(total)}</b></div><span class="p3-pf"></span>
-      <div class="p3-rows" id="payFee"></div><div class="p3-tot"><span>Total</span><span id="payTot"></span></div></div>
+      <div class="p3-rows" id="payFee"></div><div class="p3-tot" id="payTot"></div></div>
     <div class="p3-sec"><i>1</i>Pay with</div>
     <div class="pm">${pm.map(p => `<button data-m="${p.key}" style="--pc:${PM[p.key].c}"><span class="pl pl-${p.key}"><img src="assets/img/pay/${p.key}.svg" alt="${p.label}"></span><b>${p.label}</b><small>${p.key === 'cash' ? 'Pay at counter' : p.key === 'bank' ? 'Bank transfer' : esc(p.type)}</small></button>`).join('')}</div>
     <div id="payBox"></div>
     <div class="p3-foot"><button class="btn ac full" id="place">Confirm</button></div></div>`);
+  $('.pay3').classList.add('rcpt'); $('#payBox').after($('.pm'));
   draw();
   $$('.pm button').forEach(b => b.onclick = () => { method = b.dataset.m; LS.set('method', method); draw(); });
   $('#back').onclick = () => stage === 'proof' ? setStage('send') : openCart();
@@ -568,9 +572,8 @@ function openPay(opt) {
       if (proofMode === 'trx' && trx.replace(/[^A-Za-z0-9]/g, '').length < 6) return toast('Enter the TrxID from your SMS', 1);
       if (proofMode === 'shot' && !proof) return toast('Add a screenshot of your payment', 1);
       if (proofMode === 'last4' && last4.length !== 4) return toast('Enter the last 4 digits', 1);
-      if ((method === 'bkash' || method === 'nagad') && (($('#pFrom')?.value || '').replace(/\D/g, '').length < 11)) return toast('Enter the number you paid from', 1);
     }
-    const sender = method === 'bkash' || method === 'nagad' ? ($('#pFrom')?.value.replace(/\D/g, '') || '') : '';
+    const sender = '';
     const btn = $('#place'); btn.disabled = true; btn.textContent = 'Sending…'; btn.classList.add('busy');
     const r = await api('order', {name:me.name, phone:me.phone, email:me.email, note:[opt.note, optsNote()].filter(Boolean).join(' | '), use_reward:opt.useReward, place:opt.place,
       method, sender, trxid:trx, last4, proof, items:cartLines().map(l => ({id:l.id, qty:l.qty}))});

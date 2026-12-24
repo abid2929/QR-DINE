@@ -25,7 +25,7 @@ case 'menu':
     $pay = [];
     foreach (['bkash' => 'bKash', 'nagad' => 'Nagad'] as $k => $label)
         if (S($k . '_on') === '1') $pay[] = ['key' => $k, 'label' => $label, 'no' => S($k . '_no'), 'type' => S($k . '_type') ?: 'Personal', 'fee' => (float)str_replace(',', '.', (string)S($k . '_fee', '0')), 'acname' => S($k . '_name', 'QR Dine (Demo)'), 'qr' => S($k . '_qr') ?: 'assets/img/pay/demo-qr-' . $k . '.webp'];
-    if (S('bank_on') === '1') $pay[] = ['key' => 'bank', 'label' => 'Bank', 'info' => S('bank_info'), 'acc' => S('bank_acc'), 'qr' => S('bank_qr')];
+    if (S('bank_on') === '1' && trim(S('bank_acc')) !== '' && strpos(S('bank_info'), '__') === false) $pay[] = ['key' => 'bank', 'label' => 'Bank', 'info' => S('bank_info'), 'acc' => S('bank_acc'), 'qr' => S('bank_qr')];
     if (S('cash_on', '1') === '1') $pay[] = ['key' => 'cash', 'label' => 'Cash'];
     json_out(['ok' => true, 'table' => ['id' => (int)$t['id'], 'name' => $t['zone'] === 'outside' ? 'Outside' : $t['name'], 'outside' => $t['zone'] === 'outside'], 'cats' => $cats, 'items' => $items, 'pay' => $pay,
         'popup' => (S('popup_on') === '1' && (S('popup_until') === '' || S('popup_until') >= today())) ? ['kick' => S('popup_kick'), 'title' => S('popup_title'), 'text' => S('popup_text'), 'btn' => S('popup_btn'), 'search' => S('popup_search'), 'img' => S('popup_img'), 'banner' => S('popup_banner'), 'until' => S('popup_until'), 'v' => substr(md5(S('popup_title') . S('popup_text') . S('popup_banner')), 0, 8)] : null,

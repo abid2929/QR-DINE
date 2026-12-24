@@ -344,8 +344,8 @@ case 'payment': ?>
           <div><label>Nagad QR কোডের ছবি <small class="muted">(মার্চেন্ট/অ্যাপ থেকে QR এর স্ক্রিনশট)</small><input type="file" name="nagad_qr" accept="image/*"></label>
           <?php if (S('nagad_qr')): ?><label class="ck"><input type="checkbox" name="nagad_qr_remove" value="1"> QR সরিয়ে দিন</label><?php endif; ?></div></div></div>
       <div class="paybox bn"><label class="ck big"><input type="checkbox" name="bank_on" <?= S('bank_on') === '1' ? 'checked' : '' ?>> ব্যাংক ট্রান্সফার চালু</label>
-        <label>ব্যাংকের তথ্য (কাস্টমার যা দেখবে)<textarea name="bank_info" rows="4"><?= h(S('bank_info')) ?></textarea></label>
-        <label>অ্যাকাউন্ট নম্বর (কপি বাটনে যাবে)<input name="bank_acc" value="<?= h(S('bank_acc')) ?>"></label>
+        <label>ব্যাংকের তথ্য (কাস্টমার যা দেখবে)<textarea name="bank_info" rows="4" placeholder="Bank: City Bank PLC&#10;A/C Name: Ai-CHA&#10;Branch: Gulshan&#10;Routing: 225261234"><?= h(S('bank_info')) ?></textarea></label>
+        <label>অ্যাকাউন্ট নম্বর (কপি বাটনে যাবে; খালি থাকলে কাস্টমার Bank দেখবে না)<input name="bank_acc" value="<?= h(S('bank_acc')) ?>"></label>
         <div class="qrup"><?php if (S('bank_qr')): ?><img src="../<?= h(S('bank_qr')) ?>" alt=""><?php else: ?><span class="noqr">ডেমো QR</span><?php endif; ?>
           <div><label>ব্যাংক QR (ঐচ্ছিক)<input type="file" name="bank_qr" accept="image/*"></label>
           <?php if (S('bank_qr')): ?><label class="ck"><input type="checkbox" name="bank_qr_remove" value="1"> QR সরিয়ে দিন</label><?php endif; ?></div></div></div>

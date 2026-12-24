@@ -79,7 +79,7 @@ async function load() {
   $('#c-pay').innerHTML = r.pay.map(o => `<div class="pc ${o.pay_method}"><div class="pc-h"><b>${where(o)}</b><span>#${o.id} · ${ago(o.created_at)}</span></div>
     <div class="pc-who">${esc(o.name)} · <a href="tel:${esc(o.phone)}">${esc(o.phone)}</a></div>
     <div class="pc-amt"><span class="pm pm-${o.pay_method}">${PM[o.pay_method] || ''}</span><b>${tk(o.total)}</b></div>
-    ${o.pay_method === 'cash' ? '<div class="pc-pf">কাউন্টারে ক্যাশ নিন</div>' : `<div class="pc-pf">${o.pay_sender ? `যে নম্বর থেকে <b>${esc(o.pay_sender)}</b>` : ''}${o.trxid ? `<br>TrxID <b class="trx">${esc(o.trxid)}</b>` : ''}</div>${o.proof ? `<a class="pc-img" href="../${esc(o.proof)}" target="_blank"><img src="../${esc(o.proof)}" alt=""></a>` : ''}`}
+    ${o.pay_method === 'cash' ? '<div class="pc-pf">কাউন্টারে ক্যাশ নিন</div>' : `<div class="pc-pf">${o.phone ? `কাস্টমারের নম্বর <b>${esc(o.phone)}</b>` : ''}${o.trxid ? `<br>TrxID <b class="trx">${esc(o.trxid)}</b>` : ''}</div>${o.proof ? `<a class="pc-img" href="../${esc(o.proof)}" target="_blank"><img src="../${esc(o.proof)}" alt=""></a>` : ''}`}
     ${items(o)}
     <div class="pc-act"><button class="btn ok" data-id="${o.id}" data-to="approve">${o.pay_method === 'cash' ? 'ক্যাশ পেয়েছি, কিচেনে পাঠান' : 'টাকা পেয়েছি, কিচেনে পাঠান'}</button><button class="btn ghost danger" data-id="${o.id}" data-to="reject">বাতিল</button></div></div>`).join('') || '<p class="none">কোনো পেমেন্ট বাকি নেই</p>';
   $('#c-ready').innerHTML = r.ready.map(o => `<div class="tk ready"><div class="tk-h"><b>${where(o)}</b><span>#${o.id} · ${esc(o.name)}</span></div>${items(o)}<button class="btn full ok" data-id="${o.id}" data-to="served">দেওয়া হয়েছে</button></div>`).join('') || '<p class="none">কিছু রেডি নেই</p>';

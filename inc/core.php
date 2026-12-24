@@ -54,7 +54,7 @@ function seed(PDO $d): void {
         'logo' => 'assets/img/logo-icon.webp', 'admin_pass' => password_hash('admin123', PASSWORD_DEFAULT), 'kitchen_pin' => '1234',
         'bkash_on' => '1', 'bkash_no' => '01XXXXXXXXX', 'bkash_type' => 'Personal',
         'nagad_on' => '1', 'nagad_no' => '01XXXXXXXXX', 'nagad_type' => 'Personal',
-        'bank_on' => '1', 'bank_info' => "Bank: ____ Bank PLC\nA/C Name: ____\nA/C No: ____\nBranch: ____",
+        'bank_on' => '1', 'bank_info' => '',
         'kitchen_before_verify' => '0',
         'bkash_fee' => '1.85', 'nagad_fee' => '1.49', 'prep_base' => '5', 'prep_per' => '3', 'popup_on' => '1', 'popup_kick' => 'Winter Offer', 'popup_title' => 'Warm up with 20% off ❄️',
         'popup_text' => 'Cappuccino and all hot drinks are 20% off this winter. Order now from your table.',

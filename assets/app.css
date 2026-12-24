@@ -1234,3 +1234,87 @@ body:has(#cartBar:not([hidden])) #v-menu{padding-bottom:90px}
 .g2-body{background:transparent!important;margin-top:0!important}
 @media (max-height:600px){.sheet.g2s .field{margin-bottom:8px!important}.sheet.g2s .field input{height:44px!important}.sheet.g2s .field label{margin-bottom:4px!important;font-size:10.5px}.sheet.g2s .g2-h h2{font-size:24px!important}.sheet.g2s .g2-h p{margin-bottom:8px!important}.sheet.g2s #gGo{height:48px!important;margin-top:6px!important}.g2-ph{min-height:110px!important}}
 @media (max-height:500px){.g2-ph{min-height:84px!important}.sheet.g2s .g2-h p{display:none}}
+/* owner pick: QR style 3 "scanner frame" */
+.sheet .p3card.qrbig{background:#1d1415!important;border:1px solid rgba(255,255,255,.08)!important;box-shadow:none!important;border-radius:24px!important}
+.sheet .p3card.qrbig .p3-top{display:none!important}
+.sheet .p3card.qrbig .pi-main{padding:20px 16px 16px!important;display:flex!important;flex-direction:column;align-items:center}
+.sheet .p3card.qrbig .pi-qr{position:relative;padding:14px!important;background:
+ linear-gradient(var(--pc),var(--pc)) 0 0/34px 3.5px,linear-gradient(var(--pc),var(--pc)) 0 0/3.5px 34px,
+ linear-gradient(var(--pc),var(--pc)) 100% 0/34px 3.5px,linear-gradient(var(--pc),var(--pc)) 100% 0/3.5px 34px,
+ linear-gradient(var(--pc),var(--pc)) 0 100%/34px 3.5px,linear-gradient(var(--pc),var(--pc)) 0 100%/3.5px 34px,
+ linear-gradient(var(--pc),var(--pc)) 100% 100%/34px 3.5px,linear-gradient(var(--pc),var(--pc)) 100% 100%/3.5px 34px!important;background-repeat:no-repeat!important;border:0!important;box-shadow:none!important;border-radius:6px;overflow:hidden}
+.sheet .p3card.qrbig .pi-qr .payqr{display:block;width:190px!important;max-width:58vw!important;height:auto;border-radius:12px;background:#fff;padding:8px;box-shadow:none!important}
+.sheet .p3card.qrbig .pi-qr::after{content:"";position:absolute;left:18px;right:18px;top:20px;height:3px;border-radius:3px;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--pc) 70%,#fff),transparent);box-shadow:0 0 14px var(--pc);animation:qrScan 2.4s ease-in-out infinite;pointer-events:none}
+@keyframes qrScan{0%,100%{top:20px;opacity:.2}10%{opacity:1}50%{top:calc(100% - 22px);opacity:1}90%{opacity:1}}
+.sheet .p3card.qrbig .pi-acc{display:flex!important;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 10px;margin-top:10px;width:100%}
+.sheet .p3card.qrbig .p3-acct{background:none!important;border:0!important;padding:0!important;box-shadow:none!important;display:block!important;text-align:center;flex:0 0 auto}
+.sheet .p3card.qrbig .p3-av,.sheet .p3card.qrbig .p3-ic{display:none!important}
+.sheet .p3card.qrbig .p3-an{display:flex!important;flex-direction:column;align-items:center}
+.sheet .p3card.qrbig .p3-an b,.sheet .p3card.qrbig .p3-an em{display:none!important}
+.sheet .p3card.qrbig .p3-an span{font-size:24px!important;font-weight:800!important;letter-spacing:.06em!important;color:#fff!important}
+.sheet .p3card.qrbig .pi-acc::before{content:attr(data-sub);flex:0 0 100%;text-align:center;font-size:12px;color:rgba(255,255,255,.55)}
+.sheet .p3card.qrbig .p3-cpy{width:auto!important;height:38px!important;margin:0!important;padding:0 14px!important;border-radius:999px!important;background:color-mix(in srgb,var(--pc) 20%,transparent)!important;color:color-mix(in srgb,var(--pc) 55%,#fff)!important;box-shadow:none!important;font-size:13.5px!important}
+.sheet .p3card.qrbig .p3-cpy svg{fill:currentColor}
+@media (max-height:700px){.sheet .p3card.qrbig .pi-qr .payqr{width:150px!important}.sheet .p3card.qrbig .p3-an span{font-size:20px!important}}
+@media (prefers-reduced-motion:reduce){.sheet .p3card.qrbig .pi-qr::after{animation:none}}
+/* owner pick: payment page = receipt ticket (design 5) + scanner-frame QR (design 3) */
+.pay3.rcpt .p3-steps,.pay3.rcpt>.p3-sec,.pay3.rcpt #payBox>.p3-sec{display:none!important}
+.pay3.rcpt .p3sum{display:block!important;background:#221819!important;border:1px solid rgba(255,255,255,.08)!important;border-bottom:0!important;border-radius:22px 22px 0 0!important;padding:14px 16px 4px!important;margin:4px 0 0!important;box-shadow:none!important;color:#fff}
+.pay3.rcpt .p3-amt,.pay3.rcpt .p3-pf{display:none!important}
+.pay3.rcpt .p3-rows{display:block!important;margin:0!important;padding:0!important;background:none!important;border:0!important}
+.pay3.rcpt .p3-rows div{display:flex!important;justify-content:space-between;gap:12px;font-size:13.5px;color:rgba(255,255,255,.72);padding:3px 0!important;border:0!important}
+.pay3.rcpt .p3-rows div span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pay3.rcpt .p3-rows div span:last-child{flex:none;color:#fff}
+.pay3.rcpt .p3-tot{display:flex!important;justify-content:space-between;align-items:baseline;border-top:1px dashed rgba(255,255,255,.14)!important;margin-top:8px!important;padding:10px 0 8px!important;background:none!important}
+.pay3.rcpt .p3-tot span{font-size:12.5px;color:rgba(255,255,255,.55)}
+.pay3.rcpt .p3-tot b{font-size:28px;font-weight:800;color:#fff!important;letter-spacing:-.5px}
+.pay3.rcpt #payBox>.payinfo{margin-top:0!important;border-radius:0 0 22px 22px!important;border:1px solid rgba(255,255,255,.08)!important;border-top:0!important;background:#221819!important;position:relative;
+ background-image:linear-gradient(90deg,rgba(255,255,255,.16) 50%,transparent 50%)!important;background-size:12px 2px!important;background-repeat:repeat-x!important;background-position:0 0!important}
+.pay3.rcpt #payBox>.payinfo::before{content:"";position:absolute;left:-11px;top:-11px;width:22px;height:22px;border-radius:50%;background:#160d0e;box-shadow:calc(100vw) 0 0 #160d0e}
+.pay3.rcpt #payBox{position:relative;overflow:hidden}
+.pay3.rcpt #payBox::after{content:"";position:absolute;right:-11px;top:-11px;width:22px;height:22px;border-radius:50%;background:#160d0e}
+.pay3.rcpt #payBox>.payinfo.cash,.pay3.rcpt #payBox>.payinfo:not(.p3card){padding:16px!important;color:#fff}
+.pay3.rcpt .pm{margin-top:12px!important}
+.pay3.rcpt.st-proof .p3sum{border-radius:22px!important;border-bottom:1px solid rgba(255,255,255,.08)!important;margin-bottom:12px!important}
+.pay3.rcpt.st-proof #payBox{overflow:visible}.pay3.rcpt.st-proof #payBox::after{display:none}
+@media (max-height:700px){.pay3.rcpt .p3-rows div{font-size:12.5px;padding:2px 0!important}.pay3.rcpt .p3-tot b{font-size:24px}}
+.pay3.rcpt .p3card .pi-main{display:flex!important;flex-direction:row!important;align-items:center;gap:14px;padding:16px 14px!important}
+.pay3.rcpt .p3card .pi-qr{flex:0 0 46%;max-width:180px;width:46%!important;margin:0!important;padding:9px!important}
+.pay3.rcpt .p3card .pi-qr img{width:100%!important;height:auto!important}
+.pay3.rcpt .p3card .pi-acc{flex:1;min-width:0;text-align:left!important;align-items:flex-start!important;padding:0!important;display:flex;flex-direction:column}
+.pay3.rcpt .p3card .pi-acc::before{text-align:left;font-size:11.5px;margin:0 0 4px}
+.pay3.rcpt .p3card .p3-acct{justify-content:flex-start!important;margin:0!important;padding:0!important}
+.pay3.rcpt .p3card .p3-an{text-align:left!important;align-items:flex-start!important}
+.pay3.rcpt .p3card .p3-an span{font-size:clamp(17px,5.2vw,22px)!important;white-space:nowrap}
+.pay3.rcpt .p3card .p3-cpy{width:auto!important;margin:10px 0 0!important;padding:8px 13px!important;font-size:12.5px!important}
+.pay3.rcpt .p3card .pi-qr{overflow:hidden;box-sizing:border-box;min-width:0}
+.pay3.rcpt .p3card .pi-qr img.payqr{width:100%!important;max-width:100%!important;min-width:0!important;height:auto!important;margin:0!important;display:block}
+.pay3.rcpt .p3card .p3-an span{font-size:clamp(15px,4.7vw,22px)!important;letter-spacing:.2px}
+.pay3.rcpt .p3card .p3-cpy{white-space:nowrap}
+.pay3.rcpt .p3card .pi-acc::before{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+/* sideways rows: keep the same side space as the headings when swiped */
+.pop{scroll-padding-inline:16px;padding-left:16px!important;padding-right:16px!important}
+.pop::after,.cats::after,.circles::after{content:"";flex:0 0 4px}
+.cats,.circles{scroll-padding-inline:16px}
+.mc-jump{scroll-padding-inline:18px}
+.chips{scroll-padding-inline:0}
+.pop::after,.cats::after,.circles::after{display:none}
+/* cart: no note box, quieter step bars, room above button */
+.sheet .steps i{background:rgba(255,255,255,.14)!important}.sheet .steps i.on{background:linear-gradient(90deg,#e30613,#ff3b45)!important}
+#sheet #toPay{margin-top:16px}
+.pay3.rcpt .p3card .pi-qr img.payqr{padding:0!important;border-radius:6px!important;background:#fff}
+/* bank + cash in the dark ticket */
+.pay3.rcpt .payinfo.bankt{padding:16px 16px 14px!important;color:#fff}
+.bankt .bk-main{display:flex;align-items:center;gap:14px}
+.bankt .bk-qr{width:42%;max-width:160px;border-radius:10px;background:#fff;padding:6px;box-sizing:border-box}
+.bankt .bk-acc{flex:1;min-width:0}
+.bankt .bk-acc small{display:block;font-size:11.5px;color:rgba(255,255,255,.55);margin-bottom:3px}
+.bankt .bk-acc b{display:block;font-size:clamp(16px,5vw,21px);font-weight:700;letter-spacing:.4px;color:#fff;word-break:break-all}
+.bankt .bk-acc .p3-cpy{width:auto!important;margin:10px 0 0!important;padding:8px 13px!important;font-size:12.5px!important;white-space:nowrap}
+.bankt .bk-rows{margin-top:12px;padding-top:10px;border-top:1px dashed rgba(255,255,255,.14)}
+.bankt .bk-rows div{display:flex;justify-content:space-between;gap:12px;font-size:13px;padding:3px 0;color:rgba(255,255,255,.6)}
+.bankt .bk-rows div b{color:#fff;font-weight:600;text-align:right}
+.bankt .bk-rows .bk-note{display:block;color:#ffb74a;font-size:11.5px;letter-spacing:.3px}
+.pay3.rcpt .payinfo.cash{background-color:#221819!important}
+.pay3.rcpt .payinfo.cash .pi-h b,.pay3.rcpt .payinfo.cash .cash-l{color:#fff!important}
+.bankt .bk-acc .p3-cpy{display:inline-flex;align-items:center;gap:6px;background:rgba(227,6,19,.2)!important;color:#ff9aa0!important;border:0!important;border-radius:999px!important}.bankt .bk-acc .p3-cpy svg{width:15px;height:15px;fill:currentColor}
