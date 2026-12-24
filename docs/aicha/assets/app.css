@@ -1230,3 +1230,7 @@ body:has(#cartBar:not([hidden])) #v-menu{padding-bottom:130px}
 body:not(.deep) #v-menu.on ~ #cartBar,body:not(.deep):has(#v-menu.on) #cartBar{opacity:0;pointer-events:none;transform:translateY(20px)!important}
 #cartBar{transition:opacity .25s,transform .25s}
 body:has(#cartBar:not([hidden])) #v-menu{padding-bottom:90px}
+.sheet.g2s{border:0!important}.sheet.gate.g2s .g2{min-height:100%}
+.g2-body{background:transparent!important;margin-top:0!important}
+@media (max-height:600px){.sheet.g2s .field{margin-bottom:8px!important}.sheet.g2s .field input{height:44px!important}.sheet.g2s .field label{margin-bottom:4px!important;font-size:10.5px}.sheet.g2s .g2-h h2{font-size:24px!important}.sheet.g2s .g2-h p{margin-bottom:8px!important}.sheet.g2s #gGo{height:48px!important;margin-top:6px!important}.g2-ph{min-height:110px!important}}
+@media (max-height:500px){.g2-ph{min-height:84px!important}.sheet.g2s .g2-h p{display:none}}
