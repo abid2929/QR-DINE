@@ -78,7 +78,7 @@ async function init() {
   // let the guest look at the menu first, then ask them to log in
   const gskip = (() => { try { return sessionStorage.getItem('tqr_gskip'); } catch (e) { return null; } })();
   if (gskip) {}
-  else if (!me.phone || !me.email) gateT = setTimeout(() => { if (!me.phone || !me.email) openRegister(); }, GATE_SEC * 1000);
+  else if (!me.phone || !me.email) { const tryGate = () => { if (me.phone && me.email) return; if (document.querySelector('#sheet.on')) { gateT = setTimeout(tryGate, 2500); return; } openRegister(); }; gateT = setTimeout(tryGate, GATE_SEC * 1000); }
   else if (Date.now() - me.at > LOGIN_DAYS * 864e5) gateT = setTimeout(openLogin, GATE_SEC * 1000);
   else if (LS.get('seen', '') !== todayKey()) setTimeout(() => showWelcome(me.name, true), 500);
   else setTimeout(showPopup, 700);
@@ -288,7 +288,7 @@ function openRegister() {
 }
 
 /* ---------- beautiful welcome after login ---------- */
-const GATE_SEC = 3; let gateT = 0, WANTPAY = 0;
+const GATE_SEC = 12; let gateT = 0, WANTPAY = 0;
 function gateClose() { sheet.close(); try { sessionStorage.setItem('tqr_gskip', '1'); } catch (e) {} if (WANTPAY) { WANTPAY = 0; setTimeout(openCart, 300); } }
 const needLogin = () => { const out = !me.phone || !me.email || Date.now() - (me.at || 0) > LOGIN_DAYS * 864e5; if (out) { clearTimeout(gateT); (me.phone && me.email ? openLogin : openRegister)(); } return out; };
 function showWelcome(name, back) {
