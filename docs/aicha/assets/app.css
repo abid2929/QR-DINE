@@ -1463,3 +1463,6 @@ html{scrollbar-gutter:stable}
 .seg-c.cbump .n{animation:nPop .5s cubic-bezier(.3,1.6,.5,1)}
 @keyframes nPop{0%{transform:scale(1)}45%{transform:scale(1.6)}100%{transform:scale(1)}}
 @media (prefers-reduced-motion:reduce){.seg-c .n{animation:none!important}}
+
+/* winter hot cups: keep the drink top in view */
+img[src*="/hot_"]{object-position:50% 18%}

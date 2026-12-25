@@ -186,9 +186,9 @@ addEventListener('popstate', () => { if (CUR !== 'all') showCat('all', -1); });
     const ord = catOrder(), i = ord.indexOf(CUR), n = i + (dx < 0 ? 1 : -1); if (n >= 0 && n < ord.length) showCat(ord[n], dx < 0 ? 1 : -1); }, {passive: true});
 })();
 /* ---------- v1.9: drink options, favourites, order again ---------- */
-const DRINK_RE = /tea|coffee|frappe|lemon|boba|drink|juice|lassi|shake|float|latte|squash/i;
+const DRINK_RE = /tea|coffee|cappuccino|winter|frappe|lemon|boba|drink|juice|lassi|shake|float|latte|squash/i;
 const isDrink = i => { const c = M.cats.find(c => +c.id === i.cat_id); return DRINK_RE.test((c ? c.name : '') + ' ' + i.name) && !/ice ?cream|scream|sund/i.test(c ? c.name : ''); };
-const isHot = i => /\bhot\b/i.test(i.name);
+const isHot = i => { const c = M.cats.find(c => +c.id === i.cat_id); return /\bhot\b/i.test(i.name) || /winter|hot/i.test(c ? c.name : ''); };
 const SUGAR = ['0%', '25%', '50%', '75%', '100%'], ICE = ['No ice', 'Less ice', 'Normal ice'];
 let OPTS = LS.get('opts_' + T, {});
 const optOf = i => Object.assign({sugar:'100%', ice:'Normal ice'}, OPTS[i.id] || {});
