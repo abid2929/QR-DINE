@@ -49,13 +49,17 @@ $$('.tabs button').forEach(b => b.onclick = () => go(b.dataset.v));
 /* ---------- banner slider ---------- */
 (() => {
   const sl = $('#slides'), dots = $$('#sdots i'); let n = 0;
-  const show = i => { n = (i + dots.length) % dots.length; sl.scrollTo({left: sl.clientWidth * n, behavior: 'smooth'}); dots.forEach((d, k) => d.classList.toggle('on', k === n)); };
-  sl.addEventListener('scroll', () => { const i = Math.round(sl.scrollLeft / sl.clientWidth); dots.forEach((d, k) => d.classList.toggle('on', k === i)); n = i; }, {passive:true});
+  const step = () => { const a = sl.children; return a.length > 1 ? a[1].offsetLeft - a[0].offsetLeft : sl.clientWidth; };
+  const last = () => Math.max(0, dots.length - Math.max(1, Math.round(sl.clientWidth / step())));
+  const show = i => { n = i > last() ? 0 : i < 0 ? last() : i; sl.scrollTo({left: step() * n, behavior: 'smooth'}); dots.forEach((d, k) => d.classList.toggle('on', k === n)); };
+  sl.addEventListener('scroll', () => { const i = Math.round(sl.scrollLeft / step()); dots.forEach((d, k) => d.classList.toggle('on', k === i)); n = i; }, {passive:true});
   setInterval(() => { if (document.visibilityState === 'visible' && $('#v-menu').classList.contains('on')) show(n + 1); }, 4500);
   $$('.slide').forEach(s => { s.onclick = () => showCat(s.dataset.c);
     const m = (s.style.backgroundImage || '').match(/url\(["']?([^"')]+)/); if (!m) return;
     const b = document.createElement('i'); b.className = 'sbg'; b.setAttribute('aria-hidden', 'true'); b.style.backgroundImage = `url("${m[1]}")`; s.prepend(b);
-    const im = new Image(); im.onload = () => s.style.setProperty('--r', (im.naturalWidth / im.naturalHeight).toFixed(3)); im.src = m[1]; });
+    const im = new Image(); im.onload = () => { s.style.setProperty('--r', (im.naturalWidth / im.naturalHeight).toFixed(3));
+      try { const c = document.createElement('canvas'); c.width = c.height = 1; const x = c.getContext('2d'); x.drawImage(im, 0, 0, im.naturalWidth * .04, im.naturalHeight * .35, 0, 0, 1, 1); const d = x.getImageData(0, 0, 1, 1).data; s.style.setProperty('--bc', `rgb(${d[0]},${d[1]},${d[2]})`); } catch (e) {} };
+      im.src = m[1]; });
 })();
 
 /* ---------- menu ---------- */

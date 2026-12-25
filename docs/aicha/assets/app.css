@@ -1603,11 +1603,11 @@ html{scrollbar-gutter:stable}
   #app{box-shadow:none!important;background:#140b0c!important}
   #v-menu .slide{background-size:contain!important;background-position:right center!important;background-repeat:no-repeat!important;background-color:#140b0c!important}
 }
-@media (min-width:1000px) and (max-height:800px){
+@media (min-width:1000px) and (max-height:900px){
   #v-menu .slide{height:clamp(180px,calc(100vh - 470px),300px)!important}
   #v-menu .pcard .pimg{aspect-ratio:4/3!important;height:auto!important}#v-menu .pcard .pimg img{width:100%;height:100%;object-fit:cover;object-position:center 60%}
 }
-@media (min-width:1000px) and (max-height:800px){
+@media (min-width:1000px) and (max-height:900px){
   #v-menu .h5top{padding-top:14px!important;align-self:center}
   #v-menu .h5top .h5hi{font-size:clamp(28px,2.5vw,38px)!important;margin:6px 0 10px!important}
   #v-menu .slider{margin-top:14px!important;align-self:center}
@@ -1615,7 +1615,7 @@ html{scrollbar-gutter:stable}
   #v-menu .pcard .pbody{padding:8px 10px 9px!important}
   #v-menu .pcard .pbody h3{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:0!important}
 }
-@media (min-width:1000px) and (max-height:800px){
+@media (min-width:1000px) and (max-height:900px){
   #v-menu .h5top .h5hi{margin:10px 0 12px!important}
   #v-menu .h5top .peek{margin-top:0!important;transform:scale(.88);transform-origin:left center}
   #v-menu .sec-h{padding-top:8px!important;padding-bottom:8px!important}
@@ -1627,11 +1627,11 @@ html{scrollbar-gutter:stable}
     -webkit-mask-image:linear-gradient(to right,transparent 0,rgba(0,0,0,.35) 14%,#000 34%);mask-image:linear-gradient(to right,transparent 0,rgba(0,0,0,.35) 14%,#000 34%);border-radius:inherit;z-index:0;font-style:normal}
   #v-menu .slide>div{position:relative;z-index:2}
 }
-@media (min-width:1000px) and (max-height:800px){
+@media (min-width:1000px) and (max-height:900px){
   #v-menu .pcard .pimg{aspect-ratio:1!important}
   #v-menu .grid,#v-menu .pop{grid-template-columns:repeat(7,1fr)!important}
 }
-@media (min-width:1500px) and (max-height:800px){#v-menu .grid,#v-menu .pop{grid-template-columns:repeat(8,1fr)!important}}
+@media (min-width:1500px) and (max-height:900px){#v-menu .grid,#v-menu .pop{grid-template-columns:repeat(8,1fr)!important}}
 @media (min-width:1000px){#v-menu .slide::before{z-index:1!important}}
 #slides{scrollbar-width:none}#slides::-webkit-scrollbar{display:none}
 /* PC item window: photo column stays square and never spills over the details */
@@ -1679,3 +1679,31 @@ html{scrollbar-gutter:stable}
 @media (min-width:1000px){.pay3.rcpt .r5p-row{grid-template-columns:1fr auto 1fr!important;gap:10px!important}.pay3.rcpt .r5p-row>.r5p-or{width:30px!important}.pay3.rcpt .p3-foot{padding-top:10px!important}}
 @media (prefers-reduced-motion:reduce){.r5p-or,.r5p-row>#pTrx,.r5p-shot{animation:none}}
 @media (max-width:999px) and (max-height:760px){.detail2 .d-b{padding-top:12px!important}.detail2 .d-b .muted,.detail2 .d-b>p{margin-bottom:8px!important;font-size:12.5px}.detail2 .opt{margin-bottom:8px}.detail2 .opt-h{margin-bottom:5px}.detail2 .chips2 button{height:36px}.detail2 .d-foot{padding-top:8px!important;padding-bottom:10px!important}}
+/* PC home v3: greeting line on top, two promo cards side by side (owner: no empty space) */
+@media (min-width:1000px){
+  #v-menu.on{grid-template-columns:minmax(0,1fr)!important}
+  #v-menu>.h5top{grid-column:1!important;grid-row:1!important;display:flex!important;align-items:center;gap:14px;padding:18px 48px 0!important;align-self:auto!important}
+  #v-menu .h5top .h5gm{margin:0!important;flex:none}
+  #v-menu .h5top .h5hi{font-size:clamp(22px,1.9vw,30px)!important;margin:0!important;white-space:nowrap;line-height:1.2!important}
+  #v-menu .h5top .h5hi br{display:none!important}
+  #v-menu .h5top .h5hi em{margin:0 .22em!important}
+  #v-menu .h5top .peek{margin:0 0 0 auto!important;transform:none!important}
+  #v-menu .slider{grid-column:1!important;grid-row:2!important;margin:14px 48px 0!important;align-self:auto!important}
+  #v-menu .slides{gap:16px;border-radius:0!important;box-shadow:none!important;overflow-x:auto}
+  #v-menu .slide{flex:0 0 calc(50% - 8px)!important;scroll-snap-align:start!important;border-radius:22px!important;background-color:var(--bc,#2a1214)!important;height:clamp(170px,calc(100vh - 470px),330px)!important}
+  #v-menu .slide::before{background:linear-gradient(90deg,rgba(12,6,7,.62) 0,rgba(12,6,7,.32) 38%,rgba(12,6,7,0) 60%)!important}
+  #v-menu .slide>.sbg{-webkit-mask-image:linear-gradient(to right,transparent 0,#000 28%)!important;mask-image:linear-gradient(to right,transparent 0,#000 28%)!important}
+  #v-menu .slide>div{padding-left:28px!important;max-width:58%!important}
+  #v-menu .slide h1{font-size:clamp(20px,1.7vw,30px)!important}
+  #v-menu .sdots i:nth-child(n+4){display:none}
+}
+@media (min-width:1000px) and (max-height:900px){
+  #v-menu>.h5top{padding-top:12px!important}
+  #v-menu .h5top .peek{padding-top:2px!important;padding-bottom:2px!important}
+  #v-menu .slider{margin-top:10px!important}
+}
+@media (min-width:1000px){#v-menu .slide{height:clamp(150px,calc(100vh - 500px),330px)!important}}@media (min-width:1000px) and (max-height:900px){#v-menu .cats{padding-top:4px!important}#v-menu .sec-h{padding-top:4px!important;padding-bottom:6px!important}}
+@media (min-width:1000px){#v-menu .slide{height:clamp(150px,calc(100vh - 520px),330px)!important}}
+/* owner picked item design 1 (Dec 25): square real photo in a taller sheet */
+@media (max-width:999px){.sheet:has(.detail2){max-height:calc(100vh - 20px)!important;max-height:calc(100dvh - 20px)!important}.detail2 .d-img{aspect-ratio:1!important}.detail2 .d-img img{object-position:50% 50%!important}}
+@media (max-width:999px) and (max-height:680px){.detail2 .d-img{aspect-ratio:1.18!important}.detail2 .d-img img{object-position:50% 46%!important}}
