@@ -153,8 +153,8 @@ function setQty(id, q) {
   const cb = $('#cartBar'); cb.classList.remove('pop'); void cb.offsetWidth; cb.classList.add('pop');
 }
 document.addEventListener('click', e => {
-  const a = e.target.closest('[data-add]'); if (a) { setQty(+a.dataset.add, 1); const c = a.closest('.pcard,.pop > *,[data-i]'); flyToCart(c && c.querySelector('img')); return; }
-  const d = e.target.closest('.qty [data-d]'); if (d) { const id = +d.closest('.qty').dataset.id; setQty(id, (cart[id] || 0) + +d.dataset.d); if ($('#cartList')) renderCart(); return; }
+  const a = e.target.closest('[data-add]'); if (a) { const c = a.closest('.pcard,.pop > *,[data-i],.bk-it,li'), im = c && c.querySelector('img'); setQty(+a.dataset.add, 1); flyToCart(im); return; }
+  const d = e.target.closest('.qty [data-d]'); if (d) { const id = +d.closest('.qty').dataset.id, dc = !d.closest('#sheet') && +d.dataset.d > 0 && d.closest('.pcard,.pop > *,[data-i]'), dim = dc && dc.querySelector('img'); setQty(id, (cart[id] || 0) + +d.dataset.d); if (dim) flyToCart(dim); if ($('#cartList')) renderCart(); return; }
   const o = e.target.closest('[data-open]'); if (o) { openItem(+o.dataset.open); return; }
   const c = e.target.closest('.cats button, .circles button'); if (c) showCat(c.dataset.c);
 });
@@ -189,7 +189,7 @@ addEventListener('popstate', () => { if (CUR !== 'all') showCat('all', -1); });
 const DRINK_RE = /tea|coffee|cappuccino|winter|frappe|lemon|boba|drink|juice|lassi|shake|float|latte|squash/i;
 const isDrink = i => { const c = M.cats.find(c => +c.id === i.cat_id); return DRINK_RE.test((c ? c.name : '') + ' ' + i.name) && !/ice ?cream|scream|sund/i.test(c ? c.name : ''); };
 const isHot = i => { const c = M.cats.find(c => +c.id === i.cat_id); return /\bhot\b/i.test(i.name) || /winter|hot/i.test(c ? c.name : ''); };
-const SUGAR = ['0%', '25%', '50%', '75%', '100%'], ICE = ['No ice', 'Less ice', 'Normal ice'];
+const SUGAR = ['0%', '50%', '100%'], ICE = ['Less ice', 'Normal ice'];
 let OPTS = LS.get('opts_' + T, {});
 const optOf = i => Object.assign({sugar:'100%', ice:'Normal ice'}, OPTS[i.id] || {});
 const optText = i => { if (!isDrink(i)) return ''; const o = optOf(i); return 'Sugar ' + o.sugar + (isHot(i) ? ' · Hot' : ' · ' + o.ice); };
@@ -876,12 +876,16 @@ window.openMenuPdf = async () => {
   const cats = M.cats.map(c => ({c, its: M.items.filter(i => i.cat_id === c.id)})).filter(x => x.its.length);
   const pics = {}; await Promise.all(M.items.map(async i => { pics[i.id] = await small(i.img); }));
   const peng = await small('assets/img/penguin.webp?v=2', 1);
-  // two A4 pages, filled evenly (page 1 also carries the title)
-  const wt = x => x.its.length + 1.6, total = cats.reduce((a, x) => a + wt(x), 0) + 5;
-  const p1 = [], p2 = []; let acc = 5; cats.forEach(x => { (acc + wt(x) / 2 <= total / 2 ? p1 : p2).push(x); if (p2.length === 0) acc += wt(x); });
-  const cols = list => { const L = [], R = []; let l = 0, r = 0; list.forEach(x => { if (l <= r) { L.push(x); l += wt(x); } else { R.push(x); r += wt(x); } }); return [L, R]; };
+  // fill A4 pages column by column (mm): row 19.5, section title 18; page 1 also carries the header
+  const ROW = 14.3, HEAD = 17, CAP = 262, CAP1 = 222, pages = [[[], []]]; let pg = 0, col = 0, used = 0;
+  const cap = () => pg === 0 ? CAP1 : CAP;
+  const next = () => { if (col === 0) col = 1; else { pages.push([[], []]); pg++; col = 0; } used = 0; };
+  cats.forEach(x => { let its = x.its.slice(), first = true;
+    while (its.length) { const room = Math.floor((cap() - used - HEAD) / ROW); if (room < 1 || (room < its.length && (its.length <= 6 || room < 3) && used > 0)) next();
+      const n = Math.max(1, Math.floor((cap() - used - HEAD) / ROW)), part = its.splice(0, n);
+      pages[pg][col].push({c: x.c, its: part, more: !first}); used += HEAD + part.length * ROW; first = false; if (its.length) next(); } });
   const sec = x => `<section><h2>${esc(x.c.name)}</h2>${x.its.map(i => `<div class="it"><img src="${pics[i.id]}" alt=""><div><b>${esc(i.name)}</b>${i.descr ? `<small>${esc(i.descr)}</small>` : ''}</div><span>৳${i.price}</span></div>`).join('')}</section>`;
-  const page = (list, head) => { const [L, R] = cols(list); return `<div class="pg">${head}<div class="cols"><div>${L.map(sec).join('')}</div><div>${R.map(sec).join('')}</div></div><div class="ft">${esc(M.shop.name)} · ${esc(M.shop.tagline || '')}</div></div>`; };
+  const page = (cols, head) => `<div class="pg">${head}<div class="cols"><div>${cols[0].map(sec).join('')}</div><div>${cols[1].map(sec).join('')}</div></div><div class="ft">${esc(M.shop.name)} · ${esc(M.shop.tagline || '')}</div></div>`;
   const head = `<header><img src="${peng}" alt=""><div><h1>${esc(M.shop.name)}</h1><p>${esc(M.shop.tagline || '')}</p></div><span>Menu</span></header>`;
   w.document.open();
   w.document.write(`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(M.shop.name)} menu</title>
@@ -895,15 +899,15 @@ window.openMenuPdf = async () => {
   header h1{font:italic 700 15mm/1 Fraunces,serif;margin:0}header p{margin:1.5mm 0 0;font-size:3.4mm;letter-spacing:1mm;text-transform:uppercase;color:#ffd7a8}
   header span{margin-left:auto;border:.4mm solid rgba(255,215,160,.7);border-radius:20mm;padding:2mm 6mm;font-size:3.4mm;letter-spacing:1.2mm;text-transform:uppercase;color:#ffe3c2}
   .cols{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:9mm;align-content:start}
-  section{margin:0 0 7mm;break-inside:avoid}
-  h2{font:italic 700 7.8mm/1.1 Fraunces,serif;color:#2a1611;border-bottom:.45mm solid #c9a27a;padding-bottom:1.8mm;margin:0 0 1mm}
-  .it{display:grid;grid-template-columns:18mm 1fr auto;gap:4mm;align-items:center;padding:3.3mm 0;border-bottom:.25mm dashed rgba(42,22,17,.22)}
-  .it img{width:18mm;height:18mm;border-radius:50%;object-fit:cover;box-shadow:0 .8mm 1.6mm rgba(0,0,0,.25)}
+  section{margin:0 0 5mm;break-inside:avoid}
+  h2{height:13mm;display:flex;align-items:flex-end;box-sizing:border-box;font:italic 700 7.4mm/1.1 Fraunces,serif;color:#2a1611;border-bottom:.45mm solid #c9a27a;padding-bottom:1.8mm;margin:0 0 1mm}
+  .it{display:grid;grid-template-columns:12mm 1fr auto;gap:3.5mm;align-items:center;height:15.5mm;padding:0;border-bottom:.25mm dashed rgba(42,22,17,.22)}
+  .it img{width:12mm;height:12mm;border-radius:50%;object-fit:cover;box-shadow:0 .8mm 1.6mm rgba(0,0,0,.25)}
   .it b{display:block;font-size:4mm;font-weight:800;line-height:1.2}.it small{display:block;font-size:3.1mm;color:#7a6259;margin-top:.6mm;line-height:1.25}
   .it span{font-weight:800;color:#c4000d;font-size:3.9mm;white-space:nowrap}
   .ft{text-align:center;font-size:2.8mm;letter-spacing:.8mm;text-transform:uppercase;color:#a0522d}
   @media screen and (max-width:800px){.pg{transform-origin:top left;zoom:.46}}</style></head>
-  <body>${page(p1, head)}${page(p2, '')}
+  <body>${pages.map((c, k) => page(c, k ? '' : head)).join('')}
   <script>document.fonts.ready.then(()=>setTimeout(()=>print(),400))<\/script></body></html>`);
   w.document.close();
 };
