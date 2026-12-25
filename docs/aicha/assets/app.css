@@ -1440,3 +1440,6 @@ body.catmode .mpdf-w{display:none}
 .pay3.rcpt .p3-proofwrap .p3-sec{display:none}
 @media (max-width:340px){.r5p-shot span{display:none}.r5p-shot{padding:0 14px}}
 .pay3.rcpt .p3-proofwrap.r5p{display:block!important}
+
+/* rail arrows sit in the middle of the card (owner) */
+.rl{top:calc(50% - 19px)!important}
