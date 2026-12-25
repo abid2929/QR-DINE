@@ -153,7 +153,7 @@ function setQty(id, q) {
   const cb = $('#cartBar'); cb.classList.remove('pop'); void cb.offsetWidth; cb.classList.add('pop');
 }
 document.addEventListener('click', e => {
-  const a = e.target.closest('[data-add]'); if (a) { setQty(+a.dataset.add, 1); return; }
+  const a = e.target.closest('[data-add]'); if (a) { setQty(+a.dataset.add, 1); const c = a.closest('.pcard,.pop > *,[data-i]'); flyToCart(c && c.querySelector('img')); return; }
   const d = e.target.closest('.qty [data-d]'); if (d) { const id = +d.closest('.qty').dataset.id; setQty(id, (cart[id] || 0) + +d.dataset.d); if ($('#cartList')) renderCart(); return; }
   const o = e.target.closest('[data-open]'); if (o) { openItem(+o.dataset.open); return; }
   const c = e.target.closest('.cats button, .circles button'); if (c) showCat(c.dataset.c);
@@ -263,7 +263,7 @@ function openItem(id) {
   const mark = () => { const o = optOf(i); $$('.chips2').forEach(g => g.querySelectorAll('button').forEach(b => b.classList.toggle('on', o[g.dataset.o] === b.dataset.v))); };
   $$('.chips2 button').forEach(b => b.onclick = () => { OPTS[i.id] = {...optOf(i), [b.parentNode.dataset.o]:b.dataset.v}; LS.set('opts_' + T, OPTS); mark(); if ($('#cartList')) renderCart(); });
   mark();
-  $('#dBack').onclick = () => { if (!cart[i.id]) { setQty(i.id, 1); toast('Added · ' + i.name); } sheet.close(); };
+  $('#dBack').onclick = () => { if (!cart[i.id]) setQty(i.id, 1); flyToCart($('.detail2 .d-img img')); sheet.close(); };
 }
 
 /* ---------- first visit ---------- */
@@ -444,6 +444,22 @@ const fieldErr = (inp, msg, fix) => {
 };
 
 const bdPhone = s => { let d = String(s || '').replace(/[০-৯]/g, c => '০১২৩৪৫৬৭৮৯'.indexOf(c)).replace(/\D/g, ''); if (d.length > 11) d = d.replace(/^0*88/, ''); d = d.replace(/^0+/, '0'); if (/^1[3-9]\d{8}$/.test(d)) d = '0' + d; return d; };
+
+/* add to cart: the photo flies into the cart (owner: "bojha jabe animation hoye") */
+window.flyToCart = img => {
+  const vis = el => { if (!el || el.hidden) return null; const r = el.getBoundingClientRect(); return r.width && r.bottom > 0 && r.top < innerHeight ? r : null; };
+  const tgEl = [document.querySelector('.seg-c'), document.getElementById('hBag'), document.getElementById('cartBar')].find(vis);
+  if (!img || !tgEl) return; const a = img.getBoundingClientRect(), b = tgEl.getBoundingClientRect();
+  if (!a.width || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const s = Math.min(a.width, a.height, 220), f = document.createElement('img'); f.src = img.currentSrc || img.src; f.className = 'fly';
+  Object.assign(f.style, {left: (a.left + a.width / 2 - s / 2) + 'px', top: (a.top + a.height / 2 - s / 2) + 'px', width: s + 'px', height: s + 'px'});
+  document.body.append(f);
+  const dx = b.left + b.width / 2 - (a.left + a.width / 2), dy = b.top + b.height / 2 - (a.top + a.height / 2), k = 26 / s;
+  const an = f.animate([{transform: 'translate(0,0) scale(1)', opacity: 1, borderRadius: '24px'},
+    {transform: `translate(${dx * .45}px,${dy * .45 - 60}px) scale(${Math.max(k, .45)})`, opacity: 1, borderRadius: '50%', offset: .45},
+    {transform: `translate(${dx}px,${dy}px) scale(${k})`, opacity: .9, borderRadius: '50%'}], {duration: 720, easing: 'cubic-bezier(.45,0,.25,1)'});
+  an.onfinish = () => { f.replaceWith(); tgEl.classList.remove('cbump'); void tgEl.offsetWidth; tgEl.classList.add('cbump'); setTimeout(() => tgEl.classList.remove('cbump'), 600); };
+};
 let L = null;
 const SHOW_WHO = false; // owner: hide name/number row in cart (set true to bring back)
 function openCart() {
@@ -894,6 +910,21 @@ window.openMenuPdf = async () => {
 { const b = document.getElementById('menuPdf'); if (b) b.onclick = e => { e.preventDefault(); openMenuPdf(); }; }
 
 document.addEventListener('focusout', e => { const t = e.target; if (t && (t.id === 'gPhone' || t.id === 'lPhone' || (t.id === 'gId' && !t.value.includes('@')))) { const v = bdPhone(t.value); if (/^01[3-9]\d{8}$/.test(v)) t.value = v; } });
+
+/* sheets: pull down to close (phone), and a close button on the item page */
+(() => {
+  const sh = $('#sheet'); let y0 = null, dy = 0, drag = false, t0 = 0;
+  sh.addEventListener('touchstart', e => { if (sheetLocked || sh.classList.contains('center')) { y0 = null; return; } y0 = e.touches[0].clientY; t0 = Date.now(); dy = 0; drag = false; }, {passive: true});
+  sh.addEventListener('touchmove', e => {
+    if (y0 === null) return; const d = e.touches[0].clientY - y0;
+    if (!drag) { if (d > 6 && sh.scrollTop <= 0 && !e.target.closest('.pop,.chips2,.cats,input,textarea')) { drag = true; sh.style.transition = 'none'; } else if (d < -6 || sh.scrollTop > 0) { y0 = null; return; } }
+    if (drag) { dy = Math.max(0, d); sh.style.transform = `translate(-50%, ${dy}px)`; if (e.cancelable) e.preventDefault(); }
+  }, {passive: false});
+  const end = () => { if (!drag) { y0 = null; return; } drag = false; y0 = null; sh.style.transition = ''; const fast = dy > 40 && Date.now() - t0 < 260;
+    if (dy > Math.min(140, sh.offsetHeight * .25) || fast) { sh.style.transform = ''; sheet.close(); } else sh.style.transform = ''; };
+  sh.addEventListener('touchend', end); sh.addEventListener('touchcancel', end);
+  new MutationObserver(() => { const d = sh.querySelector('.detail2 .d-img'); if (d && !d.querySelector('.d-x')) { const b = document.createElement('button'); b.type = 'button'; b.className = 'd-x'; b.setAttribute('aria-label', 'Close'); b.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>'; b.onclick = () => sheet.close(); d.append(b); } }).observe($('#sheetBody'), {childList: true});
+})();
 init();
 })();
 

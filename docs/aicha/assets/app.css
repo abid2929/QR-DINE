@@ -1446,3 +1446,20 @@ body.catmode .mpdf-w{display:none}
 
 /* PC: keep the scrollbar space when a sheet locks scrolling, so the page behind never shifts out from under the sheet */
 html{scrollbar-gutter:stable}
+
+/* item page: close button + pull-down handle */
+.d-img .d-x{position:absolute;left:14px;top:14px;z-index:3;width:40px;height:40px;border-radius:50%;border:0;background:rgba(15,8,9,.55);color:#fff;display:grid;place-items:center;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);cursor:pointer;padding:0}
+.d-img .d-x:active{transform:scale(.92)}
+.d-img .badge{top:auto!important;bottom:14px;left:14px}
+.sheet:not(.gate):not(.center):has(.detail2) .grab{position:absolute;left:50%;top:8px;transform:translateX(-50%);z-index:4;margin:0;background:rgba(255,255,255,.75)!important;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+
+/* fly-to-cart */
+.fly{position:fixed;z-index:200;object-fit:cover;pointer-events:none;box-shadow:0 10px 30px rgba(0,0,0,.45);will-change:transform}
+.cbump{animation:cbump .45s cubic-bezier(.3,1.6,.5,1)}
+@keyframes cbump{0%{transform:scale(1)}40%{transform:scale(1.28)}100%{transform:scale(1)}}
+/* cart count keeps a gentle bounce while the cart has items (owner) */
+.seg-c .n:not([hidden]){animation:nHop 2.6s ease-in-out infinite;transform-origin:50% 100%}
+@keyframes nHop{0%,62%,100%{transform:translateY(0) scale(1)}70%{transform:translateY(-5px) scale(1.12,.92)}78%{transform:translateY(0) scale(.94,1.06)}84%{transform:translateY(-2px)}90%{transform:translateY(0)}}
+.seg-c.cbump .n{animation:nPop .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes nPop{0%{transform:scale(1)}45%{transform:scale(1.6)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.seg-c .n{animation:none!important}}
