@@ -1665,3 +1665,4 @@ html{scrollbar-gutter:stable}
   .pay3.rcpt>#payBox .p3card::before,.pay3.rcpt>#payBox .p3card::after{display:none!important}
 }
 @media (min-width:1000px){#app .tabs button{white-space:nowrap}}@media (min-width:1000px) and (max-width:1279px){#app .tabs{gap:2px!important}#app .tabs button{padding-left:10px!important;padding-right:10px!important;font-size:13px!important}}
+@media (min-width:1000px){.pay3.rcpt .r5p-row{display:grid!important;grid-template-columns:1fr 1fr!important;gap:12px!important}.pay3.rcpt .r5p-row>*{width:100%!important;min-width:0!important;justify-content:center}}
