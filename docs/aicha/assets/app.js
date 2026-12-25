@@ -506,7 +506,8 @@ let proofMode = 'trx', proofImg = '';
 function proofBox(k) {
   proofImg = '';
   return `<div class="p3-proofwrap r5p"><div class="r5p-row">
-    <input id="pTrx" autocapitalize="characters" autocomplete="off" placeholder="${k === 'bank' ? 'Reference no.' : 'Transaction ID (TrxID)'}">
+    <input id="pTrx" autocapitalize="characters" autocomplete="off" placeholder="${k === 'bank' ? 'Reference no.' : (innerWidth < 600 ? 'TrxID' : 'Transaction ID (TrxID)')}">
+    <i class="r5p-or" aria-hidden="true">or</i>
     <label class="r5p-shot" id="pfUp"><input type="file" id="pShot" accept="image/*" hidden><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span>Screenshot</span></label>
   </div><small class="r5p-msg" id="pfMsg"></small></div>`;
 }
