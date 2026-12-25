@@ -1467,7 +1467,7 @@ html{scrollbar-gutter:stable}
 /* winter hot cups: keep the drink top in view */
 
 
-/* ===== PC version (>=1100px): full-width desktop layout, phone untouched ===== */
+/* ===== PC version (>=1100px): full-width desktop layout, phone untouched. To turn off, change 1100px/1500px to 99999px ===== */
 @media (min-width:1100px){
   body{background:#0f0809!important}
   #app{max-width:1360px!important;box-shadow:none!important;background:#140b0c!important}
@@ -1510,4 +1510,25 @@ html{scrollbar-gutter:stable}
 }
 @media (min-width:1500px){
   #v-menu .grid,#v-menu .pop{grid-template-columns:repeat(6,1fr)!important}
+}
+
+/* wide last card: keep the title clear of the heart */
+.grid>.pcard:last-child:nth-child(odd) .pbody h3{padding-right:40px}
+
+/* less scrolling (owner): no description lines on menu cards (they show on the item page), tighter cards */
+#v-menu .pcard .pbody p{display:none!important}
+#v-menu .pcard .pbody h3{min-height:0!important}
+#v-menu .grid>.pcard:last-child:nth-child(odd) .pbody p{display:-webkit-box!important}
+@media (max-height:720px){.detail2 .d-img{aspect-ratio:1.55!important}}
+@media (min-width:1100px){
+  #v-menu .grid>.pcard:last-child:nth-child(odd){grid-column:auto!important;flex-direction:column!important}
+  #v-menu .grid>.pcard:last-child:nth-child(odd) .pimg{width:auto!important;aspect-ratio:1!important;min-height:0!important}
+  #v-menu .grid>.pcard:last-child:nth-child(odd) .pbody p{display:none!important}
+}
+@media (min-width:1280px){#v-menu .grid,#v-menu .pop{grid-template-columns:repeat(6,1fr)!important}}
+@media (min-width:1700px){#v-menu .grid,#v-menu .pop{grid-template-columns:repeat(7,1fr)!important}}
+@media (min-width:1100px){
+  .view:not(#v-menu){max-width:760px;margin-left:auto!important;margin-right:auto!important}
+  .sheet:has(.pay3.rcpt){min-height:0!important}
+  .sheet:has(.pay3.rcpt) .pay3{min-height:0!important}
 }

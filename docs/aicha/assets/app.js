@@ -126,13 +126,13 @@ function itemCtl(i) {
 }
 const card = i => `<div class="pcard" data-i="${i.id}" data-name="${esc((i.name + ' ' + i.descr).toLowerCase())}">
   <button class="fav" data-fav="${i.id}" aria-label="Save to favourites"><svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.8 4.5c2.1 0 3.6 1.2 5.2 3 1.6-1.8 3.1-3 5.2-3 3.8 0 5.9 3.9 4.4 7.3C19.5 16.4 12 21 12 21z"/></svg></button>
-  <button class="pimg" data-open="${i.id}" aria-label="${esc(i.name)}"><img src="${esc(i.img)}" alt="" loading="lazy" width="300" height="300">${i.popular ? '<span class="badge">Best seller</span>' : ''}</button>
+  <button class="pimg" data-open="${i.id}" aria-label="${esc(i.name)}${i.popular ? ' Best seller' : ''}"><img src="${esc(TH(i.img))}" alt="" loading="lazy" width="300" height="300">${i.popular ? '<span class="badge">Best seller</span>' : ''}</button>
   <div class="pbody"><h3 data-open="${i.id}">${esc(i.name)}</h3><p>${esc(i.descr)}</p>
   <div class="pfoot"><span class="price">${tk(i.price)}</span><span class="ctl" data-ctl="${i.id}">${itemCtl(i)}</span></div></div></div>`;
 const CAT_TAG = {}, CAT_TAG_OLD = {'ai-scream':'Soft serve cones', 'sund-ai':'Sundae cups with toppings', 'ai-frappe':'Icy blended frappes', 'milk tea & boba':'Milk tea with chewy pearls', 'fruit tea & lemonade':'Fresh, fruity and cool', 'ai-coffee':'Hot and iced coffee', 'toppings':'Make it extra', 'biryani & rice':'Rice favourites', 'curry':'Rich gravies', 'grill & fast food':'Burgers, wraps and kebabs', 'salads & bowls':'Light and fresh', 'desserts':'Something sweet', 'drinks':'Hot and cold drinks'};
 function renderMenu() {
   const first = c => M.items.find(i => i.cat_id === +c.id);
-  $('#circles').innerHTML = M.cats.filter(first).map(c => `<button data-c="${c.id}"><span><img src="${esc(first(c).img)}" alt="" loading="lazy"></span>${esc(c.name.replace(/\s*[\u0980-\u09FF].*$/, '') || c.name)}</button>`).join('');
+  $('#circles').innerHTML = M.cats.filter(first).map(c => `<button data-c="${c.id}"><span><img src="${esc(TH(first(c).img))}" alt="" loading="lazy"></span>${esc(c.name.replace(/\s*[\u0980-\u09FF].*$/, '') || c.name)}</button>`).join('');
   $('#cats').innerHTML = `<button data-c="all" class="${CUR === 'all' ? 'on' : ''}">All</button>` + M.cats.filter(first).map((c, n) => `<button data-c="${c.id}" class="${String(c.id) === CUR ? 'on' : ''}">${esc(c.name.replace(/\s*[\u0980-\u09FF].*$/, '') || c.name)}</button>`).join('');
   const pop = M.items.filter(i => i.popular);
   $('#popWrap').hidden = !pop.length;
@@ -141,7 +141,7 @@ function renderMenu() {
     const its = M.items.filter(i => i.cat_id === +c.id); if (!its.length) return '';
     const bn = (c.name.match(/[\u0980-\u09FF].*$/) || [''])[0];
     const nm = c.name.replace(/\s*[\u0980-\u09FF].*$/, '') || c.name, tag = CAT_TAG[nm.toLowerCase()] || '';
-    return `<section class="catblock" id="c${c.id}"><div class="cat-h"><span class="cat-img"><img src="${esc(its[0].img)}" alt="" loading="lazy"></span><div class="cat-t"><h2>${esc(nm)}</h2>${tag ? `<p>${esc(tag)}</p>` : ''}</div><span class="cat-n">${its.length} item${its.length > 1 ? 's' : ''}</span></div><div class="grid">${its.map(card).join('')}</div></section>`;
+    return `<section class="catblock" id="c${c.id}"><div class="cat-h"><span class="cat-img"><img src="${esc(TH(its[0].img))}" alt="" loading="lazy"></span><div class="cat-t"><h2>${esc(nm)}</h2>${tag ? `<p>${esc(tag)}</p>` : ''}</div><span class="cat-n">${its.length} item${its.length > 1 ? 's' : ''}</span></div><div class="grid">${its.map(card).join('')}</div></section>`;
   }).join('');
   renderFav(); renderAgain(); if (CUR !== 'all') showCat(CUR, 0, 1);
 }
@@ -218,7 +218,7 @@ function renderAgain() {
   if (!its.length) { box.hidden = true; return; }
   box.hidden = false;
   box.innerHTML = `<div class="again"><div class="ag-t"><small>Order again</small><b>Your last order</b><span>${its.map(i => esc(i.name) + (i.qty > 1 ? ' ×' + i.qty : '')).join(', ')}</span></div>
-    <div class="ag-imgs">${its.slice(0, 3).map(i => `<img src="${esc(i.img)}" alt="">`).join('')}</div><button class="ag-go" id="agGo">Add all · ${tk(its.reduce((s, i) => s + i.price * i.qty, 0))}</button></div>`;
+    <div class="ag-imgs">${its.slice(0, 3).map(i => `<img src="${esc(TH(i.img))}" alt="">`).join('')}</div><button class="ag-go" id="agGo">Add all · ${tk(its.reduce((s, i) => s + i.price * i.qty, 0))}</button></div>`;
   $('#agGo').onclick = () => { its.forEach(i => { cart[i.id] = Math.min(20, (cart[i.id] || 0) + i.qty); }); LS.set('cart_' + T, cart); renderMenu(); renderCartBar(); toast('Added to your cart'); openCart(); };
 }
 
@@ -230,8 +230,8 @@ function openChart() {
     <div class="mc-head"><div><small>${esc(M.shop.name)} · ${M.table.outside ? 'Outside' : esc(M.table.name)}</small><h2>Our Menu</h2><p>${M.items.length} items</p></div><button class="mc-x" id="mcX" aria-label="Close">✕</button></div>
     <div class="mc-jump">${cats.map(c => `<button data-j="${c.id}">${esc(nm(c))}</button>`).join('')}</div>
     ${cats.map(c => { const its = M.items.filter(i => i.cat_id === +c.id);
-      return `<section class="mc-cat" id="mc${c.id}"><button class="mc-ch" data-gc="${c.id}"><img src="${esc(its[0].img)}" alt="" loading="lazy"><b>${esc(nm(c))}</b><span>${its.length}</span><i>View all ›</i></button>
-      ${its.map(i => `<button class="mc-row" data-go="${i.id}"><img src="${esc(i.img)}" alt="" loading="lazy"><span class="mc-n"><b>${esc(i.name)}</b>${i.popular ? '<em>Best seller</em>' : ''}</span><span class="mc-dots"></span><span class="mc-p">${tk(i.price)}</span><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>`).join('')}</section>`; }).join('')}</div>`);
+      return `<section class="mc-cat" id="mc${c.id}"><button class="mc-ch" data-gc="${c.id}"><img src="${esc(TH(its[0].img))}" alt="" loading="lazy"><b>${esc(nm(c))}</b><span>${its.length}</span><i>View all ›</i></button>
+      ${its.map(i => `<button class="mc-row" data-go="${i.id}"><img src="${esc(TH(i.img))}" alt="" loading="lazy"><span class="mc-n"><b>${esc(i.name)}</b>${i.popular ? '<em>Best seller</em>' : ''}</span><span class="mc-dots"></span><span class="mc-p">${tk(i.price)}</span><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>`).join('')}</section>`; }).join('')}</div>`);
   $('#mcX').onclick = () => sheet.close();
   $$('.mc-jump button').forEach(b => b.onclick = () => { const t = $('#mc' + b.dataset.j); $('#sheet').scrollTo({top:t.offsetTop - 60, behavior:'smooth'}); });
   const clearQ = () => { const q = $('#q'); if (q.value) { q.value = ''; q.dispatchEvent(new Event('input')); } go('menu'); sheet.close(); };
@@ -460,6 +460,7 @@ window.flyToCart = img => {
     {transform: `translate(${dx}px,${dy}px) scale(${k})`, opacity: .9, borderRadius: '50%'}], {duration: 720, easing: 'cubic-bezier(.45,0,.25,1)'});
   an.onfinish = () => { f.replaceWith(); tgEl.classList.remove('cbump'); void tgEl.offsetWidth; tgEl.classList.add('cbump'); setTimeout(() => tgEl.classList.remove('cbump'), 600); };
 };
+const TH = s => (s && s.indexOf('assets/img/menu/') === 0) ? s.replace('assets/img/menu/', 'assets/img/menu/s/') : s;
 let L = null;
 const SHOW_WHO = false; // owner: hide name/number row in cart (set true to bring back)
 function openCart() {
@@ -483,7 +484,7 @@ function openCart() {
 }
 function renderCart() {
   const ls = cartLines();
-  $('#cartList').innerHTML = ls.length ? ls.map(l => `<div class="cl"><img src="${esc(l.img)}" alt=""><div class="n">${esc(l.name)}<small>${tk(l.price)} × ${l.qty}</small>${isDrink(l) ? `<button class="cl-opt" data-open="${l.id}">${optText(l)} · <u>Change</u></button>` : ''}</div><span class="ctl" data-ctl="${l.id}">${itemCtl(l)}</span></div>`).join('')
+  $('#cartList').innerHTML = ls.length ? ls.map(l => `<div class="cl"><img src="${esc(TH(l.img))}" alt=""><div class="n">${esc(l.name)}<small>${tk(l.price)} × ${l.qty}</small>${isDrink(l) ? `<button class="cl-opt" data-open="${l.id}">${optText(l)} · <u>Change</u></button>` : ''}</div><span class="ctl" data-ctl="${l.id}">${itemCtl(l)}</span></div>`).join('')
     + `<div class="tot"><span>Total</span><span>${tk(cartTotal())}</span></div>` : '<div class="empty"><i>🛒</i>Your cart is empty</div>';
 }
 async function checkLoyal(phone) {
@@ -710,10 +711,10 @@ $('#rSend').onclick = async () => {
 
 /* ---------- AI chat ---------- */
 let chatLog = LS.get('chat_' + T, []);
-const bubble = m => `<div class="bub ${m.role === 'ai' ? 'a' : 'u'}">${esc(m.text)}${m.items && m.items.length ? `<div class="sug">${m.items.map(id => byId(id)).filter(Boolean).map(i => `<div class="s"><img src="${esc(i.img)}" alt=""><div>${esc(i.name)}<small>${tk(i.price)}</small></div><span class="ctl" data-ctl="${i.id}">${itemCtl(i)}</span></div>`).join('')}</div>` : ''}</div>`;
+const bubble = m => `<div class="bub ${m.role === 'ai' ? 'a' : 'u'}">${esc(m.text)}${m.items && m.items.length ? `<div class="sug">${m.items.map(id => byId(id)).filter(Boolean).map(i => `<div class="s"><img src="${esc(TH(i.img))}" alt=""><div>${esc(i.name)}<small>${tk(i.price)}</small></div><span class="ctl" data-ctl="${i.id}">${itemCtl(i)}</span></div>`).join('')}</div>` : ''}</div>`;
 function openChat() {
   const hello = {role:'ai', text:`Hi${me.name ? ' ' + me.name : ''}! What would you like today?`};
-  sheet.open(`<h2><img class="ai-peng" src="assets/img/penguin.webp?v=2" alt="">Ask AI</h2><div class="chat" id="chat"></div>
+  sheet.open(`<h2><img class="ai-peng" src="assets/img/penguin.webp?v=2" alt="">Ask me</h2><div class="chat" id="chat"></div>
     <div class="chips">${['Something under ৳250', 'What is most popular?', 'Something with boba', 'Suggest for 2 people', 'Something hot'].map(c => `<button>${c}</button>`).join('')}</div>
     <form class="ask" id="askF"><input id="askI" placeholder="Ask me anything…" autocomplete="off"><button aria-label="Send">➤</button></form>`);
   const box = $('#chat');
@@ -809,7 +810,7 @@ function quiz() {
     const its = M.items.filter(i => i.cat_id === c.id);
     return `<div class="bk-page bk-paper"><div class="bk-pg-in">
       <div class="bk-pg-top"><span>${String(n).padStart(2, '0')}</span><h3>${esc(c.name)}</h3></div>
-      <div class="bk-list">${its.map(i => `<button class="bk-it" data-bk="${i.id}"><img src="${esc(i.img)}" alt="" loading="lazy">
+      <div class="bk-list">${its.map(i => `<button class="bk-it" data-bk="${i.id}"><img src="${esc(TH(i.img))}" alt="" loading="lazy">
         <span class="bk-tx"><b>${esc(i.name)}${i.popular ? '<em>Best seller</em>' : ''}</b><small>${esc(i.descr || '')}</small></span>
         <span class="bk-pr">${tkB(i.price)}</span></button>`).join('')}</div>
       <div class="bk-pg-foot">${esc(M.shop.name)} · ${n} / ${pages.length}</div></div></div>`;
@@ -874,7 +875,7 @@ window.openMenuPdf = async () => {
   const base = location.href.replace(/[^/]*([?#].*)?$/, '');
   const small = (src, png) => new Promise(ok => { const im = new Image(); im.crossOrigin = 'anonymous'; im.onload = () => { try { const c = document.createElement('canvas'), s = 200, r = Math.min(im.width, im.height); c.width = c.height = s; c.getContext('2d').drawImage(im, (im.width - r) / 2, (im.height - r) / 2, r, r, 0, 0, s, s); ok(png ? c.toDataURL('image/png') : c.toDataURL('image/jpeg', .78)); } catch (e) { ok(base + src); } }; im.onerror = () => ok(''); im.src = base + src; });
   const cats = M.cats.map(c => ({c, its: M.items.filter(i => i.cat_id === c.id)})).filter(x => x.its.length);
-  const pics = {}; await Promise.all(M.items.map(async i => { pics[i.id] = await small(i.img); }));
+  const pics = {}; await Promise.all(M.items.map(async i => { pics[i.id] = await small(TH(i.img)); }));
   const peng = await small('assets/img/penguin.webp?v=2', 1);
   // fill A4 pages column by column (mm): row 19.5, section title 18; page 1 also carries the header
   const ROW = 14.3, HEAD = 17, CAP = 262, CAP1 = 222, pages = [[[], []]]; let pg = 0, col = 0, used = 0;
@@ -982,8 +983,8 @@ init();
   const sync = () => { const c = ((document.getElementById('cbCount') || {}).textContent || '').trim(); n.textContent = c; n.hidden = !c || c === '0' || cb.hidden; };
   new MutationObserver(sync).observe(cb, {attributes: true, childList: true, subtree: true, characterData: true}); sync();
   if (top && ai) {
-    const p = document.createElement('button'); p.type = 'button'; p.className = 'peek'; p.setAttribute('aria-label', 'Ask AI');
-    p.innerHTML = '<img src="assets/img/penguin.webp?v=2" alt=""><b>Ask AI</b>'; top.append(p);
+    const p = document.createElement('button'); p.type = 'button'; p.className = 'peek'; p.setAttribute('aria-label', 'Ask me');
+    p.innerHTML = '<img src="assets/img/penguin.webp?v=2" alt=""><b>Ask me</b>'; top.append(p);
     p.onclick = () => ai.click();
     const ps = () => { p.hidden = ai.hidden; }; new MutationObserver(ps).observe(ai, {attributes: true}); ps();
   }
