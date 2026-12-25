@@ -1443,3 +1443,6 @@ body.catmode .mpdf-w{display:none}
 
 /* rail arrows sit in the middle of the card (owner) */
 .rl{top:calc(50% - 19px)!important}
+
+/* PC: keep the scrollbar space when a sheet locks scrolling, so the page behind never shifts out from under the sheet */
+html{scrollbar-gutter:stable}
