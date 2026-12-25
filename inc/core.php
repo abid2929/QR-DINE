@@ -181,7 +181,9 @@ function bn(int|string $n): string { return strtr((string)$n, ['0'=>'০','1'=>'
 function money(int $n): string { return '৳' . bn(number_format($n)); }
 function clean_phone(string $p): string {
     $p = preg_replace('/\D/', '', strtr($p, ['০'=>'0','১'=>'1','২'=>'2','৩'=>'3','৪'=>'4','৫'=>'5','৬'=>'6','৭'=>'7','৮'=>'8','৯'=>'9']));
-    if (str_starts_with($p, '880')) $p = substr($p, 2);
+    if (strlen($p) > 11) $p = preg_replace('/^0*88/', '', $p);
+    $p = preg_replace('/^0+/', '0', $p);
+    if (preg_match('/^1[3-9]\d{8}$/', $p)) $p = '0' . $p;
     return $p;
 }
 function base_url(): string {

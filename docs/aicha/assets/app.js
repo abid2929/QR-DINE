@@ -107,7 +107,7 @@ function openLogin() {
   $('#gNew').onclick = () => { Object.assign(me, {name:'', phone:'', email:''}); openRegister(); };
   $('#gGo').onclick = async () => {
     let id = $('#gId').value.trim();
-    if (!id.includes('@')) { id = id.replace(/\D/g, '').replace(/^88/, ''); if (!/^01[3-9]\d{8}$/.test(id)) return toast('Enter your number or Gmail', 1); }
+    if (!id.includes('@')) { id = bdPhone(id); if (!/^01[3-9]\d{8}$/.test(id)) return toast('Enter your number or Gmail', 1); }
     else if (!/^\S+@\S+\.\S+$/.test(id)) return toast('Enter a valid Gmail', 1);
     const b = $('#gGo'); b.disabled = true; b.classList.add('busy');
     const r = await api('login', {id});
@@ -270,11 +270,11 @@ function openItem(id) {
 function openRegister() {
   gateOpen(`<h2>${M.loyal.on ? `Your <em>${M.loyal.days}th visit</em> is on us.` : `Welcome to <em>${esc(M.shop.name)}</em>.`}</h2><p>Join in 10 seconds.</p>`,
     `<div class="field"><label>Your name</label><input id="gName" value="${esc(me.name)}" autocomplete="name" placeholder="e.g. Rahim"></div>
-    <div class="field"><label>Mobile number</label><input id="gPhone" inputmode="numeric" maxlength="14" value="${esc(me.phone)}" autocomplete="tel" placeholder="01XXXXXXXXX"></div>
+    <div class="field"><label>Mobile number</label><input id="gPhone" type="tel" inputmode="tel" maxlength="20" value="${esc(me.phone)}" autocomplete="tel" placeholder="01XXXXXXXXX"></div>
     <div class="field"><label>Gmail</label><input id="gEmail" type="email" value="${esc(me.email)}" autocomplete="email" placeholder="yourname@gmail.com"></div>
     <button class="btn ac full" id="gGo">Continue</button>`);
   $('#gGo').onclick = async () => {
-    const name = $('#gName').value.trim(), phone = $('#gPhone').value.replace(/\D/g, ''), email = $('#gEmail').value.trim();
+    const name = $('#gName').value.trim(), phone = bdPhone($('#gPhone').value), email = $('#gEmail').value.trim();
     if (!name) return fieldErr($('#gName'), 'Please enter your name');
     if (!/^01[3-9]\d{8}$/.test(phone)) return fieldErr($('#gPhone'), 'Enter a real mobile number (01XXXXXXXXX)');
     { const ge = gmailErr(email); if (ge) return fieldErr($('#gEmail'), ge.msg, ge.fix); }
@@ -443,6 +443,7 @@ const fieldErr = (inp, msg, fix) => {
   inp.addEventListener('input', () => fieldErr(inp), {once: true});
 };
 
+const bdPhone = s => { let d = String(s || '').replace(/[০-৯]/g, c => '০১২৩৪৫৬৭৮৯'.indexOf(c)).replace(/\D/g, ''); if (d.length > 11) d = d.replace(/^0*88/, ''); d = d.replace(/^0+/, '0'); if (/^1[3-9]\d{8}$/.test(d)) d = '0' + d; return d; };
 let L = null;
 const SHOW_WHO = false; // owner: hide name/number row in cart (set true to bring back)
 function openCart() {
@@ -674,7 +675,7 @@ async function renderLoyalBanner() {
   b.onclick = () => go('profile');
 }
 $('#lCheck').onclick = async () => {
-  const p = $('#lPhone').value.replace(/\D/g, '');
+  const p = bdPhone($('#lPhone').value);
   if (!/^01[3-9]\d{8}$/.test(p)) return toast('Enter a valid mobile number', 1);
   const r = await api('loyalty', null, '&phone=' + p);
   if (!r.known) { $('#lResult').innerHTML = `<p class="muted" style="margin-top:10px">No visits on this number yet. Order today to start day 1!</p>`; return; }
@@ -892,6 +893,7 @@ window.openMenuPdf = async () => {
 };
 { const b = document.getElementById('menuPdf'); if (b) b.onclick = e => { e.preventDefault(); openMenuPdf(); }; }
 
+document.addEventListener('focusout', e => { const t = e.target; if (t && (t.id === 'gPhone' || t.id === 'lPhone' || (t.id === 'gId' && !t.value.includes('@')))) { const v = bdPhone(t.value); if (/^01[3-9]\d{8}$/.test(v)) t.value = v; } });
 init();
 })();
 
