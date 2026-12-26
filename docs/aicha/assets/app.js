@@ -50,10 +50,11 @@ $$('.tabs button').forEach(b => b.onclick = () => go(b.dataset.v));
 (() => {
   const sl = $('#slides'), dots = $$('#sdots i'); let n = 0;
   const step = () => { const a = sl.children; return a.length > 1 ? a[1].offsetLeft - a[0].offsetLeft : sl.clientWidth; };
+  const per = () => Math.max(1, Math.round(sl.clientWidth / step()));
   const last = () => Math.max(0, dots.length - Math.max(1, Math.round(sl.clientWidth / step())));
-  const show = i => { n = i > last() ? 0 : i < 0 ? last() : i; sl.scrollTo({left: step() * n, behavior: 'smooth'}); dots.forEach((d, k) => d.classList.toggle('on', k === n)); };
-  sl.addEventListener('scroll', () => { const i = Math.round(sl.scrollLeft / step()); dots.forEach((d, k) => d.classList.toggle('on', k === i)); n = i; }, {passive:true});
-  setInterval(() => { if (document.visibilityState === 'visible' && $('#v-menu').classList.contains('on')) show(n + 1); }, 4500);
+  const show = i => { n = i > last() ? 0 : i < 0 ? last() : i; sl.scrollTo({left: step() * n, behavior: 'smooth'}); dots.forEach((d, k) => d.classList.toggle('on', k === Math.round(n / per()))); };
+  sl.addEventListener('scroll', () => { const i = Math.round(sl.scrollLeft / step()); n = i; dots.forEach((d, k) => d.classList.toggle('on', k === Math.round(n / per()))); }, {passive:true});
+  setInterval(() => { if (document.visibilityState === 'visible' && $('#v-menu').classList.contains('on')) { const k = per(), nx = n + k; show(nx > last() ? 0 : nx); } }, 4500);
   $$('.slide').forEach(s => { s.onclick = () => showCat(s.dataset.c);
     const m = (s.style.backgroundImage || '').match(/url\(["']?([^"')]+)/); if (!m) return;
     const b = document.createElement('i'); b.className = 'sbg'; b.setAttribute('aria-hidden', 'true'); b.style.backgroundImage = `url("${m[1]}")`; s.prepend(b);
@@ -224,7 +225,8 @@ function saveLast(id) {
   LS.set('last_orders', last.slice(0, 10));
 }
 function renderAgain() {
-  const o = LS.get('last_orders', [])[0], box = $('#againWrap');
+  const box = $('#againWrap'); box.hidden = true; return; /* owner: removed from home (Dec 26) */
+  const o = LS.get('last_orders', [])[0];
   const its = o ? o.items.map(([id, q]) => ({...byId(id), qty:q})).filter(x => x.id) : [];
   if (!its.length) { box.hidden = true; return; }
   box.hidden = false;

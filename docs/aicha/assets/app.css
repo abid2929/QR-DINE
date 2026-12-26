@@ -1707,3 +1707,17 @@ html{scrollbar-gutter:stable}
 /* owner picked item design 1 (Dec 25): square real photo in a taller sheet */
 @media (max-width:999px){.sheet:has(.detail2){max-height:calc(100vh - 20px)!important;max-height:calc(100dvh - 20px)!important}.detail2 .d-img{aspect-ratio:1!important}.detail2 .d-img img{object-position:50% 50%!important}}
 @media (max-width:999px) and (max-height:680px){.detail2 .d-img{aspect-ratio:1.18!important}.detail2 .d-img img{object-position:50% 46%!important}}
+/* dark welcome card + unclipped close (Dec 26) */
+.wel-card.nice{background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.03))!important;border:1px solid rgba(255,255,255,.12)!important;box-shadow:none!important}
+.wel-card.nice b{color:#fff!important}
+.wel-card.nice span{color:rgba(255,255,255,.68)!important}
+.wel-x{top:2px!important;right:2px!important}
+.ag-go{color:#1a0b0c!important}
+/* Dec 26: never crop product photos (owner "sob photo cut korcho") */
+.pimg,#v-menu .pcard .pimg,#v-menu .grid>.pcard:last-child:nth-child(odd) .pimg{aspect-ratio:1/1!important;height:auto!important}
+.pimg img,#v-menu .pcard .pimg img{width:100%!important;height:100%!important;object-fit:contain!important;object-position:50% 50%!important}
+.detail2 .d-img{aspect-ratio:1/1!important}
+.detail2 .d-img img{object-fit:contain!important;object-position:50% 50%!important}
+@media (max-width:999px) and (max-height:680px){.detail2 .d-img{aspect-ratio:1/1!important}}
+.pop img,.mc img,.ag-imgs img,.cart img,.ci img{object-fit:contain!important}
+@media (max-width:999px){#v-menu .slide,.slide{aspect-ratio:15/7!important;background-size:cover!important;background-position:center!important}}
