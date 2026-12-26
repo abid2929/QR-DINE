@@ -16,8 +16,9 @@
   const cust = phone => db.customers[phone] || null;
   const streak = c => { if (!c || !c.last_day) return 0; const d = (new Date(today()) - new Date(c.last_day)) / 864e5; return d <= 1 ? c.streak : 0; };
   // fake kitchen: a few other orders are always ahead, and each demo order moves on by itself
-  const flow = [['pay_check', 0], ['new', 10], ['cooking', 35], ['ready', 75], ['served', 140]];
-  const statusOf = o => { if (o.method === 'cash' && (Date.now() - o.t) / 1000 < 12) return 'pay_check'; let s = 'pay_check'; const age = (Date.now() - o.t) / 1000; for (const [st, sec] of flow) if (age >= sec) s = st; return s; };
+  // demo only: the shop 'confirms' the payment after 25 s (in the real system a person at admin / counter presses Confirm)
+  const flow = [['pay_check', 0], ['new', 25], ['cooking', 45], ['ready', 85], ['served', 150]];
+  const statusOf = o => { let s = 'pay_check'; const age = (Date.now() - o.t) / 1000; for (const [st, sec] of flow) if (age >= sec) s = st; return s; };
   const visit = c => { const t = today(); if (c.last_day === t) return; const gap = c.last_day ? (new Date(t) - new Date(c.last_day)) / 864e5 : 99; c.streak = gap === 1 ? c.streak + 1 : 1; c.visits++; c.last_day = t; if (c.streak >= MENU.loyal.days) { c.earned++; c.streak = 0; } c.best = Math.max(c.best || 0, c.streak); };
   const chatReply = msg => {
     const q = msg.toLowerCase(); let pool = MENU.items;
@@ -48,31 +49,42 @@
         const phone = q.get('phone') || b.phone; const c = cust(phone);
         if (!c || (q.get('key') || b.key) !== c.key) return {ok: false, msg: 'Please log in again', relogin: true};
         if (b.name) { c.name = b.name; c.email = b.email || c.email; if (b.photo_remove) c.photo = ''; if (b.photo) c.photo = b.photo; save(); }
-        const orders = db.orders.filter(o => o.phone === phone).slice(-15).reverse().map(o => ({id: o.id, total: o.total, status: statusOf(o), pay: o.method, at: o.created_at, items: o.items.map(i => i.name + ' ×' + i.qty)}));
+        const orders = db.orders.filter(o => o.phone === phone).slice(-15).reverse().map(o => ({id: o.id, total: o.total, status: statusOf(o), pay: o.method, at: o.created_at, items: o.items.map(i => i.name + ' ×' + i.qty), lines: o.items.map(i => ({name: i.name, qty: i.qty, thumb: i.thumb || 'assets/img/logo-icon.webp'})), serial: 0}));
         return ok({name: c.name, phone: c.phone, email: c.email, photo: c.photo, since: c.since, visits: c.visits, streak: streak(c), best: c.best, rewards: c.earned - c.used, earned: c.earned, days: MENU.loyal.days, reward: MENU.loyal.reward, orders});
       }
       case 'loyalty': { const c = cust(q.get('phone')); return ok({known: !!c, name: c?.name || '', email: c?.email || '', streak: streak(c), visited_today: c?.last_day === today(), days: MENU.loyal.days, rewards: c ? c.earned - c.used : 0, reward: MENU.loyal.reward}); }
       case 'order': {
-        const items = (b.items || []).map(l => { const i = byId(l.id); return i && {id: i.id, name: i.name, qty: l.qty, price: i.price}; }).filter(Boolean);
+        const items = (b.items || []).map(l => { const i = byId(l.id); const big = l.size === 'L' && i && i.price_l; return i && {id: i.id, name: i.name + (i.price_l ? (big ? ' (L)' : ' (M)') : ''), qty: l.qty, price: big ? i.price_l : i.price, thumb: String(i.img || '').split('?')[0].replace('assets/img/menu/', 'assets/img/menu/s/')}; }).filter(Boolean);
         if (!items.length) return fail('Your cart is empty');
         const total = items.reduce((s, i) => s + i.qty * i.price, 0);
         const pm = MENU.pay.find(x => x.key === b.method); const fee = pm && pm.fee > 0 ? Math.ceil(total * pm.fee / 100) : 0;
-        const o = {id: db.next++, t: Date.now(), created_at: stamp(new Date()), name: b.name, phone: b.phone, method: b.method, items, total: total + fee, place: b.place || ''};
+        const o = {id: db.next++, t: Date.now(), created_at: stamp(new Date()), name: b.name, phone: b.phone, method: b.method, items, total: total + fee, fee, subtotal: total, place: b.place || '', device: b.device, msgs: []};
         db.orders.push(o);
         const c = cust(b.phone); if (c) visit(c);
         save(); return ok({id: o.id, status: 'pay_check'});
       }
       case 'table': {
-        const live = db.orders.filter(o => Date.now() - o.t < 4 * 3600e3);
+        const dev = q.get('device') || b.device;
+        const live = db.orders.filter(o => Date.now() - o.t < 4 * 3600e3 && (!o.device || o.device === dev));
         const rows = live.map(o => {
-          const s = statusOf(o), r = {id: o.id, name: o.name, items: o.items, total: o.total, status: s, pay_method: o.method, reject_reason: '', created_at: o.created_at, place: o.place};
+          const s = statusOf(o), r = {id: o.id, name: o.name, items: o.items.map(i => Object.assign({thumb: 'assets/img/logo-icon.webp'}, i)), total: o.total, fee: o.fee || 0, subtotal: o.subtotal || o.total, status: s, pay_method: o.method, reject_reason: '', created_at: o.created_at, place: o.place, day: o.created_at.slice(0, 10), own: true, msgs: o.msgs || [], serial: 0};
+          if (s !== 'pay_check') r.serial = 3 + db.orders.filter(x => x.id <= o.id && statusOf(x) !== 'pay_check' && x.created_at.slice(0, 10) === r.day).length;
+          if (s === 'served') r.done_at = stamp(new Date(o.t + 150e3)).slice(11, 16);
           if (['pay_check', 'new', 'cooking'].includes(s)) {
-            const age = (Date.now() - o.t) / 60000, ahead = Math.max(0, 3 - Math.floor(age / 1.5)) + live.filter(x => x.id < o.id && ['new', 'cooking'].includes(statusOf(x))).length;
-            Object.assign(r, {ahead: s === 'cooking' ? 0 : ahead, serial: (s === 'cooking' ? 0 : ahead) + 1, eta: Math.max(2, 5 + ahead * 3 - (s === 'cooking' ? 2 : 0))});
+            const age = (Date.now() - o.t) / 60000, ahead = s === 'cooking' ? 0 : Math.max(0, 2 - Math.floor(age / 1.5));
+            Object.assign(r, {ahead, eta: Math.max(2, 5 + ahead * 3 - (s === 'cooking' ? 2 : 0)), almost: false});
           }
           return r;
         });
         return ok({orders: rows, open_calls: []});
+      }
+      case 'help': {
+        const o = db.orders.find(x => x.id === +(b.id || q.get('id'))); if (!o) return fail('This order can not be messaged');
+        o.msgs = o.msgs || [];
+        const hm = () => stamp(new Date()).slice(11, 16);
+        if (b.text) { o.msgs.push({id: Date.now(), who: 'customer', body: String(b.text).slice(0, 400), at: hm()}); save();
+          setTimeout(() => { o.msgs.push({id: Date.now(), who: 'staff', body: 'Sorry about that! We are checking it now.', at: hm()}); save(); }, 6000); }
+        return ok({msgs: o.msgs});
       }
       case 'call': case 'review': return ok({});
       case 'score': db.scores.push({game: b.game, name: b.name, score: b.score, tbl: MENU.table.name, day: today()}); save(); return ok({});

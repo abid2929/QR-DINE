@@ -1730,3 +1730,33 @@ html{scrollbar-gutter:stable}
 }
 .slide::before{background:linear-gradient(90deg,rgba(0,0,0,.2) 0,rgba(0,0,0,0) 55%)!important}
 .slide h1,.slide .kick,.slide em{text-shadow:0 1px 12px rgba(0,0,0,.25)}
+
+/* v2.0.3: order photos, white serial, fee line */
+.q-n small,.q-n b{color:#fff!important;opacity:1!important}
+.queue .q-n{background:linear-gradient(160deg,#ff3b47,#c4000f)!important}
+.queue.wait .q-n{background:linear-gradient(160deg,#f59e0b,#c26a00)!important}
+.queue.done .q-n{background:linear-gradient(160deg,#22c55e,#15803d)!important}
+.queue.off .q-n{background:#4b4547!important}
+.oi-c li{display:grid!important;grid-template-columns:44px 1fr auto;align-items:center;gap:10px;padding:6px 0}
+.oi-c li img{width:44px;height:44px;border-radius:10px;object-fit:contain;background:#2a2224}
+.oi-c li.fee{opacity:.75;font-size:13px}.oi-c li.fee i{width:44px}
+.oi-row{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 2px}.oi-row img{width:38px;height:38px;border-radius:9px;object-fit:contain;background:#2a2224}
+/* v2.0.4: payment check states, collect at counter, messages */
+.queue.ready .q-n{background:linear-gradient(160deg,#22c55e,#15803d)!important;transform:scale(1.08)}
+.queue.ready .q-n b{font-size:30px}
+.queue.wait .q-n .spin{width:22px;height:22px;border-width:3px;border-color:rgba(255,255,255,.35);border-top-color:#fff}
+.btn.resend{margin:10px 0 4px}
+.hlp-c{display:flex;align-items:center;gap:8px;width:100%;margin-top:12px;padding:10px 12px;border:1px solid rgba(255,255,255,.12);border-radius:14px;background:rgba(255,255,255,.04);color:#e9dfe0;font:500 13.5px/1.35 inherit;text-align:left;cursor:pointer}
+.hlp-c svg{flex:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;opacity:.8}
+.hlp-c span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hlp-c.fresh{border-color:#ff3b47;background:rgba(255,59,71,.12);color:#fff}
+.hlp-s .hlp-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.hlp-s h2{margin:0;font-size:19px}
+.hlp-msgs{display:flex;flex-direction:column;gap:8px;max-height:42vh;overflow:auto;padding:4px 2px 10px}
+.hlp-msgs p{margin:0;padding:9px 12px;border-radius:14px;max-width:82%;font-size:14px;line-height:1.4;word-wrap:break-word;background:rgba(255,255,255,.07);color:#f2eaeb}
+.hlp-msgs p.me{align-self:flex-end;background:linear-gradient(135deg,#ff3b47,#c4000f);color:#fff}
+.hlp-msgs p small{display:block;font-size:11px;opacity:.65;margin-top:2px}
+.hlp-msgs p.hint{max-width:none;background:none;color:#a99;padding:6px 0}
+.hlp-q{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}
+.hlp-q button{border:1px solid rgba(255,255,255,.14);background:transparent;color:#eee;border-radius:999px;padding:7px 12px;font:500 13px inherit;cursor:pointer}
+.hlp-f{display:flex;gap:8px}.hlp-f input{flex:1;min-width:0;padding:12px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:#fff;font:inherit;font-size:15px}
+.hlp-f .btn{padding:0 20px}
