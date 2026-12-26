@@ -201,12 +201,12 @@ const isHot = i => { const c = M.cats.find(c => +c.id === i.cat_id); return /\bh
 const SUGAR = ['0%', '50%', '100%'], ICE = ['Less ice', 'Normal ice'];
 let OPTS = LS.get('opts_' + T, {});
 const optOf = i => Object.assign({sugar:'100%', ice:'Normal ice', size:'Regular'}, OPTS[i.id] || {});
-const bigOf = i => { const m = /Large\s*৳\s*(\d+)/.exec(i.descr || ''); return m ? +m[1] : 0; };
+const bigOf = i => { if (+i.price_l > 0) return +i.price_l; const m = /Large\s*৳\s*(\d+)/.exec(i.descr || ''); return m ? +m[1] : 0; };
 const isBig = i => bigOf(i) > 0 && optOf(i).size === 'Large';
 const priceOf = i => isBig(i) ? bigOf(i) : i.price;
 const descOf = i => (i.descr || '').replace(/\s*·?\s*Large\s*৳\s*\d+/, '');
-const optText = i => { if (!isDrink(i)) return isBig(i) ? 'Large' : ''; const o = optOf(i); return (bigOf(i) ? o.size + ' · ' : '') + 'Sugar ' + o.sugar + (isHot(i) ? ' · Hot' : ' · ' + o.ice); };
-const optsNote = () => cartLines().filter(l => isDrink(l) || isBig(l)).map(l => `${l.name} x${l.qty}: ${optText(l)}`).join('; ');
+const optText = i => { if (!isDrink(i)) return bigOf(i) ? (isBig(i) ? 'L size' : 'M size') : ''; const o = optOf(i); return (bigOf(i) ? (o.size === 'Large' ? 'L size' : 'M size') + ' · ' : '') + 'Sugar ' + o.sugar + (isHot(i) ? ' · Hot' : ' · ' + o.ice); };
+const optsNote = () => cartLines().filter(l => isDrink(l) || bigOf(l)).map(l => `${l.name} x${l.qty}: ${optText(l)}`).join('; ');
 let FAV = LS.get('fav', []);
 function renderFav() {
   const its = FAV.map(byId).filter(Boolean);
@@ -272,7 +272,7 @@ function openItem(id) {
   const grp = (k, title, list, hint) => `<div class="opt"><div class="opt-h"><b>${title}</b><small>${hint}</small></div><div class="chips2" data-o="${k}">${list.map(v => `<button data-v="${v}">${v}</button>`).join('')}</div></div>`;
   sheet.open(`<div class="detail2"><div class="d-img"><img src="${esc(i.img)}" alt="">${i.popular ? '<span class="badge">Best seller</span>' : ''}<button class="fav ${FAV.includes(i.id) ? 'on' : ''}" data-fav="${i.id}" aria-label="Save to favourites"><svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.8 4.5c2.1 0 3.6 1.2 5.2 3 1.6-1.8 3.1-3 5.2-3 3.8 0 5.9 3.9 4.4 7.3C19.5 16.4 12 21 12 21z"/></svg></button></div>
    <div class="d-b"><div class="d-tr"><h2>${esc(i.name)}</h2><span class="price big" id="dPrice">${tk(priceOf(i))}</span></div><p class="muted">${esc(descOf(i))}</p>
-   ${bigOf(i) ? `<div class="opt"><div class="opt-h"><b>Size</b><small></small></div><div class="chips2" data-o="size"><button data-v="Regular">Regular · ${tk(i.price)}</button><button data-v="Large">Large · ${tk(bigOf(i))}</button></div></div>` : ''}${dr ? grp('sugar', 'Sugar', SUGAR, '') + (isHot(i) ? '' : grp('ice', 'Ice', ICE, '')) : ''}
+   ${bigOf(i) ? `<div class="opt"><div class="opt-h"><b>Size</b><small></small></div><div class="chips2" data-o="size"><button data-v="Regular">M size · ${tk(i.price)}</button><button data-v="Large">L size · ${tk(bigOf(i))}</button></div></div>` : ''}${dr ? grp('sugar', 'Sugar', SUGAR, '') + (isHot(i) ? '' : grp('ice', 'Ice', ICE, '')) : ''}
    <div class="d-foot"><span class="ctl" data-ctl="${i.id}">${itemCtl(i)}</span><button class="btn ac" id="dBack">${cart[i.id] ? 'Done' : 'Add to order'}</button></div></div></div>`);
   const mark = () => { const o = optOf(i); $$('.chips2').forEach(g => g.querySelectorAll('button').forEach(b => b.classList.toggle('on', o[g.dataset.o] === b.dataset.v))); };
   $$('.chips2 button').forEach(b => b.onclick = () => { OPTS[i.id] = {...optOf(i), [b.parentNode.dataset.o]:b.dataset.v}; LS.set('opts_' + T, OPTS); mark(); $('#dPrice').textContent = tk(priceOf(i)); renderCartBar(); if ($('#cartList')) renderCart(); });
